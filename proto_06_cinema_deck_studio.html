@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Respal 研伴 · 暗房放映室 · 学术 PPT</title>
+<style>
+  :root {
+    --studio-bg: #12151C;
+    --studio-surface: #171B24;
+    --studio-elevated: #202634;
+    --border-dark: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text-light: #F1F5FB;
+    --text-dim: #98A3B8;
+    --text-muted: #697489;
+    --glow-blue: #2F7CF6;
+    --glow-blue-hover: #256CE0;
+    --ambient-glow: rgba(102, 54, 166, 0.34);
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --font-serif: "Songti SC", "STSong", "SimSun", "Times New Roman", Georgia, serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background: var(--studio-bg);
+    color: var(--text-light);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+    color: inherit;
+    outline: none;
+  }
+
+  .app-shell {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--studio-bg);
+  }
+
+  /* Left Dark Studio Sidebar */
+  .sidebar {
+    width: 64px;
+    flex-shrink: 0;
+    background: #141720;
+    border-right: 1px solid var(--border-dark);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 13px 0 16px;
+    z-index: 30;
+    user-select: none;
+  }
+  .traffic-lights {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .traffic-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+  .dot-r { background: #FF5F56; }
+  .dot-y { background: #FFBD2E; }
+  .dot-g { background: #27C93F; }
+
+  .brand-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 22px;
+    cursor: pointer;
+  }
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #2F384C, #1C2130);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  .brand-name {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #E2E8F0;
+    line-height: 1.15;
+  }
+  .brand-cn {
+    font-size: 9.5px;
+    color: var(--text-muted);
+    line-height: 1;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 0 7px;
+  }
+  .nav-item {
+    width: 50px;
+    height: 50px;
+    border-radius: 11px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+  .nav-item svg { width: 18px; height: 18px; stroke-width: 1.75; }
+  .nav-item:hover { background: rgba(255, 255, 255, 0.06); color: #FFFFFF; }
+  .nav-item.active {
+    background: linear-gradient(150deg, #254B85, #1B3763);
+    color: #FFFFFF;
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+    font-weight: 600;
+  }
+
+  /* Main Studio Column */
+  .main-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Dark Topbar */
+  .topbar {
+    height: 54px;
+    flex-shrink: 0;
+    background: #161A24;
+    border-bottom: 1px solid var(--border-dark);
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    z-index: 25;
+  }
+  .seg-tabs {
+    display: inline-flex;
+    background: #11141C;
+    border: 1px solid var(--border-dark);
+    padding: 3px;
+    border-radius: 10px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 14px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .seg-btn:hover { color: #FFFFFF; }
+  .seg-btn.active {
+    background: #252C3C;
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-dark-outline {
+    height: 35px;
+    padding: 0 13px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.04);
+    color: #DCE3F0;
+    font-size: 12.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .btn-dark-outline:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #FFFFFF;
+  }
+  .btn-glow {
+    height: 35px;
+    padding: 0 16px;
+    border-radius: 9px;
+    border: 1px solid rgba(118, 179, 255, 0.38);
+    background: linear-gradient(135deg, #3583FF, #2263E3);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.36);
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .btn-glow:hover {
+    background: linear-gradient(135deg, #438DFF, #286DF0);
+    box-shadow: 0 8px 26px rgba(47, 124, 246, 0.5);
+    transform: translateY(-1px);
+  }
+
+  /* Cinema Stage View */
+  .cinema-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 68% 58% at 50% 42%, var(--ambient-glow) 0%, rgba(18, 21, 28, 0.12) 60%, rgba(14, 17, 23, 0.96) 100%),
+      #12151C;
+    transition: background 0.4s ease;
+  }
+
+  /* Screen + Arrows + Slide Pills Center Zone */
+  .stage-center {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 28px 8px;
+    gap: 12px;
+    position: relative;
+  }
+
+  /* Subtle Slide Preview Selector Pills Above Screen */
+  .slide-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 3px;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+  }
+  .slide-pill {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 4px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .slide-pill:hover { color: #FFFFFF; }
+  .slide-pill.active {
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  /* Illuminated 16:9 Cinema Screen Container */
+  .screen-row {
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    position: relative;
+  }
+  .screen-arrow {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.06);
+    color: #DCE4F2;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    backdrop-filter: blur(8px);
+  }
+  .screen-arrow:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+    transform: scale(1.06);
+  }
+
+  .cinema-screen {
+    width: min(740px, calc((100vh - 325px) * 1.777), calc(100vw - 210px));
+    min-width: 360px;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #FFFFFF;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.16),
+      0 26px 72px rgba(0, 0, 0, 0.68),
+      0 0 90px var(--ambient-glow);
+    transition: box-shadow 0.35s ease, transform 0.25s ease;
+    position: relative;
+  }
+  .cinema-screen.drag-over {
+    box-shadow:
+      0 0 0 2.5px #3B82F6,
+      0 26px 72px rgba(0, 0, 0, 0.7),
+      0 0 90px rgba(59, 130, 246, 0.45);
+  }
+
+  /* Floating Frosted-Glass Spotlight Command Bar */
+  .spotlight-wrap {
+    position: relative;
+    width: min(740px, calc(100vw - 120px));
+    margin-top: 2px;
+    z-index: 20;
+  }
+  .spotlight-bar {
+    height: 48px;
+    border-radius: 13px;
+    background: rgba(30, 35, 47, 0.84);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    padding: 5px 6px 5px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .spotlight-bar:focus-within,
+  .spotlight-bar.drag-over {
+    border-color: rgba(79, 148, 255, 0.65);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 0 3px rgba(47, 124, 246, 0.22);
+  }
+  .spot-clip-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .spot-clip-btn:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+
+  .spot-input {
+    flex: 1;
+    min-width: 120px;
+    border: none;
+    background: transparent;
+    color: #F3F6FC;
+    font-size: 13.5px;
+  }
+  .spot-input::placeholder { color: #838FA4; }
+
+  .spot-pill-btn {
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #D7DFEE;
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .spot-pill-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+  }
+  .spot-cta {
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(135deg, #3583FF, #2263E3);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    transition: all 0.15s ease;
+  }
+  .spot-cta:hover {
+    background: linear-gradient(135deg, #4790FF, #2B6EF0);
+  }
+
+  /* Config Popover Above Spotlight Bar */
+  .spot-popover {
+    position: absolute;
+    right: 112px;
+    bottom: 56px;
+    width: 312px;
+    background: rgba(25, 30, 41, 0.96);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 13px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    padding: 14px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 50;
+  }
+  .spot-popover.open {
+    display: flex;
+    animation: popUp 0.16s ease;
+  }
+  @keyframes popUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .pop-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+  .pop-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pop-chip {
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(255, 255, 255, 0.04);
+    color: #CBD5E1;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .pop-chip:hover { border-color: rgba(255, 255, 255, 0.28); color: #FFFFFF; }
+  .pop-chip.active {
+    background: rgba(47, 124, 246, 0.24);
+    border-color: #4A94FF;
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  /* Bottom Dark Filmstrip Theme Dock */
+  .filmstrip-dock {
+    flex-shrink: 0;
+    background: rgba(19, 23, 32, 0.92);
+    border-top: 1px solid var(--border-dark);
+    padding: 12px 24px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    overflow-x: auto;
+    z-index: 20;
+  }
+  .film-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.18s ease;
+  }
+  .film-item:hover { transform: translateY(-2px); }
+  .film-thumb {
+    width: 116px;
+    height: 66px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+    transition: all 0.18s ease;
+    position: relative;
+  }
+  .film-item:hover .film-thumb {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+  .film-item.active .film-thumb {
+    border-color: #4A94FF;
+    box-shadow: 0 0 0 3px rgba(53, 131, 255, 0.28), 0 8px 20px rgba(0, 0, 0, 0.55);
+  }
+  .film-name {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+  }
+  .film-item.active .film-name {
+    color: #82B6FF;
+    font-weight: 600;
+  }
+  .film-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #4A94FF;
+    display: none;
+  }
+  .film-item.active .film-dot { display: inline-block; }
+
+  .film-upload-slot {
+    width: 116px;
+    height: 66px;
+    border-radius: 8px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-dim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    margin-bottom: 20px;
+    flex-shrink: 0;
+  }
+  .film-upload-slot:hover {
+    border-color: #4A94FF;
+    color: #FFFFFF;
+    background: rgba(47, 124, 246, 0.12);
+  }
+
+  /* My Decks Dark View */
+  .my-decks-view {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 32px;
+  }
+  .my-decks-view.active { display: block; }
+  .cinema-stage.hidden { display: none; }
+  .dark-deck-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .dark-deck-card {
+    background: #1A1F2B;
+    border: 1px solid var(--border-dark);
+    border-radius: 13px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .dark-deck-card:hover {
+    border-color: #4A94FF;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+  .dark-deck-preview {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  /* Step 2: Full Cinema Deck Inspection Overlay */
+  .director-overlay {
+    position: fixed;
+    inset: 0;
+    background: #10131A;
+    z-index: 120;
+    display: none;
+    flex-direction: column;
+  }
+  .director-overlay.open {
+    display: flex;
+    animation: fadeIn 0.22s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .dir-topbar {
+    height: 54px;
+    background: #161A24;
+    border-bottom: 1px solid var(--border-dark);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .dir-title-input {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 7px;
+    width: 340px;
+    max-width: 36vw;
+  }
+  .dir-title-input:hover { background: rgba(255, 255, 255, 0.05); }
+  .dir-title-input:focus { border-color: #4A94FF; background: rgba(255, 255, 255, 0.07); }
+
+  .dir-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 220px 1fr 290px;
+  }
+  @media (max-width: 1100px) {
+    .dir-body { grid-template-columns: 185px 1fr 250px; }
+  }
+  .dir-rail {
+    background: #151923;
+    border-right: 1px solid var(--border-dark);
+    overflow-y: auto;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .dir-slide-item {
+    border: 1.5px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 9px;
+    padding: 9px 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+  }
+  .dir-slide-item:hover { border-color: rgba(255, 255, 255, 0.22); }
+  .dir-slide-item.active {
+    border-color: #4A94FF;
+    background: rgba(47, 124, 246, 0.14);
+  }
+  .dir-slide-num {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .dir-slide-item.active .dir-slide-num { color: #7FB3FF; }
+  .dir-slide-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #E2E8F0;
+    line-height: 1.35;
+  }
+
+  .dir-stage {
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 45%, var(--ambient-glow), rgba(14, 17, 23, 0.96) 72%),
+      #10131A;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 28px;
+    gap: 14px;
+    overflow: auto;
+  }
+  .dir-canvas {
+    width: 100%;
+    max-width: 780px;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 26px 72px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+
+  .dir-panel {
+    background: #151923;
+    border-left: 1px solid var(--border-dark);
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .dir-card {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border-dark);
+    border-radius: 11px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .dir-card-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #CBD5E1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dir-notes {
+    width: 100%;
+    min-height: 130px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: #10141E;
+    color: #E2E8F0;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    resize: vertical;
+  }
+  .dir-notes:focus { border-color: #4A94FF; }
+
+  /* Fullscreen Theater Presentation Overlay */
+  .theater-overlay {
+    position: fixed;
+    inset: 0;
+    background: #080A0F;
+    z-index: 200;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    gap: 16px;
+  }
+  .theater-overlay.open { display: flex; }
+  .theater-screen {
+    width: min(1060px, 94vw, calc((100vh - 110px) * 1.777));
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+  }
+  .theater-hud {
+    width: min(1060px, 94vw);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #94A3B8;
+    font-size: 13px;
+  }
+
+  /* Dark Modals & Progress Overlay */
+  .dark-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 8, 13, 0.72);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 180;
+    padding: 20px;
+  }
+  .dark-modal-backdrop.open { display: flex; }
+  .dark-modal {
+    width: 440px;
+    max-width: 94vw;
+    background: #1A1F2B;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .gen-track {
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+  .gen-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #3583FF, #79B8FF);
+    transition: width 0.25s ease;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 84px;
+    bottom: 20px;
+    background: rgba(24, 30, 44, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #F8FAFC;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 300;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  [contenteditable="true"]:hover {
+    outline: 1.5px dashed rgba(53, 131, 255, 0.45);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  [contenteditable="true"]:focus {
+    outline: 2px solid rgba(53, 131, 255, 0.78);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Left Dark Sidebar -->
+  <aside class="sidebar">
+    <div class="traffic-lights" aria-hidden="true">
+      <span class="traffic-dot dot-r"></span>
+      <span class="traffic-dot dot-y"></span>
+      <span class="traffic-dot dot-g"></span>
+    </div>
+    <div class="brand-wrap" onclick="showToast('Respal 研伴 · 暗房放映室')">
+      <div class="brand-icon">R</div>
+      <div class="brand-name">Respal</div>
+      <div class="brand-cn">研伴</div>
+    </div>
+    <nav class="nav-list">
+      <button class="nav-item" onclick="showToast('已预览工作台 · 主页')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>
+        <span>主页</span>
+      </button>
+      <button class="nav-item" onclick="showToast('已预览工作台 · 文献阅读')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2V5.5z"/></svg>
+        <span>阅读</span>
+      </button>
+      <button class="nav-item active" onclick="switchTopTab('new')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+        <span>PPT</span>
+      </button>
+      <button class="nav-item" onclick="showToast('已预览工作台 · 论文写作')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>写作</span>
+      </button>
+      <button class="nav-item" onclick="showToast('已预览工作台 · 基金申报')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="14" r="6"/><path d="M9.5 5h5l-1 3.5h-3L9.5 5z"/></svg>
+        <span>基金</span>
+      </button>
+      <button class="nav-item" onclick="showToast('已预览工作台 · 学术绘图')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16.5 3.5l4 4L9 19l-5 1.5L5.5 15 16.5 3.5z"/></svg>
+        <span>绘图</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Cinema Column -->
+  <div class="main-col">
+    <!-- Top Dark Bar -->
+    <header class="topbar">
+      <div class="seg-tabs">
+        <button class="seg-btn active" id="tabNew" onclick="switchTopTab('new')">新建制作</button>
+        <button class="seg-btn" id="tabMine" onclick="switchTopTab('mine')">我的演示文稿 (<span id="savedCount">4</span>)</button>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-dark-outline" onclick="openProjectFiles()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+          项目文件
+        </button>
+        <button class="btn-glow" onclick="launchCinemaGeneration()">下一步：生成逐页大纲 →</button>
+      </div>
+    </header>
+
+    <!-- Primary Cinema Stage -->
+    <main class="cinema-stage" id="cinemaStage">
+      <div class="stage-center">
+        <!-- Live Preview Slide Switcher Pills -->
+        <div class="slide-pills" id="slidePills">
+          <button class="slide-pill active" onclick="jumpStageSlide(0)">01 封面</button>
+          <button class="slide-pill" onclick="jumpStageSlide(1)">02 研究框架</button>
+          <button class="slide-pill" onclick="jumpStageSlide(2)">03 核心实验图表</button>
+          <button class="slide-pill" onclick="jumpStageSlide(3)">04 致谢答辩</button>
+        </div>
+
+        <!-- Illuminated 16:9 Screen with Prev/Next Arrows -->
+        <div class="screen-row">
+          <button class="screen-arrow" onclick="stepStageSlide(-1)" aria-label="上一页">‹</button>
+          <div class="cinema-screen" id="cinemaScreen"></div>
+          <button class="screen-arrow" onclick="stepStageSlide(1)" aria-label="下一页">›</button>
+        </div>
+
+        <!-- Floating Frosted-Glass Spotlight Command Bar -->
+        <div class="spotlight-wrap">
+          <div class="spot-popover" id="spotPopover">
+            <div>
+              <div class="pop-label">汇报场景</div>
+              <div class="pop-chips" id="popSceneChips">
+                <button class="pop-chip active" data-scene="学位答辩" onclick="pickScene('学位答辩')">学位答辩</button>
+                <button class="pop-chip" data-scene="开题/中期" onclick="pickScene('开题/中期')">开题/中期</button>
+                <button class="pop-chip" data-scene="顶刊组会" onclick="pickScene('顶刊组会')">顶刊组会</button>
+                <button class="pop-chip" data-scene="基金汇报" onclick="pickScene('基金汇报')">基金汇报</button>
+                <button class="pop-chip" data-scene="国际会议 Oral" onclick="pickScene('国际会议 Oral')">国际会议 Oral</button>
+              </div>
+            </div>
+            <div>
+              <div class="pop-label">目标页数与放映时长</div>
+              <div class="pop-chips" id="popLenChips">
+                <button class="pop-chip" data-pages="10" data-mins="10" onclick="pickLength(10, 10)">10 页 · 10 分钟</button>
+                <button class="pop-chip active" data-pages="12" data-mins="15" onclick="pickLength(12, 15)">12 页 · 15 分钟</button>
+                <button class="pop-chip" data-pages="18" data-mins="25" onclick="pickLength(18, 25)">18 页 · 25 分钟</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="spotlight-bar" id="spotlightBar">
+            <button class="spot-clip-btn" title="模拟拖入示例论文.docx" onclick="mockImportPaper()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21.4 11.1l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.6 1.6 0 0 1-2.3-2.3l7.8-7.8"/></svg>
+            </button>
+            <input
+              class="spot-input"
+              id="spotTopicInput"
+              type="text"
+              placeholder="输入答辩题目，或直接拖入论文 Word / PDF..."
+              oninput="handleSpotInput(this.value)"
+              onkeydown="if(event.key==='Enter') launchCinemaGeneration()"
+            />
+            <input type="file" id="paperUploadInput" accept=".doc,.docx,.pdf,.md,.txt" style="display:none" onchange="handleRealPaperFile(this)" />
+            <button class="spot-pill-btn" onclick="openImportPaperChoice()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+              导入论文
+            </button>
+            <button class="spot-pill-btn" id="spotConfigBtn" onclick="toggleSpotPopover(event)">
+              <span id="spotConfigLabel">学位答辩 · 12 页 · 15 分钟</span>
+              <span style="opacity:0.7;">▾</span>
+            </button>
+            <button class="spot-cta" onclick="launchCinemaGeneration()">开始放映生成 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Dark Filmstrip Theme Dock -->
+      <div class="filmstrip-dock" id="filmstripDock"></div>
+    </main>
+
+    <!-- My Saved Dark-Room Decks View -->
+    <section class="my-decks-view" id="myDecksView">
+      <div style="max-width:980px;margin:0 auto 18px;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <h2 style="font-size:17px;font-weight:600;">我的暗房演示文稿</h2>
+          <p style="font-size:12.5px;color:var(--text-dim);margin-top:4px;">点击任意文稿载入暗房放映室或直接进入全套演播审校</p>
+        </div>
+        <button class="btn-glow" onclick="switchTopTab('new')">+ 新建放映文稿</button>
+      </div>
+      <div class="dark-deck-grid" id="darkDeckGrid"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Step 2: Cinema-Mode Full Deck Inspection Overlay -->
+<div class="director-overlay" id="directorOverlay">
+  <div class="dir-topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="btn-dark-outline" onclick="closeDirectorOverlay()">← 返回放映台</button>
+      <input class="dir-title-input" id="dirDeckTitle" value="" oninput="syncDirDeckTitle(this.value)" />
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <select class="btn-dark-outline" id="dirThemeSelect" style="padding:0 10px;background:#1F2534;" onchange="selectThemeFromDirector(this.value)"></select>
+      <button class="btn-dark-outline" onclick="openTheaterMode()">▶ 全屏演播</button>
+      <button class="btn-glow" onclick="exportCinemaPptx()">导出高清 .pptx</button>
+    </div>
+  </div>
+  <div class="dir-body">
+    <aside class="dir-rail" id="dirRail"></aside>
+    <div class="dir-stage">
+      <div class="dir-canvas" id="dirCanvas"></div>
+      <div style="font-size:12px;color:var(--text-dim);display:flex;gap:18px;">
+        <span>点击放映屏文字可直接修改</span>
+        <span id="dirCounter">第 1 / 12 页</span>
+      </div>
+    </div>
+    <aside class="dir-panel">
+      <div class="dir-card">
+        <div class="dir-card-title">
+          <span>当前页放映版式</span>
+          <span style="font-size:11px;color:var(--text-muted);" id="dirTimeHint">1.2 分钟</span>
+        </div>
+        <div class="pop-chips" id="dirLayoutChips">
+          <button class="pop-chip active" data-layout="framework" onclick="setDirLayout('framework')">逻辑框架</button>
+          <button class="pop-chip" data-layout="chart" onclick="setDirLayout('chart')">实验图表</button>
+          <button class="pop-chip" data-layout="closing" onclick="setDirLayout('closing')">核心金句</button>
+        </div>
+      </div>
+      <div class="dir-card">
+        <div class="dir-card-title">
+          <span>逐页演播讲稿</span>
+          <button style="border:none;background:transparent;color:#74ADFF;font-size:11.5px;cursor:pointer;" onclick="condenseDirSlide()">精简字数</button>
+        </div>
+        <textarea class="dir-notes" id="dirNotesArea" oninput="updateDirNotes(this.value)"></textarea>
+      </div>
+      <div class="dir-card">
+        <div class="dir-card-title"><span>分镜调节</span></div>
+        <div class="pop-chips">
+          <button class="pop-chip" onclick="moveDirSlide(-1)">↑ 上移</button>
+          <button class="pop-chip" onclick="moveDirSlide(1)">↓ 下移</button>
+          <button class="pop-chip" onclick="addDirSlide()">+ 插入补充页</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Fullscreen Dark Theater Presentation Mode -->
+<div class="theater-overlay" id="theaterOverlay">
+  <div class="theater-screen" id="theaterScreen"></div>
+  <div class="theater-hud">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <span id="theaterSlideInfo" style="color:#E2E8F0;font-weight:600;">第 1 / 12 页</span>
+      <span id="theaterTimer">演播计时 00:00</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-dark-outline" onclick="stepTheater(-1)">← 上一页</button>
+      <button class="btn-dark-outline" onclick="stepTheater(1)">下一页 →</button>
+      <button class="btn-glow" onclick="closeTheaterMode()">退出演播</button>
+    </div>
+  </div>
+</div>
+
+<!-- Generation Progress Modal -->
+<div class="dark-modal-backdrop" id="genModal">
+  <div class="dark-modal" style="text-align:center;">
+    <div style="font-size:16px;font-weight:700;color:#FFFFFF;" id="genHeading">正在启动暗房放映生成</div>
+    <div class="gen-track"><div class="gen-fill" id="genFill"></div></div>
+    <div style="font-size:12.5px;color:var(--text-dim);" id="genMsg">分析论文核心论点与视觉节奏...</div>
+  </div>
+</div>
+
+<!-- Upload School .pptx Dark Modal -->
+<div class="dark-modal-backdrop" id="uploadModal" onclick="if(event.target===this) closeUploadModal()">
+  <div class="dark-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;">导入学校官方 .pptx 母版</h3>
+      <button style="border:none;background:transparent;color:var(--text-dim);font-size:18px;cursor:pointer;" onclick="closeUploadModal()">×</button>
+    </div>
+    <div style="border:1.5px dashed rgba(255,255,255,0.2);border-radius:12px;padding:24px 16px;text-align:center;background:rgba(255,255,255,0.03);">
+      <div style="font-size:13.5px;font-weight:600;margin-bottom:6px;">拖入学校 .pptx 文件或一键模拟解析</div>
+      <div style="font-size:12px;color:var(--text-dim);margin-bottom:14px;">自动提取校徽视觉色系、版式占位与学术配色方案</div>
+      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+        <input type="file" id="pptxUploadInput" accept=".pptx,.ppt" style="display:none" onchange="handleRealPptx(this)" />
+        <button class="btn-dark-outline" onclick="document.getElementById('pptxUploadInput').click()">选本地 .pptx</button>
+        <button class="btn-glow" onclick="mockAddSchoolTheme()">模拟上传 清华大学_2025答辩母版.pptx</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Project Files / Import Paper Dark Modal -->
+<div class="dark-modal-backdrop" id="filesModal" onclick="if(event.target===this) closeFilesModal()">
+  <div class="dark-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:15px;">项目论文与实验数据</h3>
+      <button style="border:none;background:transparent;color:var(--text-dim);font-size:18px;cursor:pointer;" onclick="closeFilesModal()">×</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;border:1px solid var(--border-dark);background:rgba(255,255,255,0.03);">
+        <div>
+          <div style="font-size:13px;font-weight:600;">多尺度异构数据_论文终稿.docx</div>
+          <div style="font-size:11.5px;color:var(--text-dim);">4.2 MB · 已提取 5 章逻辑与核心指标表</div>
+        </div>
+        <button class="spot-cta" onclick="closeFilesModal();mockImportPaper()">载入放映</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;border:1px solid var(--border-dark);background:rgba(255,255,255,0.03);">
+        <div>
+          <div style="font-size:13px;font-weight:600;">本地上传新论文 (Word / PDF)</div>
+          <div style="font-size:11.5px;color:var(--text-dim);">支持 .docx / .pdf / .md 自动解析题目与框架</div>
+        </div>
+        <button class="btn-dark-outline" onclick="closeFilesModal();document.getElementById('paperUploadInput').click()">选本地文件</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var THEMES = [
+    {
+      id: 'elegant-purple',
+      name: '典雅紫',
+      subLabel: '硕博毕业答辩',
+      band: '#47236D',
+      bandDark: '#351854',
+      accent: '#63359B',
+      accentBright: '#8B5CF6',
+      surface: '#FBFBFD',
+      cardBg: '#F4F2F8',
+      text: '#141824',
+      muted: '#61697A',
+      border: '#E5E0EE',
+      glow: 'rgba(105, 53, 173, 0.36)',
+      isDarkSlide: false
+    },
+    {
+      id: 'crimson',
+      name: '沉稳绛红',
+      subLabel: '学位论文答辩',
+      band: '#8A1C24',
+      bandDark: '#691219',
+      accent: '#A12630',
+      accentBright: '#D1434F',
+      surface: '#FCF9F5',
+      cardBg: '#F6EFEA',
+      text: '#1F1817',
+      muted: '#6D625E',
+      border: '#E9DDD6',
+      glow: 'rgba(155, 36, 46, 0.34)',
+      isDarkSlide: false
+    },
+    {
+      id: 'blue-gold',
+      name: '典雅蓝金',
+      subLabel: '学术汇报专版',
+      band: '#183059',
+      bandDark: '#0F203E',
+      accent: '#C49633',
+      accentBright: '#DFB14B',
+      surface: '#FAFBFD',
+      cardBg: '#F1F5FA',
+      text: '#101C32',
+      muted: '#5D6C82',
+      border: '#DCE4F0',
+      glow: 'rgba(35, 86, 168, 0.36)',
+      isDarkSlide: false
+    },
+    {
+      id: 'forest-green',
+      name: '极简墨绿',
+      subLabel: '开题与中期汇报',
+      band: '#194D3C',
+      bandDark: '#10372A',
+      accent: '#236B53',
+      accentBright: '#349977',
+      surface: '#F8FBF9',
+      cardBg: '#EEF5F1',
+      text: '#14241E',
+      muted: '#5C7067',
+      border: '#DAE7E0',
+      glow: 'rgba(28, 102, 78, 0.34)',
+      isDarkSlide: false
+    },
+    {
+      id: 'deep-geek',
+      name: '深空极客蓝',
+      subLabel: '前沿算法与会议 Oral',
+      band: '#0B162C',
+      bandDark: '#070E1D',
+      accent: '#38BDF8',
+      accentBright: '#7DD3FC',
+      surface: '#0F172A',
+      cardBg: 'rgba(255, 255, 255, 0.055)',
+      text: '#F8FAFC',
+      muted: '#94A3B8',
+      border: 'rgba(255, 255, 255, 0.12)',
+      glow: 'rgba(56, 189, 248, 0.30)',
+      isDarkSlide: true
+    },
+    {
+      id: 'warm-xuan',
+      name: '暖金宣纸',
+      subLabel: '人文社科与典雅答辩',
+      band: '#8C622B',
+      bandDark: '#6A471B',
+      accent: '#A97837',
+      accentBright: '#C7964E',
+      surface: '#F8F3E8',
+      cardBg: '#F0E8D7',
+      text: '#231C14',
+      muted: '#6F6354',
+      border: '#E2D6C1',
+      glow: 'rgba(176, 128, 56, 0.30)',
+      isDarkSlide: false
+    }
+  ];
+
+  var SAVED_DECKS = [
+    { id: 's1', themeId: 'elegant-purple', title: '多尺度异构数据驱动的复杂系统建模与优化研究', scene: '学位答辩', pages: 12, mins: 15, time: '1 小时前' },
+    { id: 's2', themeId: 'deep-geek', title: '面向边缘计算的低功耗神经网络压缩算法', scene: '国际会议 Oral', pages: 10, mins: 12, time: '昨天 22:10' },
+    { id: 's3', themeId: 'crimson', title: '基于深度学习的医学影像跨模态配准研究', scene: '学位答辩', pages: 18, mins: 25, time: '3 天前' },
+    { id: 's4', themeId: 'warm-xuan', title: '数字治理转型背景下基层公共服务韧性机制研究', scene: '开题/中期', pages: 12, mins: 15, time: '上周' }
+  ];
+
+  var activeThemeId = 'elegant-purple';
+  var stageSlideIdx = 0;
+  var currentTitle = '多尺度异构数据驱动的复杂系统建模与优化研究';
+  var currentScene = '学位答辩';
+  var currentPages = 12;
+  var currentMins = 15;
+  var customSubtitle = '';
+
+  var generatedSlides = [];
+  var dirSlideIdx = 0;
+  var theaterSeconds = 0;
+  var theaterInterval = null;
+  var toastTimer = null;
+
+  function esc(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function getTheme(id) {
+    for (var i = 0; i < THEMES.length; i++) {
+      if (THEMES[i].id === id) return THEMES[i];
+    }
+    return THEMES[0];
+  }
+
+  function getSubtitleText() {
+    if (customSubtitle) return customSubtitle;
+    return currentScene + ' · ' + currentMins + '分钟 · ' + currentPages + '页';
+  }
+
+  /* Render Left Architectural Wireframe Band (Faithful to proto_06 reference!) */
+  function renderGeoBand(theme, widthPct) {
+    return (
+      '<div style="width:' + widthPct + ';background:linear-gradient(165deg,' + theme.band + ',' + theme.bandDark + ');position:relative;overflow:hidden;flex-shrink:0;">' +
+        '<svg viewBox="0 0 180 420" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.26;">' +
+          '<line x1="0" y1="36" x2="180" y2="36" stroke="#FFFFFF" stroke-width="0.9"/>' +
+          '<line x1="28" y1="0" x2="28" y2="420" stroke="#FFFFFF" stroke-width="0.9"/>' +
+          '<line x1="0" y1="364" x2="180" y2="364" stroke="#FFFFFF" stroke-width="0.9"/>' +
+          '<line x1="0" y1="74" x2="64" y2="0" stroke="#FFFFFF" stroke-width="0.7"/>' +
+          '<line x1="0" y1="340" x2="72" y2="420" stroke="#FFFFFF" stroke-width="0.7"/>' +
+          '<circle cx="28" cy="36" r="2.5" fill="#FFFFFF"/>' +
+          '<circle cx="28" cy="364" r="2.5" fill="#FFFFFF"/>' +
+        '</svg>' +
+      '</div>'
+    );
+  }
+
+  /* Render Any Cinema Slide (Cover / Framework / Chart / Closing) */
+  function renderSlideHTML(theme, slide, editable) {
+    var ed = editable ? ' contenteditable="true" spellcheck="false"' : '';
+
+    if (slide.layout === 'cover') {
+      return (
+        '<div style="width:100%;height:100%;display:flex;background:' + theme.surface + ';color:' + theme.text + ';position:relative;">' +
+          renderGeoBand(theme, '23%') +
+          '<div style="flex:1;padding:8% 8.5%;display:flex;flex-direction:column;justify-content:center;">' +
+            '<div style="font-size:13px;color:' + (theme.isDarkSlide ? theme.accent : theme.muted) + ';font-weight:500;margin-bottom:14px;letter-spacing:0.4px;">' +
+              esc(theme.name) + ' · ' + esc(currentScene === '学位答辩' ? theme.subLabel : currentScene) +
+            '</div>' +
+            '<div data-edit="title"' + ed + ' style="font-family:var(--font-serif);font-size:clamp(22px, 2.5vw, 31px);font-weight:700;line-height:1.38;color:' + theme.text + ';margin-bottom:20px;">' +
+              esc(slide.title) +
+            '</div>' +
+            '<div style="width:100%;height:1px;background:' + theme.border + ';margin-bottom:16px;"></div>' +
+            '<div data-edit="subtitle"' + ed + ' style="font-size:14px;color:' + theme.muted + ';letter-spacing:0.3px;">' +
+              esc(slide.subtitle) +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    var topHeader =
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 28px 12px;border-bottom:1px solid ' + theme.border + ';">' +
+        '<div style="display:flex;align-items:center;gap:10px;">' +
+          '<span style="width:5px;height:20px;border-radius:3px;background:' + theme.accent + ';"></span>' +
+          '<div data-edit="title"' + ed + ' style="font-family:var(--font-serif);font-size:20px;font-weight:700;color:' + theme.text + ';">' + esc(slide.title) + '</div>' +
+        '</div>' +
+        '<span style="font-size:11px;font-weight:600;color:' + theme.muted + ';letter-spacing:0.8px;">' + esc(slide.kicker || 'RESPAL STUDIO') + '</span>' +
+      '</div>';
+
+    var body = '';
+    if (slide.layout === 'chart') {
+      var barBase = theme.isDarkSlide ? '#334155' : '#CBD5E1';
+      body =
+        '<div style="flex:1;padding:18px 28px;display:grid;grid-template-columns:1.22fr 0.78fr;gap:20px;align-items:center;">' +
+          '<div style="background:' + theme.cardBg + ';border:1px solid ' + theme.border + ';border-radius:11px;padding:14px 16px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+              '<span style="font-size:12px;font-weight:700;color:' + theme.text + ';">Fig 2. 多基准实验精度与延迟综合对比</span>' +
+              '<span style="font-size:10.5px;color:' + theme.accent + ';font-weight:600;">● 本文方法最优</span>' +
+            '</div>' +
+            '<svg viewBox="0 0 330 156" width="100%" height="148">' +
+              '<line x1="30" y1="126" x2="316" y2="126" stroke="' + theme.border + '" stroke-width="1"/>' +
+              '<line x1="30" y1="88" x2="316" y2="88" stroke="' + theme.border + '" stroke-dasharray="3 3"/>' +
+              '<line x1="30" y1="50" x2="316" y2="50" stroke="' + theme.border + '" stroke-dasharray="3 3"/>' +
+              '<rect x="46" y="74" width="26" height="52" rx="4" fill="' + barBase + '"/>' +
+              '<rect x="78" y="54" width="26" height="72" rx="4" fill="' + theme.band + '" opacity="0.72"/>' +
+              '<rect x="134" y="64" width="26" height="62" rx="4" fill="' + barBase + '"/>' +
+              '<rect x="166" y="38" width="26" height="88" rx="4" fill="' + theme.band + '" opacity="0.88"/>' +
+              '<rect x="222" y="58" width="26" height="68" rx="4" fill="' + barBase + '"/>' +
+              '<rect x="254" y="20" width="26" height="106" rx="4" fill="' + theme.accent + '"/>' +
+              '<polyline points="91,48 179,32 267,16" fill="none" stroke="' + theme.accentBright + '" stroke-width="2.4"/>' +
+              '<circle cx="91" cy="48" r="3.6" fill="' + theme.accentBright + '"/>' +
+              '<circle cx="179" cy="32" r="3.6" fill="' + theme.accentBright + '"/>' +
+              '<circle cx="267" cy="16" r="4.2" fill="' + theme.accentBright + '"/>' +
+              '<text x="75" y="143" font-size="10" fill="' + theme.muted + '" text-anchor="middle">Dataset A</text>' +
+              '<text x="163" y="143" font-size="10" fill="' + theme.muted + '" text-anchor="middle">Dataset B</text>' +
+              '<text x="251" y="143" font-size="10" font-weight="700" fill="' + theme.text + '" text-anchor="middle">综合基准</text>' +
+            '</svg>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:10px;">' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">' +
+              '<div style="background:' + theme.cardBg + ';border:1px solid ' + theme.border + ';border-radius:9px;padding:11px;">' +
+                '<div style="font-size:10.5px;color:' + theme.muted + ';">预测精度 R²</div>' +
+                '<div style="font-size:21px;font-weight:700;color:' + theme.accent + ';margin-top:2px;">0.954</div>' +
+              '</div>' +
+              '<div style="background:' + theme.cardBg + ';border:1px solid ' + theme.border + ';border-radius:9px;padding:11px;">' +
+                '<div style="font-size:10.5px;color:' + theme.muted + ';">加速倍率</div>' +
+                '<div style="font-size:21px;font-weight:700;color:' + (theme.isDarkSlide ? theme.accentBright : theme.band) + ';margin-top:2px;">2.4×</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:7px;">' +
+              (slide.bullets || []).map(function (b, idx) {
+                return '<div data-bullet="' + idx + '"' + ed + ' style="font-size:12.5px;line-height:1.5;color:' + theme.text + ';padding:8px 10px;border-radius:8px;background:' + theme.cardBg + ';border-left:3px solid ' + theme.accent + ';">' + esc(b) + '</div>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    } else if (slide.layout === 'closing') {
+      body =
+        '<div style="flex:1;padding:24px 32px;display:flex;flex-direction:column;justify-content:center;gap:16px;">' +
+          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:13px;">' +
+            (slide.bullets || []).slice(0, 3).map(function (b, idx) {
+              return (
+                '<div style="background:' + theme.cardBg + ';border:1px solid ' + theme.border + ';border-top:3px solid ' + theme.accent + ';border-radius:10px;padding:14px;">' +
+                  '<div style="font-size:10.5px;font-weight:700;color:' + theme.accent + ';margin-bottom:7px;">INNOVATION 0' + (idx + 1) + '</div>' +
+                  '<div data-bullet="' + idx + '"' + ed + ' style="font-size:13px;line-height:1.55;color:' + theme.text + ';">' + esc(b) + '</div>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>' +
+          '<div style="text-align:center;padding:14px;border-radius:10px;background:' + theme.cardBg + ';border:1px solid ' + theme.border + ';">' +
+            '<div data-edit="subtitle"' + ed + ' style="font-family:var(--font-serif);font-size:18px;font-weight:700;color:' + (theme.isDarkSlide ? theme.accent : theme.band) + ';">' + esc(slide.subtitle || '恳请各位评审专家批评指正 · Q & A') + '</div>' +
+          '</div>' +
+        '</div>';
+    } else {
+      body =
+        '<div style="flex:1;padding:22px 28px;display:flex;flex-direction:column;justify-content:center;gap:16px;">' +
+          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">' +
+            (slide.bullets || []).slice(0, 3).map(function (b, idx) {
+              var stepNames = ['01 问题刻画', '02 分层建模', '03 实证验证'];
+              return (
+                '<div style="background:' + theme.cardBg + ';border:1px solid ' + theme.border + ';border-radius:11px;padding:16px;display:flex;flex-direction:column;gap:9px;">' +
+                  '<div style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:' + theme.accent + ';">' +
+                    '<span style="width:7px;height:7px;border-radius:50%;background:' + theme.accent + ';"></span>' + stepNames[idx] +
+                  '</div>' +
+                  '<div data-bullet="' + idx + '"' + ed + ' style="font-size:13px;line-height:1.58;color:' + theme.text + ';">' + esc(b) + '</div>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;background:' + theme.band + ';color:#FFFFFF;border-radius:9px;padding:10px 16px;font-size:12px;">' +
+            '<span>核心论断：' + esc(currentTitle.slice(0, 26)) + '</span>' +
+            '<span style="opacity:0.85;">Respal 学术叙事引擎</span>' +
+          '</div>' +
+        '</div>';
+    }
+
+    return (
+      '<div style="width:100%;height:100%;display:flex;background:' + theme.surface + ';color:' + theme.text + ';">' +
+        '<div style="width:8px;background:' + theme.band + ';flex-shrink:0;"></div>' +
+        '<div style="flex:1;display:flex;flex-direction:column;min-width:0;">' +
+          topHeader +
+          body +
+          '<div style="padding:9px 28px;display:flex;justify-content:space-between;font-size:10.5px;color:' + theme.muted + ';border-top:1px solid ' + theme.border + ';">' +
+            '<span>' + esc(theme.name) + ' · ' + esc(currentScene) + '</span><span>Respal 研伴</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function getStagePreviewSlides() {
+    return [
+      {
+        layout: 'cover',
+        kicker: '01 / COVER',
+        title: currentTitle,
+        subtitle: getSubtitleText()
+      },
+      {
+        layout: 'framework',
+        kicker: '02 / RESEARCH FRAMEWORK',
+        title: '总体研究框架与三阶段技术路线',
+        bullets: [
+          '多源异构数据存在采样错配与高维噪声，传统单一模型泛化边界受限。',
+          '构建物理先验与时空图网络双通道耦合架构，实现端到端协同求解。',
+          '在三类真实基准与极端扰动工况下完成消融检验与部署压测。'
+        ]
+      },
+      {
+        layout: 'chart',
+        kicker: '03 / EXPERIMENTAL METRICS',
+        title: '核心实验结果与多基线指标对比',
+        bullets: [
+          '综合决定系数 R² 达到 0.954，较最新基线模型提升 4.8 个百分点。',
+          '分层稀疏求解使边缘端推理速度提升 2.4 倍，显著降低算力消耗。'
+        ]
+      },
+      {
+        layout: 'closing',
+        kicker: '04 / CONTRIBUTIONS & Q&A',
+        title: '核心创新总结与答辩致谢',
+        bullets: [
+          '提出跨尺度异构对齐理论框架，给出严格的误差收敛上界证明。',
+          '设计轻量化在线优化器，兼顾高精度预测与毫秒级实时响应。',
+          '攻读学位期间发表高水平一作论文 2 篇，完成实际系统示范验证。'
+        ],
+        subtitle: '恳请各位评审专家批评指正 · Thank You & Q&A'
+      }
+    ];
+  }
+
+  function buildFullCinemaDeck() {
+    var base = getStagePreviewSlides();
+    var full = [
+      Object.assign({ notes: '各位评审专家好，今天我的汇报题目是《' + currentTitle + '》，预计汇报时长 ' + currentMins + ' 分钟。' }, base[0]),
+      {
+        layout: 'closing',
+        kicker: '02 / CONTENTS',
+        title: '汇报提纲与核心脉络',
+        bullets: [
+          '第一部分：研究背景、行业痛点与待突破科学问题（3 分钟）',
+          '第二部分：分层耦合理论模型与核心求解算法设计（6 分钟）',
+          '第三部分：实验对比结果、消融验证与成果展望（6 分钟）'
+        ],
+        subtitle: '全程紧扣「问题 → 方法 → 验证」学术闭环',
+        notes: '本场答辩按三大部分展开，重点放在第二部分核心算法与第三部分对比实验。'
+      },
+      Object.assign({ notes: '这张架构图总览了本文的三个核心研究阶段，从异构对齐到分层求解再到实测验证环环相扣。' }, base[1]),
+      {
+        layout: 'framework',
+        kicker: '04 / PROBLEM STATEMENT',
+        title: '现有方法局限与核心科学问题',
+        bullets: [
+          '高维异构信号对齐误差随时间累积，长程预测置信度快速衰减。',
+          '黑盒深度模型缺乏物理一致性约束，极端场景下可能输出不可行解。',
+          '大规模耦合约束导致优化求解延迟过高，制约在线闭环应用。'
+        ],
+        notes: '通过系统调研近五年文献，我们凝练出上述三大共性瓶颈作为本文切入点。'
+      },
+      {
+        layout: 'framework',
+        kicker: '05 / METHODOLOGY',
+        title: '跨尺度特征对齐与协同优化机制',
+        bullets: [
+          '引入动态门控注意力层，自适应平衡不同模态与时间尺度的信息权重。',
+          '将关键物理守恒方程嵌入正则损失项，保证输出解严格满足边界约束。',
+          '采用上下双层交替方向乘子法，实现收敛速度与精度的帕累托最优。'
+        ],
+        notes: '这是本文的核心方法创新，物理正则项与动态注意力层的结合带来明显稳定性增益。'
+      },
+      Object.assign({ notes: '实验柱状与趋势图直观展示了本文方法在三个公开数据集上的全面领先优势。' }, base[2]),
+      {
+        layout: 'chart',
+        kicker: '07 / ABLATION STUDY',
+        title: '关键模块消融与极端噪声鲁棒性检验',
+        bullets: [
+          '移除物理正则约束后，极端工况误差上升 5.2%，验证先验机制的关键作用。',
+          '在 20% 传感器缺失测试中，本文模型仍保持 0.91 以上稳定 R² 表现。'
+        ],
+        notes: '消融实验进一步剥离验证了每个创新模块的独立贡献与抗干扰鲁棒性。'
+      },
+      Object.assign({ notes: '以上就是我本次汇报的核心创新与成果总结，感谢各位老师聆听，欢迎批评指正！' }, base[3])
+    ];
+    return full;
+  }
+
+  /* Render Center Illuminated Cinema Screen */
+  function renderCinemaScreen() {
+    var theme = getTheme(activeThemeId);
+    document.documentElement.style.setProperty('--ambient-glow', theme.glow);
+    var slides = getStagePreviewSlides();
+    var slide = slides[stageSlideIdx];
+    var screen = document.getElementById('cinemaScreen');
+    screen.innerHTML = renderSlideHTML(theme, slide, true);
+
+    var pills = document.querySelectorAll('#slidePills .slide-pill');
+    for (var i = 0; i < pills.length; i++) {
+      pills[i].classList.toggle('active', i === stageSlideIdx);
+    }
+
+    // Bind live bi-directional editing on cover slide
+    var titleEl = screen.querySelector('[data-edit="title"]');
+    if (titleEl && stageSlideIdx === 0) {
+      titleEl.addEventListener('input', function () {
+        currentTitle = this.textContent.trim() || '未命名学术演示文稿';
+        document.getElementById('spotTopicInput').value = currentTitle;
+      });
+    }
+    var subEl = screen.querySelector('[data-edit="subtitle"]');
+    if (subEl && stageSlideIdx === 0) {
+      subEl.addEventListener('input', function () {
+        customSubtitle = this.textContent.trim();
+      });
+    }
+  }
+
+  /* Render Bottom Dark Filmstrip Theme Dock */
+  function renderFilmstrip() {
+    var dock = document.getElementById('filmstripDock');
+    var html = THEMES.map(function (t) {
+      var act = t.id === activeThemeId;
+      return (
+        '<button class="film-item' + (act ? ' active' : '') + '" onclick="selectTheme(\'' + t.id + '\')">' +
+          '<div class="film-thumb">' +
+            '<div style="width:100%;height:100%;display:flex;background:' + t.surface + ';">' +
+              '<div style="width:26%;background:linear-gradient(160deg,' + t.band + ',' + t.bandDark + ');"></div>' +
+              '<div style="flex:1;padding:10px 9px;display:flex;flex-direction:column;justify-content:center;gap:4px;">' +
+                '<div style="width:45%;height:3px;border-radius:2px;background:' + t.accent + ';opacity:0.85;"></div>' +
+                '<div style="width:88%;height:5px;border-radius:2px;background:' + (t.isDarkSlide ? '#E2E8F0' : '#2A3342') + ';"></div>' +
+                '<div style="width:70%;height:5px;border-radius:2px;background:' + (t.isDarkSlide ? '#94A3B8' : '#556072') + ';"></div>' +
+                '<div style="width:55%;height:2.5px;border-radius:2px;background:' + t.border + ';margin-top:3px;"></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<span class="film-name"><span class="film-dot"></span>' + esc(t.name) + '</span>' +
+        '</button>'
+      );
+    }).join('');
+
+    html +=
+      '<button class="film-upload-slot" onclick="openUploadModal()">' +
+        '<span style="font-size:18px;line-height:1;">+</span>' +
+        '<span>上传学校 .pptx</span>' +
+      '</button>';
+
+    dock.innerHTML = html;
+  }
+
+  /* Theme & Stage Navigation */
+  window.selectTheme = function (themeId) {
+    activeThemeId = themeId;
+    renderFilmstrip();
+    renderCinemaScreen();
+    var t = getTheme(themeId);
+    showToast('暗房主题已切换为「' + t.name + '」，放映屏与图表配色已同步');
+  };
+
+  window.jumpStageSlide = function (idx) {
+    stageSlideIdx = idx;
+    renderCinemaScreen();
+  };
+
+  window.stepStageSlide = function (delta) {
+    stageSlideIdx = (stageSlideIdx + delta + 4) % 4;
+    renderCinemaScreen();
+  };
+
+  /* Spotlight Command Bar Interactions */
+  window.handleSpotInput = function (val) {
+    currentTitle = val.trim() || '多尺度异构数据驱动的复杂系统建模与优化研究';
+    if (stageSlideIdx !== 0) stageSlideIdx = 0;
+    renderCinemaScreen();
+  };
+
+  window.toggleSpotPopover = function (e) {
+    if (e) e.stopPropagation();
+    document.getElementById('spotPopover').classList.toggle('open');
+  };
+
+  window.pickScene = function (scene) {
+    currentScene = scene;
+    customSubtitle = '';
+    var chips = document.querySelectorAll('#popSceneChips .pop-chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('active', chips[i].getAttribute('data-scene') === scene);
+    }
+    syncSpotConfigLabel();
+    renderCinemaScreen();
+  };
+
+  window.pickLength = function (pages, mins) {
+    currentPages = pages;
+    currentMins = mins;
+    customSubtitle = '';
+    var chips = document.querySelectorAll('#popLenChips .pop-chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('active', parseInt(chips[i].getAttribute('data-pages'), 10) === pages);
+    }
+    syncSpotConfigLabel();
+    renderCinemaScreen();
+  };
+
+  function syncSpotConfigLabel() {
+    document.getElementById('spotConfigLabel').textContent = currentScene + ' · ' + currentPages + ' 页 · ' + currentMins + ' 分钟';
+  }
+
+  window.openImportPaperChoice = function () {
+    document.getElementById('filesModal').classList.add('open');
+  };
+  window.openProjectFiles = function () {
+    document.getElementById('filesModal').classList.add('open');
+  };
+  window.closeFilesModal = function () {
+    document.getElementById('filesModal').classList.remove('open');
+  };
+
+  window.mockImportPaper = function () {
+    currentTitle = '多尺度异构数据驱动的复杂系统建模与优化研究';
+    document.getElementById('spotTopicInput').value = currentTitle;
+    stageSlideIdx = 0;
+    renderCinemaScreen();
+    showToast('已导入《多尺度异构数据_论文终稿.docx》，提取 5 章逻辑与 3 组实验数据');
+  };
+
+  window.handleRealPaperFile = function (input) {
+    if (!input.files || !input.files[0]) return;
+    var fname = input.files[0].name;
+    currentTitle = fname.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+    document.getElementById('spotTopicInput').value = currentTitle;
+    stageSlideIdx = 0;
+    renderCinemaScreen();
+    showToast('已导入本地论文《' + fname + '》，放映屏封面已实时更新');
+  };
+
+  /* Upload School .pptx */
+  window.openUploadModal = function () {
+    document.getElementById('uploadModal').classList.add('open');
+  };
+  window.closeUploadModal = function () {
+    document.getElementById('uploadModal').classList.remove('open');
+  };
+
+  window.handleRealPptx = function (input) {
+    if (!input.files || !input.files[0]) return;
+    addCustomTheme(input.files[0].name.replace(/\.pptx?$/i, '').slice(0, 8), input.files[0].name);
+  };
+
+  window.mockAddSchoolTheme = function () {
+    addCustomTheme('清华紫母版', '清华大学_2025答辩母版.pptx');
+  };
+
+  function addCustomTheme(shortName, filename) {
+    var id = 'custom-' + Date.now();
+    THEMES.push({
+      id: id,
+      name: shortName,
+      subLabel: '导入高校官方母版',
+      band: '#660874',
+      bandDark: '#470552',
+      accent: '#8C1EA0',
+      accentBright: '#B646CC',
+      surface: '#FCFBFD',
+      cardBg: '#F6F0F8',
+      text: '#1D1422',
+      muted: '#6C5E74',
+      border: '#E7DAEC',
+      glow: 'rgba(130, 24, 150, 0.36)',
+      isDarkSlide: false
+    });
+    activeThemeId = id;
+    closeUploadModal();
+    renderFilmstrip();
+    renderCinemaScreen();
+    showToast('已解析学校母版《' + filename + '》并加入暗房胶片条');
+  }
+
+  /* Top Tabs: New vs My Decks */
+  window.switchTopTab = function (tab) {
+    document.getElementById('tabNew').classList.toggle('active', tab === 'new');
+    document.getElementById('tabMine').classList.toggle('active', tab === 'mine');
+    document.getElementById('cinemaStage').classList.toggle('hidden', tab !== 'new');
+    document.getElementById('myDecksView').classList.toggle('active', tab === 'mine');
+    if (tab === 'mine') renderSavedDecks();
+  };
+
+  function renderSavedDecks() {
+    document.getElementById('savedCount').textContent = SAVED_DECKS.length;
+    var grid = document.getElementById('darkDeckGrid');
+    grid.innerHTML = SAVED_DECKS.map(function (d) {
+      var t = getTheme(d.themeId);
+      return (
+        '<div class="dark-deck-card" onclick="loadSavedDeck(\'' + d.id + '\')">' +
+          '<div class="dark-deck-preview">' +
+            renderSlideHTML(t, { layout: 'cover', title: d.title, subtitle: d.scene + ' · ' + d.mins + '分钟 · ' + d.pages + '页' }, false) +
+          '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+            '<div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(d.title) + '</div>' +
+            '<span style="font-size:11.5px;color:var(--text-dim);flex-shrink:0;">' + esc(d.time) + '</span>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  window.loadSavedDeck = function (id) {
+    var d = SAVED_DECKS[0];
+    for (var i = 0; i < SAVED_DECKS.length; i++) {
+      if (SAVED_DECKS[i].id === id) { d = SAVED_DECKS[i]; break; }
+    }
+    activeThemeId = d.themeId;
+    currentTitle = d.title;
+    currentScene = d.scene;
+    currentPages = d.pages;
+    currentMins = d.mins;
+    document.getElementById('spotTopicInput').value = currentTitle;
+    syncSpotConfigLabel();
+    switchTopTab('new');
+    renderFilmstrip();
+    renderCinemaScreen();
+    showToast('已载入演示文稿《' + d.title.slice(0, 14) + '…》到暗房放映台');
+  };
+
+  /* Step 2: Cinema Generation & Full Deck Director Overlay */
+  window.launchCinemaGeneration = function () {
+    document.getElementById('spotPopover').classList.remove('open');
+    var modal = document.getElementById('genModal');
+    var fill = document.getElementById('genFill');
+    var msg = document.getElementById('genMsg');
+    var t = getTheme(activeThemeId);
+
+    document.getElementById('genHeading').textContent = '正在按「' + t.name + '」构建放映分镜';
+    fill.style.width = '14%';
+    msg.textContent = '解析题目与学术叙事主线...';
+    modal.classList.add('open');
+
+    setTimeout(function () {
+      fill.style.width = '56%';
+      msg.textContent = '生成研究框架图、核心对比图表与数据卡...';
+    }, 280);
+    setTimeout(function () {
+      fill.style.width = '90%';
+      msg.textContent = '匹配 ' + currentPages + ' 页放映节奏与逐页演播讲稿...';
+    }, 580);
+    setTimeout(function () {
+      fill.style.width = '100%';
+      modal.classList.remove('open');
+      generatedSlides = buildFullCinemaDeck();
+      dirSlideIdx = 0;
+      SAVED_DECKS.unshift({
+        id: 's-' + Date.now(),
+        themeId: activeThemeId,
+        title: currentTitle,
+        scene: currentScene,
+        pages: generatedSlides.length,
+        mins: currentMins,
+        time: '刚刚生成'
+      });
+      document.getElementById('savedCount').textContent = SAVED_DECKS.length;
+      openDirectorOverlay();
+    }, 880);
+  };
+
+  function openDirectorOverlay() {
+    document.getElementById('dirDeckTitle').value = currentTitle;
+    var sel = document.getElementById('dirThemeSelect');
+    sel.innerHTML = THEMES.map(function (t) {
+      return '<option value="' + t.id + '"' + (t.id === activeThemeId ? ' selected' : '') + '>主题：' + esc(t.name) + '</option>';
+    }).join('');
+    renderDirector();
+    document.getElementById('directorOverlay').classList.add('open');
+    showToast('已生成全套放映分镜，支持点击画面微调与全屏演播');
+  }
+
+  window.closeDirectorOverlay = function () {
+    document.getElementById('directorOverlay').classList.remove('open');
+    renderFilmstrip();
+    renderCinemaScreen();
+  };
+
+  function renderDirector() {
+    var theme = getTheme(activeThemeId);
+    document.documentElement.style.setProperty('--ambient-glow', theme.glow);
+    var rail = document.getElementById('dirRail');
+    rail.innerHTML = generatedSlides.map(function (s, idx) {
+      return (
+        '<button class="dir-slide-item' + (idx === dirSlideIdx ? ' active' : '') + '" onclick="pickDirSlide(' + idx + ')">' +
+          '<div class="dir-slide-num"><span>P' + (idx + 1 < 10 ? '0' : '') + (idx + 1) + '</span><span>' + esc(s.layout === 'cover' ? '封面' : (s.layout === 'chart' ? '图表' : (s.layout === 'closing' ? '聚焦' : '框架'))) + '</span></div>' +
+          '<div class="dir-slide-title">' + esc(s.title) + '</div>' +
+        '</button>'
+      );
+    }).join('');
+
+    var cur = generatedSlides[dirSlideIdx];
+    var canvas = document.getElementById('dirCanvas');
+    canvas.innerHTML = renderSlideHTML(theme, cur, true);
+    document.getElementById('dirCounter').textContent = '第 ' + (dirSlideIdx + 1) + ' / ' + generatedSlides.length + ' 页';
+    document.getElementById('dirNotesArea').value = cur.notes || '';
+    document.getElementById('dirTimeHint').textContent = cur.layout === 'cover' ? '0.5 分钟' : '1.5 分钟';
+
+    var lchips = document.querySelectorAll('#dirLayoutChips .pop-chip');
+    for (var i = 0; i < lchips.length; i++) {
+      lchips[i].classList.toggle('active', lchips[i].getAttribute('data-layout') === cur.layout);
+    }
+
+    var eds = canvas.querySelectorAll('[contenteditable="true"]');
+    for (var j = 0; j < eds.length; j++) {
+      eds[j].addEventListener('input', function () {
+        var f = this.getAttribute('data-edit');
+        var b = this.getAttribute('data-bullet');
+        if (f === 'title') {
+          cur.title = this.textContent.trim();
+          var actTitle = rail.querySelector('.dir-slide-item.active .dir-slide-title');
+          if (actTitle) actTitle.textContent = cur.title;
+        } else if (f === 'subtitle') {
+          cur.subtitle = this.textContent.trim();
+        } else if (b !== null && cur.bullets) {
+          cur.bullets[parseInt(b, 10)] = this.textContent.trim();
+        }
+      });
+    }
+  }
+
+  window.pickDirSlide = function (idx) {
+    dirSlideIdx = idx;
+    renderDirector();
+  };
+
+  window.selectThemeFromDirector = function (tid) {
+    activeThemeId = tid;
+    renderDirector();
+    showToast('已热切换暗房演示主题：' + getTheme(tid).name);
+  };
+
+  window.syncDirDeckTitle = function (val) {
+    currentTitle = val.trim() || currentTitle;
+    if (generatedSlides[0]) generatedSlides[0].title = currentTitle;
+    document.getElementById('spotTopicInput').value = currentTitle;
+    if (dirSlideIdx === 0) renderDirector();
+  };
+
+  window.setDirLayout = function (layout) {
+    var cur = generatedSlides[dirSlideIdx];
+    if (cur.layout === 'cover') {
+      showToast('封面页固定为暗房封面版式，请切换到内页调整版式');
+      return;
+    }
+    cur.layout = layout;
+    renderDirector();
+  };
+
+  window.updateDirNotes = function (val) {
+    if (generatedSlides[dirSlideIdx]) generatedSlides[dirSlideIdx].notes = val;
+  };
+
+  window.condenseDirSlide = function () {
+    var cur = generatedSlides[dirSlideIdx];
+    if (!cur) return;
+    cur.notes = '【暗房精炼版】本页聚焦《' + cur.title + '》核心结论，突出关键对比指标与方法增益，语速平稳，建议停留 50 秒。';
+    document.getElementById('dirNotesArea').value = cur.notes;
+    showToast('已精简本页演播词，更适合现场口语表达');
+  };
+
+  window.moveDirSlide = function (delta) {
+    var next = dirSlideIdx + delta;
+    if (next < 0 || next >= generatedSlides.length) return;
+    var tmp = generatedSlides[dirSlideIdx];
+    generatedSlides[dirSlideIdx] = generatedSlides[next];
+    generatedSlides[next] = tmp;
+    dirSlideIdx = next;
+    renderDirector();
+  };
+
+  window.addDirSlide = function () {
+    generatedSlides.push({
+      layout: 'framework',
+      kicker: 'SUPPLEMENTARY',
+      title: '专家问答备选数据与补充论证',
+      bullets: [
+        '补充硬件算力平台配置与批量推理内存占用曲线。',
+        '列出高噪声边界条件下的误差上界敏感性补充结果。',
+        '汇总下一步跨领域迁移应用与开源复现路线图。'
+      ],
+      notes: '本页作为答辩 Q&A 备选支撑页，按需快速翻页展示。'
+    });
+    dirSlideIdx = generatedSlides.length - 1;
+    renderDirector();
+  };
+
+  window.exportCinemaPptx = function () {
+    showToast('已导出暗房高清演示文稿：' + currentTitle.slice(0, 14) + '.pptx（含演讲者备注）');
+  };
+
+  /* Fullscreen Dark Theater Mode */
+  window.openTheaterMode = function () {
+    theaterSeconds = 0;
+    renderTheaterSlide();
+    document.getElementById('theaterOverlay').classList.add('open');
+    if (theaterInterval) clearInterval(theaterInterval);
+    theaterInterval = setInterval(function () {
+      theaterSeconds++;
+      var m = Math.floor(theaterSeconds / 60);
+      var s = theaterSeconds % 60;
+      document.getElementById('theaterTimer').textContent = '演播计时 ' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }, 1000);
+  };
+
+  window.closeTheaterMode = function () {
+    document.getElementById('theaterOverlay').classList.remove('open');
+    if (theaterInterval) { clearInterval(theaterInterval); theaterInterval = null; }
+  };
+
+  window.stepTheater = function (delta) {
+    dirSlideIdx = (dirSlideIdx + delta + generatedSlides.length) % generatedSlides.length;
+    renderTheaterSlide();
+    renderDirector();
+  };
+
+  function renderTheaterSlide() {
+    var theme = getTheme(activeThemeId);
+    var cur = generatedSlides[dirSlideIdx];
+    document.getElementById('theaterScreen').innerHTML = renderSlideHTML(theme, cur, false);
+    document.getElementById('theaterSlideInfo').textContent = '第 ' + (dirSlideIdx + 1) + ' / ' + generatedSlides.length + ' 页 · ' + cur.title;
+  }
+
+  window.showToast = function (msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+  };
+
+  /* Drag-and-drop onto Cinema Screen or Spotlight Bar */
+  function wireDrop(el) {
+    el.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      el.classList.add('drag-over');
+    });
+    el.addEventListener('dragleave', function () {
+      el.classList.remove('drag-over');
+    });
+    el.addEventListener('drop', function (e) {
+      e.preventDefault();
+      el.classList.remove('drag-over');
+      var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) {
+        currentTitle = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+        document.getElementById('spotTopicInput').value = currentTitle;
+        stageSlideIdx = 0;
+        renderCinemaScreen();
+        showToast('已接收拖入文件《' + file.name + '》并更新放映屏');
+      } else {
+        mockImportPaper();
+      }
+    });
+  }
+  wireDrop(document.getElementById('cinemaScreen'));
+  wireDrop(document.getElementById('spotlightBar'));
+
+  // Close popover on outside click
+  document.addEventListener('click', function (e) {
+    var pop = document.getElementById('spotPopover');
+    if (pop.classList.contains('open') && !pop.contains(e.target) && !e.target.closest('#spotConfigBtn')) {
+      pop.classList.remove('open');
+    }
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', function (e) {
+    var tag = document.activeElement && document.activeElement.tagName;
+    var isEditing = tag === 'INPUT' || tag === 'TEXTAREA' || (document.activeElement && document.activeElement.isContentEditable);
+    if (document.getElementById('theaterOverlay').classList.contains('open')) {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); stepTheater(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepTheater(-1); }
+      if (e.key === 'Escape') closeTheaterMode();
+      return;
+    }
+    if (e.key === 'Escape') {
+      document.getElementById('spotPopover').classList.remove('open');
+      closeUploadModal();
+      closeFilesModal();
+      return;
+    }
+    if (!isEditing && !document.getElementById('directorOverlay').classList.contains('open')) {
+      if (e.key === 'ArrowRight') stepStageSlide(1);
+      if (e.key === 'ArrowLeft') stepStageSlide(-1);
+    }
+  });
+
+  // Init
+  renderFilmstrip();
+  renderCinemaScreen();
+})();
+</script>
+</body>
+</html>

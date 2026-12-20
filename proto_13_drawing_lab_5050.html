@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Respal 研伴 · 科研绘图（均衡五五分实验台）</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
+    --bg-app: #f4f6fa;
+    --bg-sidebar: #f8fafc;
+    --border: #e5e7eb;
+    --border-subtle: #edf0f5;
+    --text-main: #111827;
+    --text-sec: #4b5563;
+    --text-muted: #9ca3af;
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+  html, body {
+    width: 100%; height: 100%;
+    font-family: var(--font-ui);
+    background: var(--bg-app);
+    color: var(--text-main);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea, select { font-family: inherit; outline: none; }
+  button { cursor: pointer; }
+
+  .app-shell {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Left Sidebar */
+  .sidebar {
+    width: 58px;
+    flex-shrink: 0;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 0 16px;
+    user-select: none;
+    z-index: 20;
+  }
+  .traffic-top {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ef6a62; }
+  .dot-y { background: #f2be4f; }
+  .dot-b { background: #6495ed; }
+
+  .brand-square {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #2b6ef6 0%, #1d4ed8 100%);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+    margin-bottom: 20px;
+    cursor: pointer;
+  }
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    align-items: center;
+  }
+  .nav-item {
+    width: 44px;
+    padding: 7px 0 6px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: #525c6b;
+    background: transparent;
+    border: none;
+    font-size: 11px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  .nav-item svg { width: 18px; height: 18px; stroke-width: 1.8; }
+  .nav-item:hover { background: #edf2f7; color: #111827; }
+  .nav-item.active { background: #e6f0ff; color: var(--primary); font-weight: 600; }
+
+  .sidebar-footer { margin-top: auto; }
+  .avatar-circle {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: #e9eef6;
+    border: 1px solid #d9e1ee;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Main Area */
+  .main-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Top Bar */
+  .topbar {
+    height: 54px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 30;
+  }
+  .seg-switch {
+    display: inline-flex;
+    background: #f3f5f8;
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 13px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #64748b;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .seg-btn.active {
+    background: #ffffff;
+    color: var(--primary);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    background: transparent;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #6b7280;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .step-btn:hover { color: var(--primary); }
+  .step-circle {
+    width: 19px; height: 19px;
+    border-radius: 50%;
+    background: #e5e7eb;
+    color: #6b7280;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-btn.active { color: var(--primary); font-weight: 600; }
+  .step-btn.active .step-circle { background: var(--primary); color: #ffffff; }
+  .step-btn.done { color: #059669; }
+  .step-btn.done .step-circle { background: #10b981; color: #ffffff; }
+  .step-dot { color: #cbd5e1; }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid #d7dce4;
+    background: #ffffff;
+    color: #374151;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-outline:hover { background: #f8fafc; border-color: #b8c2d0; color: #111827; }
+  .btn-soft-blue {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid #bfd7fe;
+    background: #eff6ff;
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-soft-blue:hover { background: #dbeafe; }
+
+  /* 50/50 Balanced Workspace */
+  .lab-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 16px 20px 18px;
+    overflow: hidden;
+  }
+
+  /* Left Config Card */
+  .left-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .left-card-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 11px;
+  }
+  .sec-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .sec-sub {
+    font-size: 12px;
+    color: #9ca3af;
+  }
+  .sample-pill {
+    padding: 4px 11px;
+    border-radius: 7px;
+    border: none;
+    background: #eff6ff;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.14s;
+  }
+  .sample-pill:hover { background: #dbeafe; }
+
+  /* 3 Big Chart Type Cards */
+  .type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .type-card {
+    padding: 16px 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.16s ease;
+  }
+  .type-card:hover { border-color: #93c5fd; background: #fafcff; transform: translateY(-1px); }
+  .type-card.active {
+    border: 1.8px solid var(--primary);
+    background: #f8fbff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+  }
+  .type-icon-box {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #475569;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.16s;
+  }
+  .type-card.active .type-icon-box {
+    background: var(--primary);
+    color: #ffffff;
+  }
+  .type-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+  }
+  .type-card.active .type-label { color: var(--primary); }
+
+  /* Prompt Textarea */
+  .prompt-area {
+    width: 100%;
+    min-height: 92px;
+    padding: 12px 14px;
+    border: 1px solid #d7dce5;
+    border-radius: 11px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #111827;
+    background: #ffffff;
+    resize: none;
+    transition: all 0.15s;
+  }
+  .prompt-area::placeholder { color: #9ca3af; }
+  .prompt-area:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  /* Academic Spec Box */
+  .spec-box {
+    background: #fafbfd;
+    border: 1px solid #e6ebf2;
+    border-radius: 13px;
+    padding: 16px 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 20px;
+  }
+  .cfg-label {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 500;
+    margin-bottom: 9px;
+  }
+  .swatch-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .swatch-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    position: relative;
+    transition: transform 0.15s;
+    display: flex; align-items: center; justify-content: center;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .swatch-btn:hover { transform: scale(1.1); }
+  .swatch-btn.active {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--primary);
+  }
+  .swatch-btn::after { content: ""; }
+  .swatch-btn.active::after { content: "✓"; }
+
+  .pill-seg {
+    display: flex;
+    background: #ffffff;
+    border: 1px solid #dbe1ea;
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .pill-seg button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 6px 4px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #4b5563;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .pill-seg button:hover:not(.active) { color: #111827; }
+  .pill-seg button.active {
+    background: #e8f1ff;
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .spec-select {
+    width: 100%;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1px solid #dbe1ea;
+    background: #ffffff;
+    color: #111827;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .spec-select:focus { border-color: var(--primary); }
+
+  /* Left Footer CTA */
+  .left-card-foot {
+    padding: 16px 24px 18px;
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+  .cta-full {
+    width: 100%;
+    height: 45px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(180deg, #2b6ef6 0%, #2563eb 100%);
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.15s;
+  }
+  .cta-full:hover {
+    background: linear-gradient(180deg, #1d5ee6 0%, #1d4ed8 100%);
+    transform: translateY(-1px);
+  }
+
+  /* Right Column: Stacked Preview + Quick Templates */
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .preview-card {
+    flex: 1.35;
+    min-height: 290px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+  }
+  .preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .preview-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  }
+  .dpi-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: var(--primary);
+  }
+
+  /* Blueprint Grid Canvas */
+  .blueprint-stage {
+    flex: 1;
+    min-height: 0;
+    border-radius: 12px;
+    border: 1px solid #e5ebf3;
+    background-color: #fbfdff;
+    background-image:
+      linear-gradient(to right, rgba(215, 224, 238, 0.45) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(215, 224, 238, 0.45) 1px, transparent 1px);
+    background-size: 20px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 12px;
+  }
+  .blueprint-stage svg {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    user-select: none;
+  }
+  .svg-node {
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .svg-node:hover rect, .svg-node:hover circle {
+    filter: drop-shadow(0 3px 6px rgba(37, 99, 235, 0.18));
+  }
+  .canvas-tip {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    font-size: 11px;
+    color: #94a3b8;
+    background: rgba(255,255,255,0.85);
+    padding: 2px 8px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+
+  /* Inline SVG Node Editor Popover */
+  .node-editor-pop {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ffffff;
+    border: 1.5px solid var(--primary);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+    padding: 8px 10px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    z-index: 40;
+  }
+  .node-editor-pop.show { display: flex; }
+  .node-editor-pop input {
+    width: 210px;
+    padding: 5px 9px;
+    border: 1px solid #d5dce6;
+    border-radius: 6px;
+    font-size: 12.5px;
+  }
+  .node-editor-pop button {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Bottom Quick Templates Card */
+  .templates-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    padding: 15px 18px 16px;
+    flex-shrink: 0;
+  }
+  .tpl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .tpl-card {
+    background: #f6f8fb;
+    border: 1px solid #e6ebf2;
+    border-radius: 11px;
+    padding: 12px 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s ease;
+  }
+  .tpl-card:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    transform: translateY(-1px);
+  }
+  .tpl-card.active {
+    background: #eff6ff;
+    border: 1.5px solid var(--primary);
+  }
+  .tpl-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: #374151;
+  }
+  .tpl-card.active .tpl-name { color: var(--primary); font-weight: 600; }
+
+  /* Step 2/3 Inspector & Free Canvas View */
+  .inspector-view {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    padding: 16px 20px 18px;
+  }
+  .inspector-view.active { display: flex; gap: 16px; }
+  .inspector-stage {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .inspector-bar {
+    padding: 12px 18px;
+    border-bottom: 1px solid #eef1f6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #fafcff;
+  }
+  .inspector-side {
+    width: 300px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+  }
+  .ctrl-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: #4b5563;
+    font-weight: 600;
+    margin-bottom: 7px;
+  }
+  .ctrl-group input[type="range"] { width: 100%; accent-color: var(--primary); }
+  .node-list-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .node-list-edit input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #dbe1ea;
+    border-radius: 8px;
+    font-size: 12.5px;
+  }
+  .node-list-edit input:focus { border-color: var(--primary); }
+
+  /* Upload Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 500px;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 22px 50px rgba(15, 23, 42, 0.24);
+  }
+  .modal-head {
+    padding: 15px 20px;
+    border-bottom: 1px solid #eef1f6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-close { border: none; background: transparent; font-size: 20px; color: #9ca3af; padding: 2px 7px; }
+  .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .sample-import-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 13px;
+    border: 1px solid #e5e9f2;
+    border-radius: 10px;
+    background: #fafbfd;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 76px;
+    bottom: 20px;
+    background: #1e293b;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1020px) {
+    .lab-grid { grid-template-columns: 1fr; overflow-y: auto; }
+    .stepper { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Slim Left Rail -->
+  <aside class="sidebar">
+    <div class="traffic-top">
+      <span class="dot dot-r"></span>
+      <span class="dot dot-y"></span>
+      <span class="dot dot-b"></span>
+    </div>
+    <div class="brand-square" title="Respal 研伴" onclick="showToast('Respal 研伴 · 科研矢量绘图实验台')">研</div>
+    <nav class="nav-list">
+      <button class="nav-item" onclick="showToast('当前原型聚焦「科研绘图」模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V9.5z"/></svg>
+        <span>主页</span>
+      </button>
+      <button class="nav-item" onclick="showToast('文献阅读模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15a1.5 1.5 0 0 0-1.5-1.5h-6A2.5 2.5 0 0 0 2 21V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 1 22 21V5.5z"/></svg>
+        <span>阅读</span>
+      </button>
+      <button class="nav-item" onclick="showToast('学术 PPT 模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="14" rx="2"/><polygon points="10,8 15,11 10,14" fill="currentColor" stroke="none"/></svg>
+        <span>PPT</span>
+      </button>
+      <button class="nav-item" onclick="showToast('论文写作模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h12M4 10h8M4 14h6"/><path d="M16.5 12.5l3 3-6.5 6.5H10v-3l6.5-6.5z"/></svg>
+        <span>写作</span>
+      </button>
+      <button class="nav-item" onclick="showToast('基金申报模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 3l9 7H3l9-7z"/></svg>
+        <span>基金</span>
+      </button>
+      <button class="nav-item active" onclick="setAppView('guided')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18.5 3.5a2.12 2.12 0 0 1 3 3L11 17l-4 1 1-4L18.5 3.5z"/><path d="M6 20c-1.5 0-2.5-.8-2.5-2 0-1.2 1-2 2.5-2"/></svg>
+        <span>绘图</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar-circle" title="林知行">林</div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main-wrap">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="seg-switch">
+        <button class="seg-btn active" id="tabGuided" onclick="setAppView('guided')">引导绘图</button>
+        <button class="seg-btn" id="tabCanvas" onclick="setAppView('canvas')">自由画板</button>
+      </div>
+
+      <div class="stepper" id="topStepper">
+        <button class="step-btn active" id="st1" onclick="goStep(1)">
+          <span class="step-circle">1</span><span>选图与配置</span>
+        </button>
+        <span class="step-dot">·</span>
+        <button class="step-btn" id="st2" onclick="goStep(2)">
+          <span class="step-circle">2</span><span>预览确认</span>
+        </button>
+        <span class="step-dot">·</span>
+        <button class="step-btn" id="st3" onclick="goStep(3)">
+          <span class="step-circle">3</span><span>生成高清图</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn-outline" onclick="openUploadModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 17v-5M9.5 14.5L12 12l2.5 2.5"/></svg>
+          <span>上传参考图/数据表</span>
+        </button>
+        <button class="btn-soft-blue" onclick="setAppView('canvas')">进入自由画板</button>
+      </div>
+    </header>
+
+    <!-- STEP 1: 50/50 Balanced Lab -->
+    <main class="lab-grid" id="viewLab5050">
+      <!-- Left 50% Panel -->
+      <section class="left-card">
+        <div class="left-card-scroll">
+          <!-- 1. Chart Type -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-title">1. 选择科研图表类型</span>
+              <span class="sec-sub">支持矢量编辑</span>
+            </div>
+            <div class="type-grid">
+              <button class="type-card active" id="typeRoute" onclick="selectChartType('route')">
+                <div class="type-icon-box">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="6" height="5" rx="1.5"/><rect x="15" y="4" width="6" height="5" rx="1.5"/><rect x="9" y="15" width="6" height="5" rx="1.5"/><path d="M9 6.5h6M12 9v6"/></svg>
+                </div>
+                <span class="type-label">技术路线图</span>
+              </button>
+              <button class="type-card" id="typeArch" onclick="selectChartType('arch')">
+                <div class="type-icon-box">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
+                </div>
+                <span class="type-label">结构 / 原理图</span>
+              </button>
+              <button class="type-card" id="typeStats" onclick="selectChartType('stats')">
+                <div class="type-icon-box">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </div>
+                <span class="type-label">数据统计图</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Steps / Description -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-title">2. 描述你要画的内容或步骤</span>
+              <button class="sample-pill" onclick="fillExamplePrompt()">填入示例</button>
+            </div>
+            <textarea class="prompt-area" id="promptInput"
+              placeholder="例如：1.收集多源遥感数据 -> 2.特征筛选与建模 -> 3.精度对比验证 -> 4.生态风险分区"
+              oninput="onPromptChange(this.value)"></textarea>
+          </div>
+
+          <!-- 3. Academic Spec & Layout -->
+          <div>
+            <div class="sec-head">
+              <span class="sec-title">3. 学术规范与版式配置</span>
+            </div>
+            <div class="spec-box">
+              <div>
+                <div class="cfg-label">配色风格</div>
+                <div class="swatch-row" id="swatchRow"></div>
+              </div>
+              <div>
+                <div class="cfg-label">排列布局</div>
+                <div class="pill-seg" id="layoutSeg">
+                  <button class="active" data-val="horizontal" onclick="setLayout('horizontal')">横排</button>
+                  <button data-val="vertical" onclick="setLayout('vertical')">竖排</button>
+                  <button data-val="cycle" onclick="setLayout('cycle')">循环</button>
+                </div>
+              </div>
+              <div>
+                <div class="cfg-label">图中语言</div>
+                <div class="pill-seg" id="langSeg">
+                  <button class="active" data-val="zh" onclick="setLang('zh')">中文</button>
+                  <button data-val="en" onclick="setLang('en')">英文</button>
+                  <button data-val="bi" onclick="setLang('bi')">中英双语</button>
+                </div>
+              </div>
+              <div>
+                <div class="cfg-label">细节与比例</div>
+                <select class="spec-select" id="ratioSelect" onchange="setRatio(this.value)">
+                  <option value="paper-wide">标准论文版 · 横版宽图</option>
+                  <option value="journal-2col">期刊双栏图 · 紧凑高密</option>
+                  <option value="ppt-169">答辩 PPT 宽屏 · 16:9</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="left-card-foot">
+          <button class="cta-full" onclick="goStep(2)">
+            <span>生成高清可编辑科研图</span>
+            <span>→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right 50% Stack -->
+      <section class="right-stack">
+        <!-- Top: Real-time Vector Preview -->
+        <div class="preview-card">
+          <div class="preview-head">
+            <div class="preview-title">
+              <span class="live-dot"></span>
+              <span>实时矢量预览</span>
+            </div>
+            <span class="dpi-pill" id="previewDpiTag">300 DPI · 可直接改字</span>
+          </div>
+          <div class="blueprint-stage" id="liveStage">
+            <div class="node-editor-pop" id="inlineEditorPop">
+              <input type="text" id="inlineNodeInput" onkeydown="if(event.key==='Enter') commitInlineEdit()">
+              <button onclick="commitInlineEdit()">应用</button>
+              <button style="background:#f1f5f9;color:#475569;" onclick="closeInlineEdit()">取消</button>
+            </div>
+            <div id="liveSvgContainer" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"></div>
+            <span class="canvas-tip">点击图中任意方框可直接改字</span>
+          </div>
+        </div>
+
+        <!-- Bottom: Quick Academic Templates -->
+        <div class="templates-card">
+          <div class="sec-head" style="margin-bottom:0;">
+            <span class="sec-title">快捷科研模板</span>
+            <span class="sec-sub">点击一键套用结构</span>
+          </div>
+          <div class="tpl-grid" id="quickTemplatesGrid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- STEP 2 / 3 & FREE CANVAS INSPECTOR -->
+    <section class="inspector-view" id="viewInspector">
+      <div class="inspector-stage">
+        <div class="inspector-bar">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button class="btn-outline" onclick="setAppView('guided')">← 返回选图配置</button>
+            <strong style="font-size:14.5px;" id="inspectorHeading">高清矢量图预览与直改工作台</strong>
+            <span class="dpi-pill" id="inspectorDpiBadge">300 DPI · SVG 矢量</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-outline" onclick="addNewStageNode()">+ 新增节点</button>
+            <button class="btn-outline" onclick="exportPngOffline()">导出 300 DPI PNG</button>
+            <button class="btn-soft-blue" style="background:#2563eb;color:#fff;border-color:#2563eb;" onclick="downloadRealSvg()">下载高清 .svg</button>
+          </div>
+        </div>
+        <div class="blueprint-stage" id="inspectorCanvas" style="border:none; border-radius:0;">
+          <div id="inspectorSvgContainer" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:18px;"></div>
+        </div>
+      </div>
+
+      <aside class="inspector-side">
+        <div style="font-size:14px; font-weight:700; color:#111827;">矢量精修属性</div>
+        <div class="ctrl-group">
+          <label><span>节点文字直改（实时同步）</span><span style="color:#2563eb;font-weight:500;">实时矢量</span></label>
+          <div class="node-list-edit" id="inspectorNodeInputs"></div>
+        </div>
+        <div class="ctrl-group">
+          <label><span>学术配色快切</span></label>
+          <div class="swatch-row" id="inspectorSwatches"></div>
+        </div>
+        <div class="ctrl-group">
+          <label><span>导出分辨率</span><span id="dpiValLabel">300 DPI</span></label>
+          <div class="pill-seg">
+            <button class="active" id="dpi300" onclick="setExportDpi(300)">300 DPI (论文)</button>
+            <button id="dpi600" onclick="setExportDpi(600)">600 DPI (期刊)</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <label><span>线框精细度</span><span id="strokeValLabel">1.4 px</span></label>
+          <input type="range" min="1" max="2.6" step="0.2" value="1.4" oninput="setStrokeWidth(this.value)">
+        </div>
+        <div class="ctrl-group">
+          <label><span>图内字号缩放</span><span id="fontScaleLabel">100%</span></label>
+          <input type="range" min="85" max="115" step="5" value="100" oninput="setFontScale(this.value)">
+        </div>
+        <div style="margin-top:auto; display:flex; flex-direction:column; gap:8px;">
+          <button class="cta-full" style="height:40px; font-size:13.5px;" onclick="downloadRealSvg()">确认并下载高清矢量 SVG</button>
+          <button class="btn-outline" style="justify-content:center;" onclick="goStep(1)">返回第 1 步重新配置</button>
+        </div>
+      </aside>
+    </section>
+  </div>
+</div>
+
+<!-- Upload Reference / Data Table Modal -->
+<div class="modal-backdrop" id="uploadModal" onclick="if(event.target===this) closeUploadModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong style="font-size:15px;">上传参考图或实验数据表（.csv / .xlsx / .png）</strong>
+      <button class="modal-close" onclick="closeUploadModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="border:2px dashed #93c5fd; border-radius:12px; padding:22px; text-align:center; background:#f5f9ff; cursor:pointer;" onclick="document.getElementById('refFileInput').click()">
+        <div style="font-size:13.5px; font-weight:600; color:#1d4ed8;">点击选择本地文件，或使用下方一键示例</div>
+        <div style="font-size:12px; color:#6b7280; margin-top:4px;">数据表自动生成统计对比图，参考图自动解析节点排版</div>
+        <input type="file" id="refFileInput" style="display:none" accept=".csv,.xlsx,.png,.jpg,.svg" onchange="handleRefFile(this)">
+      </div>
+      <div class="sample-import-row">
+        <div>
+          <div style="font-size:13px;font-weight:600;">消融实验结果表_2025.csv</div>
+          <div style="font-size:11.5px;color:#6b7280;">含 Base / SVR / RF / XGBoost 准确率与误差棒</div>
+        </div>
+        <button class="sample-pill" onclick="importSampleCsv()">一键导入绘图</button>
+      </div>
+      <div class="sample-import-row">
+        <div>
+          <div style="font-size:13px;font-weight:600;">系统三层技术架构参考图.png</div>
+          <div style="font-size:11.5px;color:#6b7280;">自动提取感知层、算法层、决策层结构</div>
+        </div>
+        <button class="sample-pill" onclick="importSampleArch()">一键解析结构</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl">
+  <span style="color:#60a5fa;">●</span>
+  <span id="toastMsg">已更新</span>
+</div>
+
+<script>
+  const PALETTES = [
+    { id: 'blue', name: '学术经典蓝', main: '#2563eb', dark: '#1e40af', mid: '#60a5fa', soft: '#eff6ff', border: '#93c5fd', text: '#1e3a8a' },
+    { id: 'navy', name: '深海绛青', main: '#465887', dark: '#2b385c', mid: '#7b8eb8', soft: '#eef2f9', border: '#9fb0d4', text: '#263252' },
+    { id: 'periwinkle', name: '柔雾天蓝', main: '#6c95eb', dark: '#3b66c4', mid: '#a2bff7', soft: '#f0f5ff', border: '#b7cef9', text: '#2e4e94' },
+    { id: 'charcoal', name: '极简石墨黑', main: '#22262c', dark: '#111827', mid: '#64748b', soft: '#f3f4f6', border: '#9ca3af', text: '#111827' },
+    { id: 'coral', name: '期刊暖珊瑚', main: '#e27b5c', dark: '#b85032', mid: '#f3a48a', soft: '#fff3ef', border: '#f5b8a4', text: '#8c371f' }
+  ];
+
+  const DEFAULT_ROUTE_NODES = [
+    { zh: '1. 多源遥感数据采集', en: '1. Multi-source Data Acquisition' },
+    { zh: '2. 特征筛选与建模', en: '2. Feature Selection & Modeling' },
+    { zh: '3. 精度对比验证', en: '3. Accuracy Benchmark Validation' },
+    { zh: '4. 生态风险分区', en: '4. Ecological Risk Zoning' }
+  ];
+
+  const DEFAULT_ARCH_LAYERS = [
+    { zh: '应用决策层：风险预警可视化 · 专题图输出 · 政策辅助', en: 'Application Layer: Risk Dashboard · Mapping · Policy Support', tagZh: 'LAYER 03', tagEn: 'OUTPUT' },
+    { zh: '算法融合层：多源特征对齐 · XGBoost / RF 集成反演 · SHAP 解释', en: 'Fusion Engine: Feature Alignment · Ensemble Inversion · SHAP', tagZh: 'LAYER 02', tagEn: 'CORE ENGINE' },
+    { zh: '数据感知层：Sentinel-2 影像 · DEM 地形因子 · 186 组实测样点', en: 'Sensing Layer: Sentinel-2 Imagery · DEM Terrain · 186 Field Samples', tagZh: 'LAYER 01', tagEn: 'DATA INPUT' }
+  ];
+
+  const DEFAULT_STATS_DATA = [
+    { labelZh: 'PLSR 基线', labelEn: 'PLSR', val: 74.2, err: 3.1 },
+    { labelZh: 'SVR 模型', labelEn: 'SVR', val: 81.6, err: 2.5 },
+    { labelZh: '随机森林 RF', labelEn: 'RF', val: 86.9, err: 2.1 },
+    { labelZh: '本文融合模型', labelEn: 'Ours', val: 92.4, err: 1.4 }
+  ];
+
+  const QUICK_TEMPLATES = [
+    {
+      id: 'thesis-route', name: '毕业论文路线', type: 'route', layout: 'horizontal',
+      prompt: '1.多源遥感数据采集 -> 2.特征筛选与建模 -> 3.精度对比验证 -> 4.生态风险分区',
+      thumb: '<svg width="72" height="24" viewBox="0 0 72 24"><rect x="3" y="8" width="12" height="8" rx="2" fill="#60a5fa"/><line x1="15" y1="12" x2="21" y2="12" stroke="#94a3b8" stroke-width="1.5"/><rect x="21" y="8" width="12" height="8" rx="2" fill="#60a5fa"/><line x1="33" y1="12" x2="39" y2="12" stroke="#94a3b8" stroke-width="1.5"/><rect x="39" y="8" width="12" height="8" rx="2" fill="#60a5fa"/><line x1="51" y1="12" x2="57" y2="12" stroke="#94a3b8" stroke-width="1.5"/><rect x="57" y="8" width="12" height="8" rx="2" fill="#2563eb"/></svg>'
+    },
+    {
+      id: 'exp-bars', name: '实验对比柱状图', type: 'stats', layout: 'horizontal',
+      prompt: 'PLSR基线:74.2 -> SVR模型:81.6 -> 随机森林RF:86.9 -> 本文融合模型:92.4',
+      thumb: '<svg width="54" height="26" viewBox="0 0 54 26"><rect x="6" y="16" width="8" height="8" rx="1.5" fill="#93c5fd"/><rect x="18" y="11" width="8" height="13" rx="1.5" fill="#60a5fa"/><rect x="30" y="7" width="8" height="17" rx="1.5" fill="#3b82f6"/><rect x="42" y="3" width="8" height="21" rx="1.5" fill="#1e3a8a"/></svg>'
+    },
+    {
+      id: 'three-layer', name: '系统三层架构', type: 'arch', layout: 'vertical',
+      prompt: '应用决策层：风险预警可视化与专题图输出 -> 算法融合层：多源特征对齐与集成反演建模 -> 数据感知层：遥感影像与地面实测采样点',
+      thumb: '<svg width="56" height="28" viewBox="0 0 56 28"><rect x="10" y="2" width="36" height="6" rx="2" fill="#3b82f6"/><rect x="10" y="11" width="36" height="6" rx="2" fill="#93c5fd"/><rect x="10" y="20" width="36" height="6" rx="2" fill="#cbd5e1"/></svg>'
+    },
+    {
+      id: 'survey-flow', name: '问卷分析流程', type: 'survey', layout: 'horizontal',
+      prompt: '1.量表设计与预调研 -> 2.信效度检验(α>0.85) -> 3.结构方程模型SEM -> 4.假设检验与讨论',
+      thumb: '<svg width="70" height="24" viewBox="0 0 70 24"><circle cx="11" cy="12" r="4.5" fill="none" stroke="#2563eb" stroke-width="1.8"/><line x1="16" y1="12" x2="24" y2="12" stroke="#94a3b8" stroke-width="1.5"/><rect x="24" y="7.5" width="9" height="9" rx="1.5" fill="#60a5fa"/><line x1="33" y1="12" x2="41" y2="12" stroke="#94a3b8" stroke-width="1.5"/><rect x="41" y="7.5" width="9" height="9" rx="1.5" fill="#93c5fd"/><line x1="50" y1="12" x2="57" y2="12" stroke="#94a3b8" stroke-width="1.5"/><circle cx="61" cy="12" r="4.5" fill="#2563eb"/></svg>'
+    },
+    {
+      id: 'heatmap', name: '相关性热力图', type: 'heatmap', layout: 'horizontal',
+      prompt: '因子相关性矩阵：pH值 · 有机质 · 镉(Cd) · 铅(Pb) · 坡度(DEM)',
+      thumb: '<svg width="34" height="28" viewBox="0 0 34 28"><rect x="4" y="2" width="7" height="7" rx="1" fill="#1d4ed8"/><rect x="13" y="2" width="7" height="7" rx="1" fill="#60a5fa"/><rect x="22" y="2" width="7" height="7" rx="1" fill="#dbeafe"/><rect x="4" y="11" width="7" height="7" rx="1" fill="#60a5fa"/><rect x="13" y="11" width="7" height="7" rx="1" fill="#2563eb"/><rect x="22" y="11" width="7" height="7" rx="1" fill="#93c5fd"/><rect x="4" y="20" width="7" height="7" rx="1" fill="#dbeafe"/><rect x="13" y="20" width="7" height="7" rx="1" fill="#93c5fd"/><rect x="22" y="20" width="7" height="7" rx="1" fill="#1e40af"/></svg>'
+    },
+    {
+      id: 'gantt', name: '年度研究计划', type: 'gantt', layout: 'horizontal',
+      prompt: 'Q1 文献梳理与样点布设 -> Q2 遥感反演与算法构建 -> Q3 消融验证与论文撰写 -> Q4 投稿修改与学位答辩',
+      thumb: '<svg width="64" height="26" viewBox="0 0 64 26"><rect x="8" y="3" width="22" height="5" rx="2.5" fill="#2563eb"/><rect x="18" y="11" width="26" height="5" rx="2.5" fill="#475569"/><rect x="28" y="19" width="28" height="5" rx="2.5" fill="#93c5fd"/></svg>'
+    }
+  ];
+
+  const state = {
+    view: 'guided', // guided | canvas
+    step: 1,
+    chartType: 'route', // route | arch | stats | survey | heatmap | gantt
+    activeTpl: 'thesis-route',
+    paletteId: 'blue',
+    layout: 'horizontal', // horizontal | vertical | cycle
+    lang: 'zh', // zh | en | bi
+    ratio: 'paper-wide',
+    strokeWidth: 1.4,
+    fontScale: 100,
+    dpi: 300,
+    nodes: DEFAULT_ROUTE_NODES.map(function(x){ return { zh: x.zh, en: x.en }; }),
+    archLayers: DEFAULT_ARCH_LAYERS.map(function(x){ return Object.assign({}, x); }),
+    statsData: DEFAULT_STATS_DATA.map(function(x){ return Object.assign({}, x); }),
+    editingIdx: -1
+  };
+
+  function getPalette() {
+    for (var i = 0; i < PALETTES.length; i++) {
+      if (PALETTES[i].id === state.paletteId) return PALETTES[i];
+    }
+    return PALETTES[0];
+  }
+
+  function escXml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function splitTwoLines(text, maxChars) {
+    if (text.length <= maxChars) return [text];
+    var cut = Math.ceil(text.length / 2);
+    return [text.slice(0, cut), text.slice(cut)];
+  }
+
+  function renderSwatches() {
+    var html = PALETTES.map(function(p) {
+      var active = p.id === state.paletteId ? ' active' : '';
+      return '<button class="swatch-btn' + active + '" style="background:' + p.main + ';" title="' + p.name + '" onclick="selectPalette(\'' + p.id + '\')"></button>';
+    }).join('');
+    document.getElementById('swatchRow').innerHTML = html;
+    document.getElementById('inspectorSwatches').innerHTML = html;
+  }
+
+  function renderQuickTemplates() {
+    document.getElementById('quickTemplatesGrid').innerHTML = QUICK_TEMPLATES.map(function(t) {
+      var active = t.id === state.activeTpl ? ' active' : '';
+      return '<button class="tpl-card' + active + '" onclick="applyQuickTemplate(\'' + t.id + '\')">' +
+        '<div>' + t.thumb + '</div>' +
+        '<span class="tpl-name">' + t.name + '</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function selectPalette(id) {
+    state.paletteId = id;
+    renderSwatches();
+    renderAllSvgs();
+    showToast('已切换学术配色：' + getPalette().name);
+  }
+
+  function selectChartType(type) {
+    state.chartType = type;
+    state.activeTpl = type === 'route' ? 'thesis-route' : (type === 'arch' ? 'three-layer' : 'exp-bars');
+    document.getElementById('typeRoute').classList.toggle('active', type === 'route');
+    document.getElementById('typeArch').classList.toggle('active', type === 'arch');
+    document.getElementById('typeStats').classList.toggle('active', type === 'stats');
+    renderQuickTemplates();
+    renderAllSvgs();
+  }
+
+  function setLayout(val) {
+    state.layout = val;
+    var btns = document.querySelectorAll('#layoutSeg button');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-val') === val);
+    renderAllSvgs();
+  }
+
+  function setLang(val) {
+    state.lang = val;
+    var btns = document.querySelectorAll('#langSeg button');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-val') === val);
+    renderAllSvgs();
+    var names = { zh: '中文学术规范', en: 'English Journal Format', bi: '中英双语对照' };
+    showToast('图中语言已切换为：' + names[val]);
+  }
+
+  function setRatio(val) {
+    state.ratio = val;
+    var tags = {
+      'paper-wide': state.dpi + ' DPI · 标准论文宽图',
+      'journal-2col': state.dpi + ' DPI · 期刊双栏紧凑版',
+      'ppt-169': state.dpi + ' DPI · 16:9 答辩宽屏'
+    };
+    document.getElementById('previewDpiTag').textContent = tags[val];
+    renderAllSvgs();
+  }
+
+  function fillExamplePrompt() {
+    var area = document.getElementById('promptInput');
+    if (state.chartType === 'arch') {
+      area.value = '应用决策层：风险预警可视化与专题图输出 -> 算法融合层：多源特征对齐与集成反演建模 -> 数据感知层：遥感影像与地面实测采样点';
+    } else if (state.chartType === 'stats') {
+      area.value = 'PLSR基线:74.2 -> SVR模型:81.6 -> 随机森林RF:86.9 -> 本文融合模型:92.4';
+    } else {
+      area.value = '1.多源遥感数据采集 -> 2.特征筛选与建模 -> 3.精度对比验证 -> 4.生态风险分区';
+    }
+    onPromptChange(area.value);
+    showToast('已填入学术示例步骤并实时生成矢量图');
+  }
+
+  function onPromptChange(raw) {
+    var txt = raw.trim();
+    if (!txt) {
+      state.nodes = DEFAULT_ROUTE_NODES.map(function(x){ return { zh: x.zh, en: x.en }; });
+      renderAllSvgs();
+      return;
+    }
+    var parts = txt.split(/\s*(?:->|→|\n|；)\s*/).filter(function(s){ return s.length > 0; });
+    if (state.chartType === 'stats') {
+      var parsed = parts.slice(0, 6).map(function(p, idx) {
+        var m = p.match(/^(.+?)[:：\s]+(\d+(?:\.\d+)?)$/);
+        if (m) return { labelZh: m[1].trim(), labelEn: m[1].trim(), val: Math.min(100, parseFloat(m[2])), err: 1.8 };
+        return { labelZh: p, labelEn: 'Model ' + (idx + 1), val: 68 + idx * 7.5, err: 2.0 };
+      });
+      if (parsed.length >= 2) state.statsData = parsed;
+    } else if (state.chartType === 'arch') {
+      state.archLayers = parts.slice(0, 4).map(function(p, idx) {
+        return { zh: p, en: p, tagZh: 'LAYER 0' + (parts.length - idx), tagEn: 'LAYER 0' + (parts.length - idx) };
+      });
+    } else {
+      state.nodes = parts.slice(0, 6).map(function(p, idx) {
+        var clean = /^\d+[\.\、]/.test(p) ? p : ((idx + 1) + '. ' + p);
+        var defaultEn = DEFAULT_ROUTE_NODES[idx] ? DEFAULT_ROUTE_NODES[idx].en : ('Step ' + (idx + 1) + ': ' + p);
+        return { zh: clean, en: defaultEn };
+      });
+    }
+    renderAllSvgs();
+  }
+
+  function applyQuickTemplate(tplId) {
+    var tpl = QUICK_TEMPLATES.filter(function(t){ return t.id === tplId; })[0];
+    if (!tpl) return;
+    state.activeTpl = tplId;
+    state.chartType = tpl.type;
+    state.layout = tpl.layout;
+
+    // Sync top 3 type cards
+    document.getElementById('typeRoute').classList.toggle('active', tpl.type === 'route' || tpl.type === 'survey' || tpl.type === 'gantt');
+    document.getElementById('typeArch').classList.toggle('active', tpl.type === 'arch');
+    document.getElementById('typeStats').classList.toggle('active', tpl.type === 'stats' || tpl.type === 'heatmap');
+
+    var lBtns = document.querySelectorAll('#layoutSeg button');
+    for (var i = 0; i < lBtns.length; i++) lBtns[i].classList.toggle('active', lBtns[i].getAttribute('data-val') === tpl.layout);
+
+    document.getElementById('promptInput').value = tpl.prompt;
+    if (tpl.type === 'route' || tpl.type === 'survey' || tpl.type === 'gantt') {
+      onPromptChange(tpl.prompt);
+    } else if (tpl.type === 'arch') {
+      state.archLayers = DEFAULT_ARCH_LAYERS.map(function(x){ return Object.assign({}, x); });
+    } else if (tpl.type === 'stats') {
+      state.statsData = DEFAULT_STATS_DATA.map(function(x){ return Object.assign({}, x); });
+    }
+    renderQuickTemplates();
+    renderAllSvgs();
+    showToast('已套用快捷模板：「' + tpl.name + '」');
+  }
+
+  /* SVG Generators */
+  function getNodeLabel(node) {
+    if (state.lang === 'en') return node.en;
+    if (state.lang === 'bi') return node.zh;
+    return node.zh;
+  }
+
+  function buildSvgMarkup() {
+    var p = getPalette();
+    var sw = state.strokeWidth;
+    var fs = state.fontScale / 100;
+    var fontStack = '-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif';
+
+    // 1. HEATMAP
+    if (state.chartType === 'heatmap') {
+      var labels = state.lang === 'en' ? ['pH', 'SOM', 'Cd', 'Pb', 'DEM'] : ['pH值', '有机质', '镉(Cd)', '铅(Pb)', '坡度'];
+      var mat = [
+        [1.00, 0.42, -0.68, -0.54, 0.18],
+        [0.42, 1.00, 0.61, 0.49, -0.22],
+        [-0.68, 0.61, 1.00, 0.84, -0.35],
+        [-0.54, 0.49, 0.84, 1.00, -0.29],
+        [0.18, -0.22, -0.35, -0.29, 1.00]
+      ];
+      var cells = '';
+      var size = 44, ox = 148, oy = 38;
+      for (var r = 0; r < 5; r++) {
+        cells += '<text x="' + (ox - 10) + '" y="' + (oy + r * size + 26) + '" text-anchor="end" font-size="' + (11 * fs) + '" font-weight="600" fill="#334155">' + labels[r] + '</text>';
+        cells += '<text x="' + (ox + r * size + 22) + '" y="' + (oy - 10) + '" text-anchor="middle" font-size="' + (11 * fs) + '" font-weight="600" fill="#334155">' + labels[r] + '</text>';
+        for (var c = 0; c < 5; c++) {
+          var v = mat[r][c];
+          var alpha = Math.max(0.12, Math.abs(v));
+          var fill = v >= 0 ? p.main : '#94a3b8';
+          var txtCol = alpha > 0.55 ? '#ffffff' : '#1e293b';
+          cells += '<rect x="' + (ox + c * size + 2) + '" y="' + (oy + r * size + 2) + '" width="' + (size - 4) + '" height="' + (size - 4) + '" rx="5" fill="' + fill + '" fill-opacity="' + alpha.toFixed(2) + '"/>';
+          cells += '<text x="' + (ox + c * size + 22) + '" y="' + (oy + r * size + 26) + '" text-anchor="middle" font-size="' + (10.5 * fs) + '" font-weight="600" fill="' + txtCol + '">' + v.toFixed(2) + '</text>';
+        }
+      }
+      var titleH = state.lang === 'en' ? 'Pearson Correlation Matrix (n = 186)' : (state.lang === 'bi' ? '环境因子相关性矩阵 / Correlation Matrix' : '土壤重金属与环境因子 Pearson 相关性热力图');
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" font-family="' + fontStack + '">' +
+        '<text x="280" y="285" text-anchor="middle" font-size="' + (11.5 * fs) + '" font-weight="600" fill="#475569">' + escXml(titleH) + '</text>' +
+        cells +
+        '<rect x="400" y="42" width="14" height="212" rx="4" fill="url(#hmGrad)"/>' +
+        '<defs><linearGradient id="hmGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + p.main + '"/><stop offset="50%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient></defs>' +
+        '<text x="422" y="52" font-size="10" fill="#475569">+1.0</text><text x="422" y="150" font-size="10" fill="#475569">0.0</text><text x="422" y="252" font-size="10" fill="#475569">-1.0</text>' +
+      '</svg>';
+    }
+
+    // 2. GANTT CHART
+    if (state.chartType === 'gantt') {
+      var items = state.nodes.slice(0, 4);
+      var rows = items.map(function(n, idx) {
+        var y = 62 + idx * 52;
+        var xStart = 178 + idx * 66;
+        var barW = 148;
+        var col = idx === items.length - 1 ? p.main : (idx % 2 === 0 ? p.dark : p.mid);
+        var label = getNodeLabel(n);
+        return '<g class="svg-node" onclick="openInlineEdit(' + idx + ')">' +
+          '<text x="166" y="' + (y + 16) + '" text-anchor="end" font-size="' + (11 * fs) + '" font-weight="600" fill="#1e293b">' + escXml(label.slice(0, 14)) + '</text>' +
+          '<rect x="178" y="' + y + '" width="340" height="24" rx="6" fill="#f1f5f9"/>' +
+          '<rect x="' + xStart + '" y="' + y + '" width="' + barW + '" height="24" rx="6" fill="' + col + '"/>' +
+          '<text x="' + (xStart + barW / 2) + '" y="' + (y + 16) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">Q' + (idx + 1) + ' 里程碑</text>' +
+        '</g>';
+      }).join('');
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 290" font-family="' + fontStack + '">' +
+        '<text x="280" y="30" text-anchor="middle" font-size="' + (13 * fs) + '" font-weight="700" fill="' + p.dark + '">' + (state.lang === 'en' ? 'Annual Research Roadmap (Gantt)' : '年度课题研究进度甘特图') + '</text>' +
+        '<text x="220" y="50" text-anchor="middle" font-size="10.5" fill="#64748b">Q1 (1-3月)</text>' +
+        '<text x="305" y="50" text-anchor="middle" font-size="10.5" fill="#64748b">Q2 (4-6月)</text>' +
+        '<text x="390" y="50" text-anchor="middle" font-size="10.5" fill="#64748b">Q3 (7-9月)</text>' +
+        '<text x="475" y="50" text-anchor="middle" font-size="10.5" fill="#64748b">Q4 (10-12月)</text>' +
+        rows +
+      '</svg>';
+    }
+
+    // 3. STATISTICAL BAR CHART
+    if (state.chartType === 'stats') {
+      var data = state.statsData;
+      var chartL = 78, chartR = 515, chartT = 46, chartB = 232;
+      var plotW = chartR - chartL, plotH = chartB - chartT;
+      var barW = Math.min(58, (plotW / data.length) * 0.48);
+      var stepX = plotW / data.length;
+
+      var grid = '';
+      [20, 40, 60, 80, 100].forEach(function(tick) {
+        var gy = chartB - (tick / 100) * plotH;
+        grid += '<line x1="' + chartL + '" y1="' + gy + '" x2="' + chartR + '" y2="' + gy + '" stroke="#e2e8f0" stroke-dasharray="3 3"/>';
+        grid += '<text x="' + (chartL - 10) + '" y="' + (gy + 4) + '" text-anchor="end" font-size="10" fill="#64748b">' + tick + '%</text>';
+      });
+
+      var bars = data.map(function(d, idx) {
+        var cx = chartL + stepX * idx + stepX / 2;
+        var bh = (d.val / 100) * plotH;
+        var by = chartB - bh;
+        var errPx = (d.err / 100) * plotH;
+        var fill = idx === data.length - 1 ? p.main : (idx === 0 ? '#cbd5e1' : (idx === 1 ? p.border : p.mid));
+        var lbl = state.lang === 'en' ? d.labelEn : (state.lang === 'bi' ? d.labelZh + ' (' + d.labelEn + ')' : d.labelZh);
+        var sig = idx === data.length - 1 ? '<text x="' + cx + '" y="' + (by - errPx - 14) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + p.dark + '">*** p&lt;0.01</text>' : '';
+        return '<g class="svg-node" onclick="openInlineEdit(' + idx + ')">' +
+          '<rect x="' + (cx - barW / 2) + '" y="' + by + '" width="' + barW + '" height="' + bh + '" rx="5" fill="' + fill + '"/>' +
+          '<line x1="' + cx + '" y1="' + (by - errPx) + '" x2="' + cx + '" y2="' + (by + errPx) + '" stroke="#334155" stroke-width="1.3"/>' +
+          '<line x1="' + (cx - 6) + '" y1="' + (by - errPx) + '" x2="' + (cx + 6) + '" y2="' + (by - errPx) + '" stroke="#334155" stroke-width="1.3"/>' +
+          '<text x="' + cx + '" y="' + (by - errPx - 4) + '" text-anchor="middle" font-size="' + (10.5 * fs) + '" font-weight="700" fill="' + (idx === data.length - 1 ? p.main : '#475569') + '">' + d.val.toFixed(1) + '%</text>' +
+          sig +
+          '<text x="' + cx + '" y="' + (chartB + 18) + '" text-anchor="middle" font-size="' + (11 * fs) + '" font-weight="' + (idx === data.length - 1 ? '700' : '500') + '" fill="#1e293b">' + escXml(lbl) + '</text>' +
+        '</g>';
+      }).join('');
+
+      var yTitle = state.lang === 'en' ? 'Validation Accuracy (%)' : (state.lang === 'bi' ? '验证集准确率 / Accuracy (%)' : '验证集反演准确率 (%)');
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 286" font-family="' + fontStack + '">' +
+        grid +
+        '<line x1="' + chartL + '" y1="' + chartT + '" x2="' + chartL + '" y2="' + chartB + '" stroke="#475569" stroke-width="' + sw + '"/>' +
+        '<line x1="' + chartL + '" y1="' + chartB + '" x2="' + chartR + '" y2="' + chartB + '" stroke="#475569" stroke-width="' + sw + '"/>' +
+        '<text x="26" y="140" text-anchor="middle" font-size="' + (11 * fs) + '" font-weight="600" fill="#334155" transform="rotate(-90 26 140)">' + escXml(yTitle) + '</text>' +
+        bars +
+      '</svg>';
+    }
+
+    // 4. ARCHITECTURE DIAGRAM
+    if (state.chartType === 'arch') {
+      var layers = state.archLayers;
+      var boxH = 58, gapY = 24;
+      var totalH = layers.length * boxH + (layers.length - 1) * gapY;
+      var startY = (290 - totalH) / 2;
+      var svgParts = '';
+      layers.forEach(function(l, idx) {
+        var y = startY + idx * (boxH + gapY);
+        var isTop = idx === 0;
+        var fill = isTop ? p.soft : '#ffffff';
+        var stroke = isTop ? p.main : p.border;
+        var textMain = state.lang === 'en' ? l.en : l.zh;
+        var badgeTxt = state.lang === 'en' ? l.tagEn : l.tagZh;
+        svgParts += '<g class="svg-node" onclick="openInlineEdit(' + idx + ')">' +
+          '<rect x="44" y="' + y + '" width="472" height="' + boxH + '" rx="10" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (isTop ? sw * 1.25 : sw) + '"/>' +
+          '<rect x="58" y="' + (y + 16) + '" width="78" height="24" rx="6" fill="' + (isTop ? p.main : p.soft) + '"/>' +
+          '<text x="97" y="' + (y + 32) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + (isTop ? '#ffffff' : p.main) + '">' + escXml(badgeTxt) + '</text>' +
+          '<text x="150" y="' + (y + (state.lang === 'bi' ? 27 : 33)) + '" font-size="' + (12 * fs) + '" font-weight="600" fill="' + (isTop ? p.text : '#1f2937') + '">' + escXml(textMain.slice(0, 34)) + '</text>' +
+          (state.lang === 'bi' ? '<text x="150" y="' + (y + 45) + '" font-size="9.5" fill="#64748b">' + escXml(l.en.slice(0, 48)) + '</text>' : '') +
+        '</g>';
+        if (idx < layers.length - 1) {
+          var ay1 = y + boxH + gapY - 4;
+          var ay2 = y + boxH + 4;
+          svgParts += '<line x1="280" y1="' + ay1 + '" x2="280" y2="' + ay2 + '" stroke="' + p.main + '" stroke-width="1.6"/>' +
+            '<polyline points="274,' + (ay2 + 6) + ' 280,' + ay2 + ' 286,' + (ay2 + 6) + '" fill="none" stroke="' + p.main + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+        }
+      });
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 290" font-family="' + fontStack + '">' + svgParts + '</svg>';
+    }
+
+    // 5. TECHNICAL ROUTE / SURVEY FLOW (Horizontal, Vertical, or Cycle)
+    var nodes = state.nodes;
+    var nCount = nodes.length;
+    var isSurvey = state.chartType === 'survey';
+
+    if (state.layout === 'vertical') {
+      var bh = 46, gy = 18;
+      var th = nCount * bh + (nCount - 1) * gy;
+      var sy = Math.max(16, (295 - th) / 2);
+      var outV = '';
+      nodes.forEach(function(n, idx) {
+        var y = sy + idx * (bh + gy);
+        var isLast = idx === nCount - 1;
+        var fill = isLast ? p.soft : '#ffffff';
+        var stroke = isLast ? p.main : p.border;
+        var lbl = getNodeLabel(n);
+        outV += '<g class="svg-node" onclick="openInlineEdit(' + idx + ')">' +
+          '<rect x="115" y="' + y + '" width="330" height="' + bh + '" rx="' + (isSurvey && (idx === 0 || isLast) ? 23 : 9) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (isLast ? sw * 1.25 : sw) + '"/>' +
+          '<text x="135" y="' + (y + 27) + '" font-size="10" font-weight="700" fill="' + p.main + '">STAGE 0' + (idx + 1) + '</text>' +
+          '<text x="200" y="' + (y + (state.lang === 'bi' ? 21 : 27)) + '" font-size="' + (12 * fs) + '" font-weight="' + (isLast ? '700' : '600') + '" fill="' + (isLast ? p.text : '#1f2937') + '">' + escXml(lbl.slice(0, 26)) + '</text>' +
+          (state.lang === 'bi' ? '<text x="200" y="' + (y + 37) + '" font-size="9.5" fill="#64748b">' + escXml(n.en.slice(0, 34)) + '</text>' : '') +
+        '</g>';
+        if (idx < nCount - 1) {
+          var y1 = y + bh + 3, y2 = y + bh + gy - 4;
+          outV += '<line x1="280" y1="' + y1 + '" x2="280" y2="' + y2 + '" stroke="' + p.main + '" stroke-width="1.5"/>' +
+            '<polyline points="275,' + (y2 - 5) + ' 280,' + y2 + ' 285,' + (y2 - 5) + '" fill="none" stroke="' + p.main + '" stroke-width="1.5" stroke-linecap="round"/>';
+        }
+      });
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 295" font-family="' + fontStack + '">' + outV + '</svg>';
+    }
+
+    if (state.layout === 'cycle') {
+      var pts = [
+        { x: 185, y: 26 },
+        { x: 382, y: 118 },
+        { x: 185, y: 208 },
+        { x: 24, y: 118 }
+      ];
+      var cNodes = nodes.slice(0, 4);
+      var outC = '<circle cx="280" cy="148" r="66" fill="none" stroke="' + p.border + '" stroke-width="1.6" stroke-dasharray="5 4"/>' +
+        '<text x="280" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="' + p.main + '">' + (state.lang === 'en' ? 'Iterative Loop' : '闭环迭代验证') + '</text>' +
+        '<text x="280" y="160" text-anchor="middle" font-size="9.5" fill="#64748b">Respal Vector</text>';
+      cNodes.forEach(function(n, idx) {
+        var pt = pts[idx];
+        var isLast = idx === cNodes.length - 1;
+        var lbl = getNodeLabel(n);
+        outC += '<g class="svg-node" onclick="openInlineEdit(' + idx + ')">' +
+          '<rect x="' + pt.x + '" y="' + pt.y + '" width="154" height="58" rx="10" fill="' + (isLast ? p.soft : '#ffffff') + '" stroke="' + (isLast ? p.main : p.border) + '" stroke-width="' + (isLast ? sw * 1.25 : sw) + '"/>' +
+          '<text x="' + (pt.x + 77) + '" y="' + (pt.y + 20) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + p.main + '">STAGE 0' + (idx + 1) + '</text>' +
+          '<text x="' + (pt.x + 77) + '" y="' + (pt.y + 40) + '" text-anchor="middle" font-size="' + (11 * fs) + '" font-weight="600" fill="' + (isLast ? p.text : '#1f2937') + '">' + escXml(lbl.slice(0, 14)) + '</text>' +
+        '</g>';
+      });
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 290" font-family="' + fontStack + '">' + outC + '</svg>';
+    }
+
+    // HORIZONTAL FLOW (Matches proto_13_drawing_lab_5050.png faithfully!)
+    var gap = 24;
+    var padX = 18;
+    var boxW = Math.floor((560 - padX * 2 - gap * (nCount - 1)) / nCount);
+    var boxH = state.lang === 'bi' ? 98 : 84;
+    var boxY = Math.round((270 - boxH) / 2);
+    var outH = '';
+    nodes.forEach(function(n, idx) {
+      var x = padX + idx * (boxW + gap);
+      var isLast = idx === nCount - 1;
+      var fill = isLast ? p.soft : '#ffffff';
+      var stroke = isLast ? p.main : p.border;
+      var rx = (isSurvey && (idx === 0 || isLast)) ? 24 : 10;
+      var lbl = getNodeLabel(n);
+      var lines = splitTwoLines(lbl, state.lang === 'en' ? 14 : 7);
+      var cx = x + boxW / 2;
+
+      var textLines = '';
+      if (lines.length === 1) {
+        textLines = '<text x="' + cx + '" y="' + (boxY + 52) + '" text-anchor="middle" font-size="' + (12 * fs) + '" font-weight="' + (isLast ? '700' : '600') + '" fill="' + (isLast ? p.text : '#1f2937') + '">' + escXml(lines[0]) + '</text>';
+      } else {
+        textLines = '<text x="' + cx + '" y="' + (boxY + 46) + '" text-anchor="middle" font-size="' + (11.8 * fs) + '" font-weight="' + (isLast ? '700' : '600') + '" fill="' + (isLast ? p.text : '#1f2937') + '">' + escXml(lines[0]) + '</text>' +
+          '<text x="' + cx + '" y="' + (boxY + 64) + '" text-anchor="middle" font-size="' + (11.8 * fs) + '" font-weight="' + (isLast ? '700' : '600') + '" fill="' + (isLast ? p.text : '#1f2937') + '">' + escXml(lines[1]) + '</text>';
+      }
+      var biSub = state.lang === 'bi'
+        ? '<text x="' + cx + '" y="' + (boxY + 84) + '" text-anchor="middle" font-size="8.5" fill="#64748b">' + escXml(n.en.slice(0, 18)) + '</text>'
+        : '';
+
+      outH += '<g class="svg-node" onclick="openInlineEdit(' + idx + ')">' +
+        '<rect x="' + x + '" y="' + boxY + '" width="' + boxW + '" height="' + boxH + '" rx="' + rx + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (isLast ? sw * 1.25 : sw) + '"/>' +
+        '<text x="' + cx + '" y="' + (boxY + 24) + '" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="0.4" fill="' + p.main + '">STAGE 0' + (idx + 1) + '</text>' +
+        textLines + biSub +
+      '</g>';
+
+      if (idx < nCount - 1) {
+        var ax1 = x + boxW + 5;
+        var ax2 = x + boxW + gap - 5;
+        var ay = boxY + boxH / 2;
+        outH += '<line x1="' + ax1 + '" y1="' + ay + '" x2="' + ax2 + '" y2="' + ay + '" stroke="' + p.main + '" stroke-width="1.5"/>' +
+          '<polyline points="' + (ax2 - 5) + ',' + (ay - 5) + ' ' + ax2 + ',' + ay + ' ' + (ax2 - 5) + ',' + (ay + 5) + '" fill="none" stroke="' + p.main + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+      }
+    });
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 270" font-family="' + fontStack + '">' + outH + '</svg>';
+  }
+
+  function renderAllSvgs() {
+    var svg = buildSvgMarkup();
+    document.getElementById('liveSvgContainer').innerHTML = svg;
+    document.getElementById('inspectorSvgContainer').innerHTML = svg;
+    renderInspectorNodeList();
+  }
+
+  /* Inline SVG Node Editing */
+  function openInlineEdit(idx) {
+    state.editingIdx = idx;
+    var pop = document.getElementById('inlineEditorPop');
+    var input = document.getElementById('inlineNodeInput');
+    if (state.chartType === 'stats') {
+      input.value = state.statsData[idx].labelZh + ':' + state.statsData[idx].val;
+    } else if (state.chartType === 'arch') {
+      input.value = state.archLayers[idx].zh;
+    } else {
+      input.value = state.lang === 'en' ? state.nodes[idx].en : state.nodes[idx].zh;
+    }
+    pop.classList.add('show');
+    input.focus();
+    input.select();
+  }
+
+  function commitInlineEdit() {
+    var idx = state.editingIdx;
+    if (idx < 0) return;
+    var val = document.getElementById('inlineNodeInput').value.trim();
+    if (val) {
+      if (state.chartType === 'stats') {
+        var m = val.match(/^(.+?)[:：]\s*(\d+(?:\.\d+)?)$/);
+        if (m) { state.statsData[idx].labelZh = m[1]; state.statsData[idx].val = Math.min(100, parseFloat(m[2])); }
+        else { state.statsData[idx].labelZh = val; }
+      } else if (state.chartType === 'arch') {
+        state.archLayers[idx].zh = val;
+        state.archLayers[idx].en = val;
+      } else {
+        if (state.lang === 'en') state.nodes[idx].en = val;
+        else state.nodes[idx].zh = val;
+      }
+      renderAllSvgs();
+      showToast('已直接更新矢量图节点文字');
+    }
+    closeInlineEdit();
+  }
+
+  function closeInlineEdit() {
+    document.getElementById('inlineEditorPop').classList.remove('show');
+    state.editingIdx = -1;
+  }
+
+  /* Stepper & View Switch (Guided Lab vs Inspector/Free Canvas) */
+  function setAppView(mode) {
+    state.view = mode;
+    document.getElementById('tabGuided').classList.toggle('active', mode === 'guided');
+    document.getElementById('tabCanvas').classList.toggle('active', mode === 'canvas');
+    if (mode === 'guided') {
+      goStep(1);
+    } else {
+      document.getElementById('viewLab5050').style.display = 'none';
+      document.getElementById('viewInspector').classList.add('active');
+      document.getElementById('inspectorHeading').textContent = '自由矢量画板 · 可直接修改节点与导出 SVG';
+      renderAllSvgs();
+      showToast('已进入自由画板，支持右侧精细调参或点击图中直改');
+    }
+  }
+
+  function goStep(step) {
+    state.step = step;
+    for (var i = 1; i <= 3; i++) {
+      var el = document.getElementById('st' + i);
+      el.classList.remove('active', 'done');
+      if (i < step) el.classList.add('done');
+      if (i === step) el.classList.add('active');
+    }
+    if (step === 1) {
+      state.view = 'guided';
+      document.getElementById('tabGuided').classList.add('active');
+      document.getElementById('tabCanvas').classList.remove('active');
+      document.getElementById('viewLab5050').style.display = 'grid';
+      document.getElementById('viewInspector').classList.remove('active');
+    } else {
+      document.getElementById('viewLab5050').style.display = 'none';
+      document.getElementById('viewInspector').classList.add('active');
+      document.getElementById('inspectorHeading').textContent = step === 2
+        ? '步骤 2 · 矢量预览确认（点击节点或右侧直改文字）'
+        : '步骤 3 · 高清科研图已就绪，支持无损 SVG / PNG 导出';
+      renderAllSvgs();
+      if (step === 2) showToast('已生成高清可编辑矢量图，支持微调线宽与直改文字');
+    }
+  }
+
+  function renderInspectorNodeList() {
+    var wrap = document.getElementById('inspectorNodeInputs');
+    if (state.chartType === 'stats') {
+      wrap.innerHTML = state.statsData.map(function(d, idx) {
+        return '<input value="' + escXml(d.labelZh) + ':' + d.val + '" oninput="updateStatNode(' + idx + ', this.value)">';
+      }).join('');
+    } else if (state.chartType === 'arch') {
+      wrap.innerHTML = state.archLayers.map(function(l, idx) {
+        return '<input value="' + escXml(l.zh) + '" oninput="state.archLayers[' + idx + '].zh=this.value;state.archLayers[' + idx + '].en=this.value;renderAllSvgs();">';
+      }).join('');
+    } else {
+      wrap.innerHTML = state.nodes.map(function(n, idx) {
+        return '<input value="' + escXml(state.lang === 'en' ? n.en : n.zh) + '" oninput="updateRouteNode(' + idx + ', this.value)">';
+      }).join('');
+    }
+  }
+
+  function updateRouteNode(idx, val) {
+    if (state.lang === 'en') state.nodes[idx].en = val;
+    else state.nodes[idx].zh = val;
+    var svg = buildSvgMarkup();
+    document.getElementById('liveSvgContainer').innerHTML = svg;
+    document.getElementById('inspectorSvgContainer').innerHTML = svg;
+  }
+
+  function updateStatNode(idx, val) {
+    var m = val.match(/^(.+?)[:：]\s*(\d+(?:\.\d+)?)$/);
+    if (m) { state.statsData[idx].labelZh = m[1]; state.statsData[idx].val = Math.min(100, parseFloat(m[2])); }
+    else { state.statsData[idx].labelZh = val; }
+    var svg = buildSvgMarkup();
+    document.getElementById('liveSvgContainer').innerHTML = svg;
+    document.getElementById('inspectorSvgContainer').innerHTML = svg;
+  }
+
+  function addNewStageNode() {
+    if (state.chartType === 'stats') {
+      state.statsData.push({ labelZh: '对比模型 ' + (state.statsData.length + 1), labelEn: 'Model ' + (state.statsData.length + 1), val: 88.5, err: 1.6 });
+    } else if (state.chartType === 'arch') {
+      state.archLayers.push({ zh: '扩展支撑层：安全审计与 API 网关', en: 'Support Layer: Security & API Gateway', tagZh: 'LAYER 0' + (state.archLayers.length + 1), tagEn: 'EXT' });
+    } else {
+      if (state.nodes.length >= 6) { showToast('单行建议不超过 6 个阶段以保证论文清晰度'); return; }
+      var next = state.nodes.length + 1;
+      state.nodes.push({ zh: next + '. 成果验证与应用', en: next + '. Validation & Deployment' });
+    }
+    renderAllSvgs();
+    showToast('已添加新节点并自动重新排布矢量间距');
+  }
+
+  function setExportDpi(dpi) {
+    state.dpi = dpi;
+    document.getElementById('dpi300').classList.toggle('active', dpi === 300);
+    document.getElementById('dpi600').classList.toggle('active', dpi === 600);
+    document.getElementById('dpiValLabel').textContent = dpi + ' DPI';
+    document.getElementById('inspectorDpiBadge').textContent = dpi + ' DPI · SVG 矢量';
+    document.getElementById('previewDpiTag').textContent = dpi + ' DPI · 可直接改字';
+  }
+
+  function setStrokeWidth(val) {
+    state.strokeWidth = parseFloat(val);
+    document.getElementById('strokeValLabel').textContent = val + ' px';
+    renderAllSvgs();
+  }
+
+  function setFontScale(val) {
+    state.fontScale = parseInt(val, 10);
+    document.getElementById('fontScaleLabel').textContent = val + '%';
+    renderAllSvgs();
+  }
+
+  function downloadRealSvg() {
+    var svgStr = buildSvgMarkup();
+    var blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'Respal_科研矢量图_' + state.chartType + '_' + state.dpi + 'dpi.svg';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    goStep(3);
+    showToast('已下载无损高清矢量文件 (.svg)，可直接拖入 Word / AI / PPT 编辑');
+  }
+
+  function exportPngOffline() {
+    var svgStr = buildSvgMarkup();
+    var canvas = document.createElement('canvas');
+    var scale = state.dpi === 600 ? 3 : 2;
+    canvas.width = 560 * scale;
+    canvas.height = 290 * scale;
+    var ctx = canvas.getContext('2d');
+    var img = new Image();
+    img.onload = function() {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      var a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'Respal_科研图_' + state.dpi + 'dpi.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      goStep(3);
+      showToast('已离线渲染并导出 ' + state.dpi + ' DPI 高清 PNG');
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+  }
+
+  /* Upload Modal */
+  function openUploadModal() { document.getElementById('uploadModal').classList.add('show'); }
+  function closeUploadModal() { document.getElementById('uploadModal').classList.remove('show'); }
+  function handleRefFile(input) {
+    if (!input.files || !input.files[0]) return;
+    var fn = input.files[0].name;
+    closeUploadModal();
+    if (/\.csv$|\.xlsx?$/i.test(fn)) { importSampleCsv(); showToast('已解析数据表「' + fn + '」并生成统计图'); }
+    else { importSampleArch(); showToast('已提取参考图「' + fn + '」版式结构'); }
+    input.value = '';
+  }
+  function importSampleCsv() {
+    closeUploadModal();
+    applyQuickTemplate('exp-bars');
+    showToast('已导入消融实验 CSV 数据并自动绘制误差棒统计图');
+  }
+  function importSampleArch() {
+    closeUploadModal();
+    applyQuickTemplate('three-layer');
+    showToast('已提取系统三层架构并生成可编辑矢量图');
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById('toastEl');
+    document.getElementById('toastMsg').textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+  }
+
+  // Init
+  renderSwatches();
+  renderQuickTemplates();
+  renderAllSvgs();
+</script>
+</body>
+</html>

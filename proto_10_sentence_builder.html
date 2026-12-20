@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>原型 10 · 自然语言填空句（Respal 研伴）</title>
+  <style>
+    :root {
+      --bg: #f3f6fc;
+      --card: #ffffff;
+      --border: #e1e8f3;
+      --text: #172338;
+      --muted: #62728b;
+      --primary: #1f5fe0;
+      --primary-soft: #edf3ff;
+      --secondary: #edf2f9;
+      --radius: 16px;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --serif: "Songti SC", "STSong", "SimSun", "Times New Roman", Georgia, serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--sans);
+      background: radial-gradient(circle at 12% 10%, #eef4ff 0%, #f5f7fc 48%, #f2f5fa 100%);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .shell {
+      width: 100%;
+      max-width: 1220px;
+      min-height: calc(100vh - 40px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(23, 35, 56, 0.04);
+    }
+    .top-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 700; font-size: 14px; color: var(--text);
+    }
+    .brand-dot {
+      width: 26px; height: 26px; border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800;
+    }
+    .seg {
+      display: inline-flex; padding: 4px; border-radius: 999px;
+      background: var(--secondary); gap: 4px;
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 12.5px; font-weight: 600; padding: 6px 14px;
+      border-radius: 999px; cursor: pointer; transition: all 0.16s ease;
+    }
+    .seg button.active {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 2px 6px rgba(31, 95, 224, 0.28);
+    }
+    .top-hint { font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-ghost {
+      border: 1px solid #d7e1f0; background: #fff; color: #2b3b55;
+      font-size: 12.5px; font-weight: 600; padding: 7px 13px;
+      border-radius: 10px; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: #f8fbff; }
+
+    .grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(340px, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 6px 24px rgba(23, 35, 56, 0.05);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      position: relative;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 12px; font-weight: 650; align-self: flex-start;
+    }
+    .sentence-box {
+      font-family: var(--serif);
+      font-size: 26px;
+      line-height: 2.05;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #162235;
+      margin-top: 14px;
+    }
+    .blank-wrap { position: relative; display: inline-block; }
+    .blank-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--sans); font-size: 20px; font-weight: 650;
+      padding: 2px 13px 3px; margin: 0 4px;
+      border: 0; border-bottom: 2.5px solid var(--primary);
+      border-radius: 10px; background: #edf3ff; color: #1649ba;
+      cursor: pointer; transition: all 0.15s ease; vertical-align: baseline;
+    }
+    .blank-pill:hover { background: #dce8ff; transform: translateY(-1px); }
+    .popover {
+      position: absolute; top: calc(100% + 6px); left: 4px; z-index: 40;
+      min-width: 190px; background: #fff; border: 1px solid #d5e0f0;
+      border-radius: 14px; padding: 6px;
+      box-shadow: 0 14px 32px rgba(20, 35, 65, 0.14);
+      display: none; flex-direction: column; gap: 2px;
+    }
+    .popover.open { display: flex; }
+    .pop-item {
+      border: 0; background: transparent; text-align: left;
+      font-family: var(--sans); font-size: 13px; font-weight: 550;
+      color: #24334b; padding: 8px 10px; border-radius: 9px;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    }
+    .pop-item:hover { background: #f2f6fd; color: var(--primary); }
+    .pop-item.selected { background: #ebf2ff; color: var(--primary); font-weight: 700; }
+
+    .topic-inline {
+      font-family: var(--serif); font-size: 22px; font-weight: 700;
+      display: inline-block; width: min(100%, 420px);
+      padding: 3px 12px 4px; margin: 4px 4px;
+      border-radius: 10px; border: 1.5px solid #aac4f7;
+      background: #fafcff; color: var(--text); outline: none;
+      transition: all 0.15s ease;
+    }
+    .topic-inline:focus {
+      border-color: var(--primary); background: #fff;
+      box-shadow: 0 0 0 4px rgba(31, 95, 224, 0.14);
+    }
+
+    .perks {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px;
+    }
+    .perk {
+      font-size: 12px; color: #51627c; background: #f3f6fb;
+      padding: 6px 11px; border-radius: 999px; font-weight: 550;
+    }
+
+    .footer-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      padding-top: 18px; border-top: 1px solid #edf2f8;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 44px; padding: 0 24px; border: 0; border-radius: 12px;
+      background: linear-gradient(135deg, #2463eb, #194dc9);
+      color: #fff; font-size: 14px; font-weight: 650;
+      box-shadow: 0 6px 16px rgba(31, 95, 224, 0.28);
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(31, 95, 224, 0.34); }
+    .status-note { font-size: 12.5px; color: var(--muted); }
+
+    .prev-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .prev-title { font-size: 14.5px; font-weight: 700; }
+    .prev-badge {
+      font-size: 12px; font-weight: 650; padding: 4px 11px;
+      border-radius: 999px; background: var(--primary-soft); color: var(--primary);
+    }
+    .prev-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .slide-card {
+      width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+      border: 1px solid #d9e2f0; box-shadow: 0 10px 26px rgba(20, 35, 65, 0.09);
+      display: flex; background: #fff;
+    }
+    .slide-spine {
+      width: 28%; padding: 18px 14px; color: #fff;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .slide-main {
+      flex: 1; padding: 20px 22px; display: flex; flex-direction: column;
+      justify-content: center; gap: 10px;
+    }
+    .mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .mini-cell {
+      background: #f3f6fb; border-radius: 10px; padding: 9px 6px;
+      text-align: center; font-size: 11.5px;
+    }
+    .mini-cell strong { display: block; color: var(--text); font-size: 12.5px; margin-bottom: 2px; }
+    .mini-cell span { color: var(--muted); }
+
+    .doc-card {
+      border: 1px solid #dce4f2; border-radius: 14px; background: #fff;
+      padding: 20px; box-shadow: 0 8px 24px rgba(20, 35, 65, 0.07);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .doc-top {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #edf2f8; padding-bottom: 10px;
+    }
+    .tag-ok {
+      font-size: 11px; font-weight: 700; padding: 3px 9px;
+      border-radius: 999px; background: #e8f8f0; color: #0f7a52;
+    }
+    .ch-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; color: #43536b; padding: 4px 0;
+    }
+    .ch-row code { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: #8392aa; }
+
+    .prev-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 12px; border-top: 1px solid #edf2f8;
+      font-size: 12px; color: var(--muted);
+    }
+    .prev-foot b { color: var(--text); }
+
+    /* Step 2 interactive outline view */
+    .step2 { display: none; flex-direction: column; gap: 16px; }
+    .step2.active { display: flex; }
+    .step1.hidden { display: none; }
+    .outline-list { display: flex; flex-direction: column; gap: 10px; }
+    .outline-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 12px;
+      border: 1px solid #e1e8f3; background: #fafcff;
+    }
+    .outline-num {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center; font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .outline-input {
+      flex: 1; border: 0; background: transparent; font-size: 14px;
+      font-weight: 600; color: var(--text); outline: none;
+    }
+    .outline-meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .toast {
+      position: fixed; left: 24px; bottom: 24px; z-index: 99;
+      background: #172338; color: #fff; font-size: 13px; font-weight: 550;
+      padding: 10px 16px; border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(15, 25, 45, 0.25);
+      opacity: 0; transform: translateY(8px); pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="top-left">
+        <div class="brand"><span class="brand-dot">R</span><span>Respal 研伴</span></div>
+        <div class="seg">
+          <button id="tab-ppt" type="button" class="active">做答辩 PPT</button>
+          <button id="tab-write" type="button">写毕业论文</button>
+        </div>
+        <span class="top-hint">原型 10 · 自然语言填空句（点蓝词展开下拉选单，零表单压力）</span>
+      </div>
+      <div class="top-actions">
+        <button id="fill-sample" type="button" class="btn-ghost">换一个真实示例</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left Panel -->
+      <div class="panel">
+        <div id="step1" class="step1">
+          <div class="eyebrow">像说话一样，读完一句话就配好了</div>
+          <div id="sentence-area" class="sentence-box"></div>
+          <div class="perks">
+            <span class="perk">✓ 自动配齐专业格式与图表</span>
+            <span class="perk">✓ 绝不编造数据与文献</span>
+            <span id="auto-extra-pill" class="perk">✓ 自带每页演讲稿与控时</span>
+          </div>
+        </div>
+
+        <div id="step2" class="step2">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div class="eyebrow" style="background:#e8f8f0;color:#0e7a52;">✓ 第 2 步 · 已按你的那句话生成可编辑结构</div>
+            <button id="back-step1" type="button" class="btn-ghost">← 返回修改那句话</button>
+          </div>
+          <div id="step2-sub" style="font-size:13px;color:var(--muted);">点击任意条目可直接微调标题，满意后即可一键生成成品。</div>
+          <div id="outline-list" class="outline-list"></div>
+        </div>
+
+        <div class="footer-bar">
+          <button id="launch-btn" type="button" class="btn-primary">
+            <span id="launch-label">下一步：解读资料并生成大纲</span>
+            <span>→</span>
+          </button>
+          <span id="status-msg" class="status-note">点击句中蓝色短语自由切换，或直接改写题目</span>
+        </div>
+      </div>
+
+      <!-- Right Live Preview -->
+      <div class="panel" style="padding:24px;">
+        <div class="prev-head">
+          <span class="prev-title">实时成稿预览</span>
+          <span id="preview-badge" class="prev-badge"></span>
+        </div>
+        <div id="preview-canvas" class="prev-body"></div>
+        <div class="prev-foot">
+          <span id="preview-foot-left"></span>
+          <b id="preview-foot-right"></b>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      mode: "ppt",
+      step: 1,
+      openMenu: null,
+      schoolIdx: 0,
+      sceneIdx: 0,
+      sizeIdx: 1,
+      styleIdx: 0,
+      sampleCursor: 0,
+      topic: "多尺度异构数据驱动的复杂系统建模与优化研究",
+    };
+
+    const SCHOOLS = ["浙江大学", "清华大学", "北京大学", "复旦大学", "上海交通大学", "武汉大学", "通用学术规范"];
+    const PPT_SCENES = ["硕士毕业答辩", "开题报告答辩", "顶刊组会汇报", "国自然项目汇报"];
+    const PPT_SIZES = ["8 页 · 10 分钟", "12 页 · 15 分钟", "16 页 · 20 分钟", "20 页 · 30 分钟"];
+    const PPT_STYLES = [
+      { name: "典雅紫", spine: "#432278", accent: "#C4B5FD", text: "#2E1065" },
+      { name: "沉稳绛红", spine: "#881D31", accent: "#FBCFE8", text: "#7F1D1D" },
+      { name: "典雅蓝金", spine: "#1A3668", accent: "#EAB308", text: "#1E3A8A" },
+      { name: "极简墨绿", spine: "#145343", accent: "#6EE7B7", text: "#064E3B" },
+    ];
+    const WRITE_SCENES = ["本科毕业论文", "硕士开题报告", "学术文献综述", "毕业设计任务书"];
+    const WRITE_SIZES = ["6,000 字", "12,000 字", "20,000 字", "35,000 字"];
+    const WRITE_STYLES = [
+      { name: "数据分析 / 实验类", spine: "#1F5FE0", accent: "#93C5FD", text: "#1649BA" },
+      { name: "系统设计 / 开发类", spine: "#0B7A55", accent: "#6EE7B7", text: "#065F46" },
+      { name: "理论分析 / 综述类", spine: "#6D28D9", accent: "#C4B5FD", text: "#5B21B6" },
+    ];
+    const SAMPLES = {
+      ppt: [
+        "多尺度异构数据驱动的复杂系统建模与优化研究",
+        "生成式人工智能对大学生自主学习效果的影响及对策研究",
+        "面向复杂临床队列的多模态机制解析与精准干预研究",
+      ],
+      write: [
+        "多源遥感影像在区域土壤重金属风险评估中的应用研究",
+        "数字经济驱动制造业绿色转型的机理与实证研究",
+        "基于多模态大模型的高校智慧教学辅助系统设计与实现",
+      ],
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function makeBlank(key, list, currentIdx) {
+      const label = typeof list[currentIdx] === "string" ? list[currentIdx] : list[currentIdx].name;
+      const isOpen = state.openMenu === key;
+      const items = list.map((item, idx) => {
+        const text = typeof item === "string" ? item : item.name;
+        return `<button type="button" class="pop-item ${idx === currentIdx ? "selected" : ""}" data-pick-key="${key}" data-pick-idx="${idx}"><span>${esc(text)}</span>${idx === currentIdx ? "<span>✓</span>" : ""}</button>`;
+      }).join("");
+      return `<span class="blank-wrap"><button type="button" class="blank-pill" data-toggle="${key}">${esc(label)} ▾</button><div class="popover ${isOpen ? "open" : ""}">${items}</div></span>`;
+    }
+
+    function getChapters() {
+      const isPpt = state.mode === "ppt";
+      if (isPpt) {
+        return [
+          { num: "P1-2", title: "封面与研究背景：核心痛点与科学问题", meta: "约 3.0 分钟" },
+          { num: "P3-5", title: "方法框架与技术路线：关键创新设计", meta: "约 4.5 分钟" },
+          { num: "P6-9", title: "实验结果与消融对比：核心定量提升", meta: "约 5.2 分钟" },
+          { num: "P10-12", title: "研究结论、局限性与未来展望", meta: "约 2.3 分钟" },
+        ];
+      }
+      const total = parseInt(WRITE_SIZES[state.sizeIdx % WRITE_SIZES.length].replace(/,/g, ""), 10) || 12000;
+      const ratios = [0.16, 0.2, 0.26, 0.26, 0.12];
+      const names = ["第一章 绪论与研究背景", "第二章 文献综述与理论基础", "第三章 研究方法与模型构建", "第四章 实证结果与讨论分析", "第五章 结论与展望"];
+      return names.map((n, i) => ({
+        num: "0" + (i + 1),
+        title: n,
+        meta: Math.round(total * ratios[i]).toLocaleString() + " 字",
+      }));
+    }
+
+    function render() {
+      const isPpt = state.mode === "ppt";
+      document.getElementById("tab-ppt").classList.toggle("active", isPpt);
+      document.getElementById("tab-write").classList.toggle("active", !isPpt);
+      document.getElementById("step1").classList.toggle("hidden", state.step !== 1);
+      document.getElementById("step2").classList.toggle("active", state.step === 2);
+
+      const area = document.getElementById("sentence-area");
+      if (isPpt) {
+        area.innerHTML =
+          `我想做一份 ${makeBlank("sceneIdx", PPT_SCENES, state.sceneIdx % PPT_SCENES.length)} PPT，大约 ${makeBlank("sizeIdx", PPT_SIZES, state.sizeIdx % PPT_SIZES.length)}，汇报题目是 <input id="topic-in" class="topic-inline" value="${esc(state.topic)}" placeholder="输入题目或拖入论文…" />，页面风格选用 ${makeBlank("styleIdx", PPT_STYLES, state.styleIdx % PPT_STYLES.length)}。`;
+      } else {
+        area.innerHTML =
+          `我想套用 ${makeBlank("schoolIdx", SCHOOLS, state.schoolIdx % SCHOOLS.length)} 官方原版，写一篇 ${makeBlank("sizeIdx", WRITE_SIZES, state.sizeIdx % WRITE_SIZES.length)} 的 ${makeBlank("sceneIdx", WRITE_SCENES, state.sceneIdx % WRITE_SCENES.length)}，题目是 <input id="topic-in" class="topic-inline" value="${esc(state.topic)}" placeholder="输入论文题目…" />，侧重 ${makeBlank("styleIdx", WRITE_STYLES, state.styleIdx % WRITE_STYLES.length)}。`;
+      }
+
+      area.querySelectorAll("[data-toggle]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const k = btn.dataset.toggle;
+          state.openMenu = state.openMenu === k ? null : k;
+          render();
+        });
+      });
+      area.querySelectorAll("[data-pick-key]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state[btn.dataset.pickKey] = Number(btn.dataset.pickIdx);
+          state.openMenu = null;
+          render();
+        });
+      });
+      const topicIn = document.getElementById("topic-in");
+      if (topicIn) {
+        topicIn.addEventListener("input", (e) => {
+          state.topic = e.target.value;
+          updatePreviewOnly();
+        });
+      }
+
+      if (state.step === 2) {
+        const listEl = document.getElementById("outline-list");
+        listEl.innerHTML = getChapters().map((ch) => `
+          <div class="outline-item">
+            <span class="outline-num">${ch.num}</span>
+            <input class="outline-input" value="${esc(ch.title)}" />
+            <span class="outline-meta">${ch.meta}</span>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("auto-extra-pill").textContent = isPpt ? "✓ 自带每页演讲稿与控时" : "✓ 自动锁保护封面与目录";
+      document.getElementById("launch-label").textContent =
+        state.step === 1
+          ? (isPpt ? "下一步：解读资料并生成大纲" : "下一步：生成论文目录")
+          : (isPpt ? "确认大纲，开始生成整套 PPT" : "确认目录，开始生成完整 Word");
+      document.getElementById("status-msg").textContent =
+        state.step === 1
+          ? "点击句中蓝色短语展开切换，零复杂表单"
+          : "可直接改写任意章节标题，点击主按钮完成生成";
+
+      updatePreviewOnly();
+    }
+
+    function updatePreviewOnly() {
+      const isPpt = state.mode === "ppt";
+      const school = SCHOOLS[state.schoolIdx % SCHOOLS.length];
+      const scene = isPpt ? PPT_SCENES[state.sceneIdx % PPT_SCENES.length] : WRITE_SCENES[state.sceneIdx % WRITE_SCENES.length];
+      const size = isPpt ? PPT_SIZES[state.sizeIdx % PPT_SIZES.length] : WRITE_SIZES[state.sizeIdx % WRITE_SIZES.length];
+      const styleObj = isPpt ? PPT_STYLES[state.styleIdx % PPT_STYLES.length] : WRITE_STYLES[state.styleIdx % WRITE_STYLES.length];
+      const titleText = state.topic.trim() || "在左侧句子中输入你的题目…";
+
+      document.getElementById("preview-badge").textContent = `${scene} · ${size}`;
+      document.getElementById("preview-foot-left").textContent = isPpt ? "导出标准 .pptx 可自由精修" : `套用 ${school} 官方 Word 规范`;
+      document.getElementById("preview-foot-right").textContent = styleObj.name;
+
+      const box = document.getElementById("preview-canvas");
+      if (isPpt) {
+        box.innerHTML = `
+          <div class="slide-card">
+            <div class="slide-spine" style="background:${styleObj.spine}">
+              <div style="width:24px;height:3px;border-radius:2px;background:${styleObj.accent}"></div>
+              <div style="font-size:12.5px;font-weight:700;line-height:1.4;">${esc(scene)}</div>
+              <div style="font-size:10px;letter-spacing:0.14em;opacity:0.5;font-weight:700;">THESIS</div>
+            </div>
+            <div style="width:3px;background:${styleObj.accent}"></div>
+            <div class="slide-main">
+              <div style="font-family:var(--serif);font-size:18px;font-weight:700;line-height:1.4;color:${styleObj.text}">${esc(titleText)}</div>
+              <div style="width:38px;height:3px;border-radius:2px;background:${styleObj.accent}"></div>
+              <div style="font-size:12px;color:#64748b;">${esc(size)} · 自动生成每页演讲稿与控时</div>
+            </div>
+          </div>
+          <div class="mini-grid">
+            <div class="mini-cell"><strong>01</strong><span>背景问题</span></div>
+            <div class="mini-cell"><strong>02</strong><span>方法流程</span></div>
+            <div class="mini-cell"><strong>03</strong><span>结果分析</span></div>
+            <div class="mini-cell"><strong>04</strong><span>总结展望</span></div>
+          </div>
+        `;
+      } else {
+        const chapters = getChapters();
+        box.innerHTML = `
+          <div class="doc-card">
+            <div class="doc-top">
+              <span style="font-family:var(--serif);font-size:14px;font-weight:700;color:${styleObj.spine}">${esc(school)} · ${esc(scene)}</span>
+              <span class="tag-ok">原版保真</span>
+            </div>
+            <div style="font-family:var(--serif);font-size:16.5px;font-weight:700;line-height:1.45;color:#172338">${esc(titleText)}</div>
+            <div style="display:flex;height:6px;border-radius:99px;overflow:hidden;gap:2px;">
+              <div style="width:16%;background:#245FD3"></div>
+              <div style="width:20%;background:#3B82F6"></div>
+              <div style="width:26%;background:#0E7C5B"></div>
+              <div style="width:26%;background:#10B981"></div>
+              <div style="width:12%;background:#6366F1"></div>
+            </div>
+            <div>
+              ${chapters.map((c) => `<div class="ch-row"><span>${esc(c.title)}</span><code>${c.meta}</code></div>`).join("")}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    document.addEventListener("click", () => {
+      if (state.openMenu) { state.openMenu = null; render(); }
+    });
+    document.getElementById("tab-ppt").addEventListener("click", () => {
+      state.mode = "ppt"; state.step = 1; state.openMenu = null;
+      state.topic = SAMPLES.ppt[0];
+      render();
+    });
+    document.getElementById("tab-write").addEventListener("click", () => {
+      state.mode = "write"; state.step = 1; state.openMenu = null;
+      state.topic = SAMPLES.write[0];
+      render();
+    });
+    document.getElementById("fill-sample").addEventListener("click", () => {
+      const pool = SAMPLES[state.mode];
+      state.sampleCursor = (state.sampleCursor + 1) % pool.length;
+      state.topic = pool[state.sampleCursor];
+      render();
+      showToast("已切换真实示例题目");
+    });
+    document.getElementById("back-step1").addEventListener("click", () => {
+      state.step = 1; render();
+    });
+    document.getElementById("launch-btn").addEventListener("click", () => {
+      if (state.step === 1) {
+        state.step = 2;
+        state.openMenu = null;
+        render();
+        showToast("已按一句话配置生成第 2 步大纲");
+      } else {
+        showToast(state.mode === "ppt" ? "✓ 已开始生成 100% 可编辑答辩 PPT（原型演示）" : "✓ 已按官方模板开始撰写 Word 正文（原型演示）");
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

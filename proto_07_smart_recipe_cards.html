@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Respal 研伴 · 四套爆款套餐卡（Smart Recipe Cards）</title>
+<style>
+  :root {
+    --bg-canvas: #F3F6FB;
+    --bg-sidebar: #FAFCFF;
+    --surface: #FFFFFF;
+    --ink: #111D30;
+    --ink-2: #4A5A72;
+    --ink-3: #7A8AA2;
+    --line: #E2E8F2;
+    --line-strong: #CBD6E7;
+    --brand: #2563EB;
+    --brand-deep: #1D4ED8;
+    --brand-soft: #EEF4FF;
+    --brand-border: #93B4FA;
+    --emerald: #0E7C5B;
+    --emerald-soft: #E8F8F2;
+    --violet: #6344D4;
+    --amber: #B45309;
+    --amber-soft: #FEF6E7;
+    --shadow-card: 0 10px 28px -16px rgba(17, 29, 48, 0.14), 0 1px 3px rgba(17, 29, 48, 0.04);
+    --shadow-card-active: 0 18px 40px -18px rgba(37, 99, 235, 0.28), 0 0 0 1px rgba(37, 99, 235, 0.14);
+    --shadow-dock: 0 14px 36px -14px rgba(17, 29, 48, 0.16), 0 2px 6px rgba(17, 29, 48, 0.05);
+    --serif: "Songti SC", "STSong", "SimSun", "Times New Roman", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; min-height: 100vh;
+    overflow: hidden;
+    font-family: var(--sans);
+    background: var(--bg-canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea { font-family: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+
+  .app {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg-canvas);
+  }
+
+  /* Left Navigation Rail matching reference jpg */
+  .sidebar {
+    width: 78px;
+    flex-shrink: 0;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 0 16px;
+    user-select: none;
+  }
+  .traffic {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .traffic i {
+    width: 10px; height: 10px; border-radius: 50%; display: block;
+  }
+  .traffic i:nth-child(1) { background: #FF5F57; }
+  .traffic i:nth-child(2) { background: #FEBC2E; }
+  .traffic i:nth-child(3) { background: #28C840; }
+
+  .brand-lockup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 24px;
+  }
+  .brand-mark {
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-name {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #2B3B54;
+    letter-spacing: -0.01em;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 0 10px;
+  }
+  .nav-btn {
+    width: 56px;
+    height: 54px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: #5C6D85;
+    font-size: 11px;
+    font-weight: 500;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+  }
+  .nav-btn:hover { background: #EFF4FC; color: var(--ink); }
+  .nav-btn.active {
+    background: #E8F0FE;
+    color: var(--brand);
+    font-weight: 600;
+  }
+  .nav-btn svg { width: 20px; height: 20px; stroke-width: 1.7; }
+
+  /* Right Main Shell */
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  /* Topbar */
+  .topbar {
+    height: 54px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    gap: 16px;
+  }
+  .seg {
+    display: inline-flex;
+    background: #EEF2F8;
+    padding: 3px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+  .seg button {
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    transition: all 0.16s ease;
+  }
+  .seg button.active {
+    background: #FFFFFF;
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(17, 29, 48, 0.08);
+  }
+  .topbar-center {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topbar-center .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--emerald);
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-outline {
+    height: 33px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1px solid var(--line-strong);
+    background: #FFFFFF;
+    color: #2A3950;
+    font-size: 12.5px;
+    font-weight: 560;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn-outline:hover {
+    border-color: #9FB5D8;
+    background: #F8FAFE;
+  }
+  .btn-primary {
+    height: 36px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #3274F6 0%, #1F5AD8 100%);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 640;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 8px 20px -8px rgba(31, 90, 216, 0.55);
+    transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.14s ease;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -8px rgba(31, 90, 216, 0.62);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* Scrollable Stage Container */
+  .stage-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background:
+      radial-gradient(640px 320px at 50% 6%, rgba(214, 229, 255, 0.45), transparent 72%),
+      linear-gradient(180deg, #F5F8FC 0%, #EEF3FA 100%);
+    position: relative;
+  }
+
+  /* VIEW 1: Recipe Selection Stage */
+  .select-stage {
+    max-width: 980px;
+    min-height: 100%;
+    margin: 0 auto;
+    padding: 26px 32px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .hero-head {
+    text-align: center;
+  }
+  .hero-head h1 {
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: 700;
+    color: #131E30;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+  }
+  .hero-head p {
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+
+  /* Expert Quick Banner (when user toggles 专家编辑) */
+  .expert-strip {
+    display: none;
+    background: #FFFFFF;
+    border: 1px solid #D3E0F6;
+    border-radius: 12px;
+    padding: 10px 16px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    box-shadow: 0 6px 18px -12px rgba(37, 99, 235, 0.18);
+  }
+  .expert-strip.show { display: flex; }
+  .expert-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mini-select {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid var(--line-strong);
+    background: #F8FAFD;
+    font-size: 12px;
+    color: var(--ink);
+    font-weight: 560;
+  }
+
+  /* 2x2 Bento Recipe Grid */
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .recipe-card {
+    position: relative;
+    background: var(--surface);
+    border: 1.5px solid #E2E8F3;
+    border-radius: 18px;
+    padding: 20px 22px 18px;
+    text-align: center;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.18s cubic-bezier(.2,.8,.2,1), border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .recipe-card:hover {
+    transform: translateY(-2px);
+    border-color: #B4CBFA;
+    box-shadow: 0 16px 34px -18px rgba(17, 29, 48, 0.2);
+  }
+  .recipe-card.active {
+    border: 2px solid var(--brand);
+    background: linear-gradient(180deg, #FFFFFF 0%, #F9FBFF 100%);
+    box-shadow: var(--shadow-card-active);
+    transform: translateY(-2px);
+  }
+
+  .card-check {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid #D4DFEE;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    transition: all 0.18s ease;
+  }
+  .recipe-card.active .card-check {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.38);
+  }
+
+  .card-thumb {
+    width: 100%;
+    height: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-thumb svg {
+    width: 248px;
+    height: 106px;
+    overflow: visible;
+  }
+
+  .card-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #142034;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    letter-spacing: -0.01em;
+  }
+  .recipe-card.active .card-title { color: #1644B8; }
+  .card-badge-mini {
+    font-size: 10.5px;
+    font-weight: 640;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #EEF3FA;
+    color: #4A5E7C;
+  }
+  .recipe-card.active .card-badge-mini {
+    background: #E6F0FF;
+    color: var(--brand);
+  }
+
+  .card-sub {
+    font-size: 12.6px;
+    color: #677892;
+    line-height: 1.45;
+  }
+
+  /* Preset Toggles + Sample Prompts Row above Command Bar */
+  .dock-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 2px;
+  }
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .meta-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    margin-right: 2px;
+  }
+  .preset-chip {
+    height: 27px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 11.8px;
+    font-weight: 560;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #D4DFEF;
+    background: rgba(255, 255, 255, 0.85);
+    color: #54657E;
+    transition: all 0.15s ease;
+  }
+  .preset-chip:hover { border-color: #9EB9F2; color: var(--ink); }
+  .preset-chip.on {
+    background: #EBF2FF;
+    border-color: #93B4FA;
+    color: #194EC2;
+    font-weight: 620;
+  }
+  .preset-chip .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #BCC9DC;
+    transition: background 0.15s ease;
+  }
+  .preset-chip.on .dot { background: var(--brand); }
+
+  .sample-chip {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 11.6px;
+    color: #415575;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px dashed #C7D5EA;
+    transition: all 0.15s ease;
+  }
+  .sample-chip:hover {
+    background: #FFFFFF;
+    border-style: solid;
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+
+  /* Bottom Floating Pill Command Bar matching jpg */
+  .command-bar {
+    width: 100%;
+    max-width: 780px;
+    margin: 2px auto 0;
+    min-height: 58px;
+    background: #FFFFFF;
+    border: 1.5px solid #DCE4F2;
+    border-radius: 999px;
+    box-shadow: var(--shadow-dock);
+    padding: 6px 7px 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+  .command-bar:focus-within {
+    border-color: var(--brand);
+    box-shadow: 0 14px 36px -12px rgba(37, 99, 235, 0.24), 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+  .command-bar.drag-over {
+    border: 2px dashed var(--brand);
+    background: #F2F7FF;
+    box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.12);
+  }
+
+  .attach-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #5C6F8C;
+    background: #F3F6FB;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  .attach-btn:hover { background: #E7F0FF; color: var(--brand); }
+
+  .attached-pill {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    font-size: 11.8px;
+    font-weight: 600;
+    flex-shrink: 0;
+    max-width: 195px;
+  }
+  .attached-pill.show { display: inline-flex; }
+  .attached-pill span {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .attached-pill button {
+    color: var(--emerald); font-size: 13px; line-height: 1; padding: 0 2px;
+  }
+
+  .cmd-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  .cmd-input::placeholder { color: #8B9BB2; }
+
+  .cmd-cta {
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #3274F6 0%, #1C57D6 100%);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 650;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px -6px rgba(28, 87, 214, 0.54);
+    transition: transform 0.14s ease, filter 0.14s ease;
+  }
+  .cmd-cta:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+  /* VIEW 2: Live Execution & Interactive Workspace Stage */
+  .exec-stage {
+    display: none;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 20px 28px 28px;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 100%;
+  }
+  .exec-stage.active { display: flex; }
+  .select-stage.hidden { display: none; }
+
+  .exec-header {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: var(--shadow-card);
+    flex-wrap: wrap;
+  }
+  .exec-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .back-btn {
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 9px;
+    border: 1px solid var(--line-strong);
+    background: #F8FAFD;
+    color: #2B3B54;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .back-btn:hover { background: #EDF3FC; border-color: #A5BCE0; }
+  .exec-recipe-pill {
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 650;
+  }
+  .exec-title-input {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 4px 8px;
+    min-width: 260px;
+    max-width: 440px;
+    background: transparent;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .exec-title-input:hover { background: #F5F8FD; border-color: #DCE5F2; }
+  .exec-title-input:focus { outline: none; background: #FFFFFF; border-color: var(--brand); }
+
+  .exec-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .status-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--emerald);
+    background: var(--emerald-soft);
+    padding: 5px 11px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Generation Progress Overlay Strip */
+  .gen-progress-bar {
+    background: #FFFFFF;
+    border: 1px solid #D3E1FB;
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 10px 26px -16px rgba(37, 99, 235, 0.25);
+  }
+  .gen-progress-bar.show { display: flex; }
+  .gen-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 620; color: #194EC2; }
+  .gen-track { height: 6px; border-radius: 999px; background: #E6EEFC; overflow: hidden; }
+  .gen-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563EB, #5B43D6); border-radius: 999px; transition: width 0.28s ease; }
+
+  /* Two-Column Workspace Cards inside Exec Stage */
+  .exec-body {
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+  }
+  .panel {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-head {
+    padding: 13px 16px;
+    border-bottom: 1px solid #EDF2F8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .panel-body {
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  /* Recipe 1: Thesis Workspace */
+  .outline-item {
+    border: 1px solid #E7EDF6;
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 9px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: #FCFDFE;
+  }
+  .outline-item:hover { border-color: #B4CBFA; }
+  .outline-item.active { border-color: var(--brand); background: #F4F8FF; }
+  .outline-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .outline-ch { font-size: 13px; font-weight: 650; color: var(--ink); }
+  .outline-words { font-size: 11.5px; color: var(--brand); font-weight: 600; white-space: nowrap; }
+  .outline-desc { font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }
+
+  .a4-frame {
+    background: #EDF2F8;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .a4-paper {
+    width: 100%;
+    max-width: 600px;
+    background: #FFFFFF;
+    border: 1px solid #DCE4F0;
+    border-radius: 6px;
+    padding: 30px 36px;
+    box-shadow: 0 12px 32px -18px rgba(17, 29, 48, 0.2);
+    font-family: var(--serif);
+    line-height: 1.85;
+    color: #161E2C;
+  }
+  .a4-tab-bar {
+    display: inline-flex;
+    gap: 4px;
+    background: #EEF2F8;
+    padding: 3px;
+    border-radius: 8px;
+  }
+  .a4-tab-bar button {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .a4-tab-bar button.active { background: #FFFFFF; color: var(--brand); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .editable-block {
+    outline: none;
+    border-radius: 6px;
+    padding: 4px 6px;
+    transition: background 0.15s;
+  }
+  .editable-block:hover { background: #F7FAFF; }
+  .editable-block:focus { background: #F0F6FF; box-shadow: inset 0 0 0 1px #93B4FA; }
+
+  /* Recipe 2: Proposal Locked Form Table */
+  .proposal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--serif);
+    font-size: 13px;
+  }
+  .proposal-table th, .proposal-table td {
+    border: 1px solid #CBD5E1;
+    padding: 10px 12px;
+    vertical-align: top;
+    line-height: 1.65;
+  }
+  .proposal-table th {
+    width: 135px;
+    background: #F8FAFD;
+    font-weight: 700;
+    color: #1E293B;
+    text-align: center;
+  }
+  .locked-row td, .locked-row th {
+    background: #FFFBF2;
+  }
+  .lock-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 640;
+    color: var(--amber);
+    background: var(--amber-soft);
+    border: 1px solid #F3D9A4;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Recipe 3: Review Matrix & Provenance */
+  .matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.4px;
+  }
+  .matrix-table th, .matrix-table td {
+    border-bottom: 1px solid #E5ECF5;
+    padding: 10px 10px;
+    text-align: left;
+  }
+  .matrix-table th {
+    background: #F6F9FD;
+    color: #3D4E66;
+    font-weight: 650;
+  }
+  .page-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #EBF2FF;
+    color: var(--brand);
+    font-size: 11px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .page-chip:hover { background: var(--brand); color: #FFFFFF; }
+  .note-card {
+    background: #F8FAFE;
+    border: 1px solid #DCE7FA;
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 12.6px;
+    line-height: 1.65;
+    color: #24344D;
+  }
+
+  /* Recipe 4: 12-Slide PPT Studio */
+  .slide-thumb-item {
+    border: 1px solid #E4EBF5;
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    transition: all 0.14s ease;
+  }
+  .slide-thumb-item:hover { border-color: #B4CBFA; background: #FAFBFD; }
+  .slide-thumb-item.active { border-color: var(--brand); background: #EFF5FF; }
+  .ppt-canvas {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid #D5E0F2;
+    background: #FFFFFF;
+    overflow: hidden;
+    display: flex;
+    box-shadow: 0 16px 36px -18px rgba(17, 29, 48, 0.22);
+  }
+  .ppt-spine {
+    width: 24%;
+    background: linear-gradient(160deg, #3D1F73 0%, #5B2E9E 100%);
+    color: #FFFFFF;
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ppt-main {
+    flex: 1;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .notes-box {
+    margin-top: 14px;
+    background: #F7F9FD;
+    border: 1px solid #E2E9F4;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .notes-tabs { display: flex; gap: 8px; margin-bottom: 8px; }
+  .notes-tab {
+    font-size: 12px; font-weight: 650; color: var(--ink-3);
+    padding: 4px 10px; border-radius: 7px;
+  }
+  .notes-tab.active { background: #FFFFFF; color: var(--brand); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+
+  /* Subtle Toast Notification (Bottom-Left per Respal spec) */
+  .toast {
+    position: fixed;
+    left: 96px;
+    bottom: 22px;
+    background: #162235;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 560;
+    padding: 9px 15px;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(17, 29, 48, 0.24);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 99;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast-dot { width: 7px; height: 7px; border-radius: 50%; background: #34D399; }
+
+  @media (max-width: 1120px) {
+    .exec-body { grid-template-columns: 270px minmax(0, 1fr); }
+    .select-stage { padding: 18px 20px; }
+    .hero-head h1 { font-size: 27px; }
+  }
+  @media (max-height: 760px) {
+    .select-stage { padding: 14px 24px 16px; gap: 12px; justify-content: flex-start; }
+    .card-thumb { height: 92px; }
+    .card-thumb svg { height: 88px; }
+    .recipe-card { padding: 14px 18px 14px; gap: 8px; }
+    .hero-head h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Left Icon Rail -->
+  <aside class="sidebar">
+    <div class="traffic"><i></i><i></i><i></i></div>
+    <div class="brand-lockup">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none" width="32" height="32">
+          <path d="M5 9.5L17.5 14.5V30.5L5 25.5V9.5Z" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round" fill="#EEF4FF"/>
+          <path d="M31 9.5L18.5 14.5V30.5L31 25.5V9.5Z" stroke="#2563EB" stroke-width="2.4" stroke-linejoin="round" fill="#FFFFFF"/>
+          <path d="M12.5 5.5L18 9.2L23.5 5.5" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-name">Respal 研伴</div>
+    </div>
+
+    <nav class="nav-list" aria-label="主导航">
+      <button class="nav-btn" data-nav="home" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z" stroke-linejoin="round"/></svg>
+        <span>主页</span>
+      </button>
+      <button class="nav-btn" data-nav="review" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5A2.5 2.5 0 0 1 20 22V5.5z" stroke-linejoin="round"/></svg>
+        <span>阅读</span>
+      </button>
+      <button class="nav-btn" data-nav="ppt" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20l4-4 4 4M12 16v4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>PPT</span>
+      </button>
+      <button class="nav-btn active" data-nav="thesis" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16.8 3.6a2.2 2.2 0 0 1 3.1 3.1L8.4 18.2 4 19.5l1.3-4.4L16.8 3.6z" stroke-linejoin="round"/><path d="M4 21h16" stroke-linecap="round"/></svg>
+        <span>写作</span>
+      </button>
+      <button class="nav-btn" data-nav="grant" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.3L16.5 21 15 13.5" stroke-linejoin="round"/></svg>
+        <span>基金</span>
+      </button>
+      <button class="nav-btn" data-nav="draw" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20L19 5M14 5l5 5M5 5l14 14" stroke-linecap="round"/></svg>
+        <span>绘图</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main">
+    <header class="topbar">
+      <div class="seg" role="tablist">
+        <button id="modeGuided" class="active" type="button">引导写作</button>
+        <button id="modeExpert" type="button">专家编辑</button>
+      </div>
+      <div class="topbar-center">
+        <span class="live-dot"></span>
+        <span id="topbarStatus">已选套餐：本科/硕士毕业论文全套 · 5 项学术规范已自动配齐</span>
+      </div>
+      <div class="topbar-right">
+        <input id="fileInput" type="file" accept=".docx,.doc,.pdf,.pptx,.txt,.md" hidden />
+        <button id="btnImportWord" class="btn-outline" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          导入 Word
+        </button>
+        <button id="btnNewBlank" class="btn-outline" type="button">新建空白</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <!-- STAGE 1: 4 Smart Recipe Bento Cards -->
+      <main id="selectStage" class="select-stage">
+        <div class="hero-head">
+          <h1>选一套最适合你的写作方案</h1>
+          <p>四套高校高频学术方案一键配齐——点击卡片即可自动装配模板、图表与引文规范</p>
+        </div>
+
+        <!-- Optional Expert Micro Strip -->
+        <div id="expertStrip" class="expert-strip">
+          <span><strong>专家参数已展开：</strong>可直接覆盖默认高校模板、字数档位与引文格式</span>
+          <div class="expert-controls">
+            <select id="expSchool" class="mini-select" aria-label="高校模板">
+              <option value="浙江大学">浙江大学官方原版</option>
+              <option value="清华大学">清华大学官方原版</option>
+              <option value="北京大学">北京大学官方原版</option>
+              <option value="复旦大学">复旦大学官方原版</option>
+              <option value="通用规范">通用学术规范</option>
+            </select>
+            <select id="expWords" class="mini-select" aria-label="篇幅档位">
+              <option value="12,000 字">12,000 字（本科标准）</option>
+              <option value="25,000 字">25,000 字（硕士标准）</option>
+              <option value="8,000 字">8,000 字（精简综述）</option>
+            </select>
+            <select id="expCite" class="mini-select" aria-label="引文标准">
+              <option value="GB/T 7714-2015">GB/T 7714-2015</option>
+              <option value="APA 7th">APA 7th</option>
+              <option value="IEEE">IEEE</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 2x2 Bento Recipe Grid -->
+        <section class="recipe-grid" aria-label="四套爆款学术方案">
+          <!-- Card 1: 本科/硕士毕业论文全套 -->
+          <article class="recipe-card active" data-recipe="thesis" tabindex="0">
+            <span class="card-check" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="card-thumb">
+              <svg viewBox="0 0 250 106" fill="none">
+                <!-- Layered Official A4 Thesis Cover -->
+                <rect x="26" y="13" width="66" height="86" rx="5" fill="#F1F5FA" stroke="#CBD6E6" stroke-width="1.3"/>
+                <rect x="21" y="9" width="66" height="86" rx="5" fill="#FFFFFF" stroke="#B7C5DB" stroke-width="1.5"/>
+                <rect x="33" y="24" width="42" height="5" rx="2.5" fill="#8EA2C0"/>
+                <rect x="40" y="34" width="28" height="3.5" rx="1.75" fill="#C7D4E6"/>
+                <circle cx="54" cy="54" r="9" fill="#EBF2FF" stroke="#7FA7F5" stroke-width="1.3"/>
+                <path d="M50 54h8M54 50v8" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round"/>
+                <rect x="38" y="73" width="32" height="3.5" rx="1.75" fill="#CBD6E6"/>
+                <rect x="43" y="80" width="22" height="3" rx="1.5" fill="#DCE4F0"/>
+                <!-- Right: Auto TOC + Chart + Citations -->
+                <rect x="108" y="14" width="70" height="6" rx="3" fill="#8FA8D8"/>
+                <rect x="108" y="25" width="114" height="4.5" rx="2.25" fill="#D2DCEB"/>
+                <rect x="108" y="34" width="96" height="4.5" rx="2.25" fill="#DCE4F0"/>
+                <rect x="108" y="48" width="54" height="5.5" rx="2.75" fill="#6D9BF2"/>
+                <rect x="108" y="59" width="104" height="4.5" rx="2.25" fill="#D2DCEB"/>
+                <rect x="108" y="68" width="82" height="4.5" rx="2.25" fill="#DCE4F0"/>
+                <!-- Mini bar chart + verified citation badge -->
+                <rect x="108" y="79" width="58" height="16" rx="4" fill="#EFF5FF" stroke="#C5D9FA" stroke-width="1"/>
+                <rect x="115" y="87" width="6" height="5" rx="1" fill="#9BBDF9"/>
+                <rect x="124" y="84" width="6" height="8" rx="1" fill="#5B91F5"/>
+                <rect x="133" y="82" width="6" height="10" rx="1" fill="#2563EB"/>
+                <rect x="145" y="85" width="15" height="3" rx="1.5" fill="#89A8E6"/>
+                <rect x="174" y="79" width="48" height="16" rx="8" fill="#E8F8F2" stroke="#A7E3CD" stroke-width="1"/>
+                <circle cx="183" cy="87" r="3" fill="#0E7C5B"/>
+                <rect x="189" y="85.5" width="26" height="3" rx="1.5" fill="#2E8B6E"/>
+              </svg>
+            </div>
+            <div class="card-title">
+              <span>本科/硕士毕业论文全套</span>
+              <span class="card-badge-mini">官方原版</span>
+            </div>
+            <div class="card-sub">官方原版模板 · 自动目录 · 统计图表 · 真实文献</div>
+          </article>
+
+          <!-- Card 2: 高校开题报告原表回填 -->
+          <article class="recipe-card" data-recipe="proposal" tabindex="0">
+            <span class="card-check" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="card-thumb">
+              <svg viewBox="0 0 250 106" fill="none">
+                <!-- Official Form Table with Locked Rows -->
+                <rect x="14" y="16" width="118" height="74" rx="7" fill="#FFFFFF" stroke="#C3D0E2" stroke-width="1.4"/>
+                <rect x="14" y="16" width="118" height="15" rx="7" fill="#EEF3FA"/>
+                <line x1="14" y1="31" x2="132" y2="31" stroke="#D1DCEB" stroke-width="1.2"/>
+                <line x1="14" y1="46" x2="132" y2="46" stroke="#E2E9F3" stroke-width="1.1"/>
+                <line x1="14" y1="61" x2="132" y2="61" stroke="#E2E9F3" stroke-width="1.1"/>
+                <line x1="14" y1="76" x2="132" y2="76" stroke="#E2E9F3" stroke-width="1.1"/>
+                <line x1="52" y1="16" x2="52" y2="90" stroke="#D5DFEE" stroke-width="1.1"/>
+                <line x1="108" y1="31" x2="108" y2="90" stroke="#E2E9F3" stroke-width="1.1"/>
+                <!-- Table bars -->
+                <rect x="22" y="21.5" width="22" height="4" rx="2" fill="#9BB0CC"/>
+                <rect x="60" y="21.5" width="38" height="4" rx="2" fill="#9BB0CC"/>
+                <rect x="22" y="37" width="20" height="3.5" rx="1.75" fill="#B5C4DA"/>
+                <rect x="60" y="37" width="36" height="3.5" rx="1.75" fill="#7EA6F2"/>
+                <rect x="22" y="52" width="24" height="3.5" rx="1.75" fill="#B5C4DA"/>
+                <rect x="60" y="52" width="40" height="3.5" rx="1.75" fill="#C7D4E6"/>
+                <rect x="22" y="67" width="22" height="3.5" rx="1.75" fill="#B5C4DA"/>
+                <rect x="60" y="67" width="30" height="3.5" rx="1.75" fill="#C7D4E6"/>
+                <rect x="22" y="81" width="22" height="3.5" rx="1.75" fill="#B5C4DA"/>
+                <rect x="60" y="81" width="34" height="3.5" rx="1.75" fill="#D5DFEE"/>
+                <!-- Crisp mini padlocks in right lock column -->
+                <g fill="#5B6E8A">
+                  <rect x="116" y="37" width="8" height="6" rx="1.4"/><path d="M118 37v-2a2 2 0 0 1 4 0v2" stroke="#5B6E8A" stroke-width="1.3" fill="none"/>
+                  <rect x="116" y="52" width="8" height="6" rx="1.4"/><path d="M118 52v-2a2 2 0 0 1 4 0v2" stroke="#5B6E8A" stroke-width="1.3" fill="none"/>
+                  <rect x="116" y="67" width="8" height="6" rx="1.4"/><path d="M118 67v-2a2 2 0 0 1 4 0v2" stroke="#5B6E8A" stroke-width="1.3" fill="none"/>
+                  <rect x="116" y="81" width="8" height="6" rx="1.4"/><path d="M118 81v-2a2 2 0 0 1 4 0v2" stroke="#5B6E8A" stroke-width="1.3" fill="none"/>
+                </g>
+                <!-- Right: Technical Roadmap Flowchart -->
+                <rect x="172" y="18" width="34" height="14" rx="4" fill="#EBF2FF" stroke="#6B9BF4" stroke-width="1.3"/>
+                <path d="M189 32v10M189 42h-26v7M189 42h28v7M189 58v16M189 74h28v-4" stroke="#8FA4C2" stroke-width="1.3" fill="none"/>
+                <rect x="148" y="49" width="28" height="13" rx="3.5" fill="#F6F9FD" stroke="#9AB0CE" stroke-width="1.2"/>
+                <polygon points="189,45 198,54 189,63 180,54" fill="#EEF3FA" stroke="#7A94BA" stroke-width="1.2"/>
+                <rect x="204" y="49" width="28" height="13" rx="3.5" fill="#F6F9FD" stroke="#9AB0CE" stroke-width="1.2"/>
+                <rect x="173" y="75" width="32" height="14" rx="4" fill="#F6F9FD" stroke="#9AB0CE" stroke-width="1.2"/>
+                <rect x="210" y="75" width="26" height="14" rx="7" fill="#E4F7F0" stroke="#47B591" stroke-width="1.3"/>
+              </svg>
+            </div>
+            <div class="card-title">
+              <span>高校开题报告原表回填</span>
+              <span class="card-badge-mini">锁保护</span>
+            </div>
+            <div class="card-sub">不破坏原表格 · 导师签字栏锁保护 · 技术路线图</div>
+          </article>
+
+          <!-- Card 3: 顶刊文献精读与综述 -->
+          <article class="recipe-card" data-recipe="review" tabindex="0">
+            <span class="card-check" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="card-thumb">
+              <svg viewBox="0 0 250 106" fill="none">
+                <!-- Comparison Matrix Table -->
+                <rect x="14" y="16" width="128" height="74" rx="7" fill="#FFFFFF" stroke="#C3D0E2" stroke-width="1.4"/>
+                <rect x="14" y="16" width="128" height="15" rx="7" fill="#EEF3FA"/>
+                <line x1="14" y1="31" x2="142" y2="31" stroke="#D1DCEB" stroke-width="1.1"/>
+                <line x1="14" y1="46" x2="142" y2="46" stroke="#E5ECF5" stroke-width="1"/>
+                <line x1="14" y1="61" x2="142" y2="61" stroke="#E5ECF5" stroke-width="1"/>
+                <line x1="14" y1="76" x2="142" y2="76" stroke="#E5ECF5" stroke-width="1"/>
+                <line x1="50" y1="16" x2="50" y2="90" stroke="#E2E9F3" stroke-width="1"/>
+                <line x1="82" y1="16" x2="82" y2="90" stroke="#E2E9F3" stroke-width="1"/>
+                <line x1="112" y1="16" x2="112" y2="90" stroke="#E2E9F3" stroke-width="1"/>
+                <rect x="22" y="22" width="18" height="3.5" rx="1.75" fill="#90A4C1"/>
+                <rect x="57" y="22" width="18" height="3.5" rx="1.75" fill="#90A4C1"/>
+                <rect x="88" y="22" width="16" height="3.5" rx="1.75" fill="#90A4C1"/>
+                <rect x="118" y="22" width="16" height="3.5" rx="1.75" fill="#90A4C1"/>
+                <!-- Colored matrix cells -->
+                <rect x="22" y="37" width="20" height="3.5" rx="1.75" fill="#B5C4DA"/>
+                <rect x="57" y="37" width="17" height="3.5" rx="1.75" fill="#6D9BF2"/>
+                <rect x="88" y="37" width="16" height="3.5" rx="1.75" fill="#89B4F8"/>
+                <rect x="118" y="37" width="16" height="3.5" rx="1.75" fill="#A68EF2"/>
+                <rect x="22" y="52" width="20" height="3.5" rx="1.75" fill="#B5C4DA"/>
+                <rect x="57" y="52" width="16" height="3.5" rx="1.75" fill="#A68EF2"/>
+                <rect x="88" y="52" width="17" height="3.5" rx="1.75" fill="#B48EF2"/>
+                <rect x="118" y="52" width="16" height="3.5" rx="1.75" fill="#77B8F5"/>
+                <rect x="22" y="67" width="20" height="3.5" rx="1.75" fill="#B5C4DA"/>
+                <rect x="57" y="67" width="17" height="3.5" rx="1.75" fill="#6D9BF2"/>
+                <rect x="88" y="67" width="15" height="3.5" rx="1.75" fill="#C7D4E6"/>
+                <rect x="118" y="67" width="16" height="3.5" rx="1.75" fill="#5EC7A4"/>
+                <rect x="22" y="81" width="18" height="3.5" rx="1.75" fill="#B5C4DA"/>
+                <rect x="57" y="81" width="18" height="3.5" rx="1.75" fill="#C7D4E6"/>
+                <rect x="88" y="81" width="16" height="3.5" rx="1.75" fill="#6D9BF2"/>
+                <rect x="118" y="81" width="16" height="3.5" rx="1.75" fill="#A68EF2"/>
+                <!-- Branching research school nodes -->
+                <path d="M142 42 C158 42, 158 34, 168 34 M142 66 C158 66, 158 76, 168 76" stroke="#9CB0CC" stroke-width="1.3" fill="none"/>
+                <circle cx="172" cy="34" r="6" fill="#EBF2FF" stroke="#4D86F3" stroke-width="1.4"/>
+                <circle cx="172" cy="76" r="6" fill="#F2EEFF" stroke="#8565E8" stroke-width="1.4"/>
+                <path d="M178 34 C190 34, 190 19, 200 19 M178 34 H200 M178 34 C190 34, 190 48, 200 48" stroke="#A6B7D0" stroke-width="1.2" fill="none"/>
+                <path d="M178 76 C190 76, 190 66, 200 66 M178 76 C190 76, 190 86, 200 86" stroke="#A6B7D0" stroke-width="1.2" fill="none"/>
+                <circle cx="204" cy="19" r="3.8" fill="#E8F0FE" stroke="#4D86F3" stroke-width="1.3"/><rect x="212" y="17" width="26" height="4" rx="2" fill="#B7C6DC"/>
+                <circle cx="204" cy="34" r="3.8" fill="#E8F0FE" stroke="#4D86F3" stroke-width="1.3"/><rect x="212" y="32" width="22" height="4" rx="2" fill="#C7D4E6"/>
+                <circle cx="204" cy="48" r="3.8" fill="#E8F0FE" stroke="#4D86F3" stroke-width="1.3"/><rect x="212" y="46" width="25" height="4" rx="2" fill="#C7D4E6"/>
+                <circle cx="204" cy="66" r="3.8" fill="#F2EEFF" stroke="#8565E8" stroke-width="1.3"/><rect x="212" y="64" width="26" height="4" rx="2" fill="#B7C6DC"/>
+                <circle cx="204" cy="86" r="3.8" fill="#E4F7F0" stroke="#31A27D" stroke-width="1.3"/><rect x="212" y="84" width="22" height="4" rx="2" fill="#C7D4E6"/>
+              </svg>
+            </div>
+            <div class="card-title">
+              <span>顶刊文献精读与综述</span>
+              <span class="card-badge-mini">页码溯源</span>
+            </div>
+            <div class="card-sub">页码溯源笔记 · 方法对比矩阵 · GB/T 7714 引用</div>
+          </article>
+
+          <!-- Card 4: 15 分钟答辩 PPT 全套 -->
+          <article class="recipe-card" data-recipe="ppt" tabindex="0">
+            <span class="card-check" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="card-thumb">
+              <svg viewBox="0 0 250 106" fill="none">
+                <!-- Speaker notes sheet underneath -->
+                <rect x="64" y="64" width="124" height="32" rx="6" fill="#F5F8FC" stroke="#C5D2E4" stroke-width="1.2"/>
+                <rect x="76" y="75" width="96" height="3.5" rx="1.75" fill="#C7D4E6"/>
+                <rect x="76" y="83" width="76" height="3.5" rx="1.75" fill="#D5DFEE"/>
+                <!-- Back stacked slides -->
+                <rect x="62" y="16" width="136" height="60" rx="7" fill="#F8FAFD" stroke="#CBD6E6" stroke-width="1.2"/>
+                <rect x="57" y="12" width="136" height="60" rx="7" fill="#FFFFFF" stroke="#B6C5DC" stroke-width="1.4"/>
+                <!-- Slide header bar -->
+                <rect x="57" y="12" width="136" height="9" rx="4" fill="#E3ECFA"/>
+                <!-- Left text block on slide -->
+                <rect x="68" y="29" width="46" height="5" rx="2.5" fill="#7D96BE"/>
+                <rect x="68" y="39" width="38" height="3.5" rx="1.75" fill="#C5D3E7"/>
+                <rect x="68" y="47" width="42" height="3.5" rx="1.75" fill="#D2DCEB"/>
+                <rect x="68" y="55" width="30" height="3.5" rx="1.75" fill="#D2DCEB"/>
+                <!-- Right chart box on slide -->
+                <rect x="124" y="26" width="58" height="37" rx="5" fill="#F7FAFE" stroke="#DCE5F2" stroke-width="1"/>
+                <rect x="133" y="46" width="7" height="12" rx="1.5" fill="#C4D8FA"/>
+                <rect x="144" y="39" width="7" height="19" rx="1.5" fill="#8BB3F7"/>
+                <rect x="155" y="43" width="7" height="15" rx="1.5" fill="#A6C4F9"/>
+                <rect x="166" y="31" width="7" height="27" rx="1.5" fill="#2563EB"/>
+                <!-- Timing pill -->
+                <rect x="158" y="81" width="36" height="12" rx="6" fill="#EBF2FF"/>
+                <rect x="165" y="85.5" width="22" height="3" rx="1.5" fill="#2563EB"/>
+              </svg>
+            </div>
+            <div class="card-title">
+              <span>15 分钟答辩 PPT 全套</span>
+              <span class="card-badge-mini">12 页精排</span>
+            </div>
+            <div class="card-sub">12 页精排 · 自动配图 · 每页演讲稿 · 评委提问</div>
+          </article>
+        </section>
+
+        <!-- Dynamic Togglable Preset Chips & Sample Prompt Chips -->
+        <div class="dock-meta">
+          <div class="meta-row" id="presetRow"></div>
+          <div class="meta-row" id="sampleRow"></div>
+        </div>
+
+        <!-- Floating Pill Command Bar -->
+        <div id="commandBar" class="command-bar">
+          <button id="attachBtn" class="attach-btn" type="button" title="上传或模拟拖入论文文件">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div id="attachedPill" class="attached-pill">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            <span id="attachedName">论文草稿.docx</span>
+            <button id="clearAttach" type="button" title="移除附件">×</button>
+          </div>
+          <input id="cmdInput" class="cmd-input" type="text" placeholder="输入你的论文题目，或直接把参考文档拖到这里..." />
+          <button id="cmdCta" class="cmd-cta" type="button">
+            <span id="cmdCtaText">立即开始 · 论文全套</span>
+            <span>→</span>
+          </button>
+        </div>
+      </main>
+
+      <!-- STAGE 2: Tailored Live Execution & Interactive Workspace -->
+      <section id="execStage" class="exec-stage" aria-live="polite">
+        <div class="exec-header">
+          <div class="exec-left">
+            <button id="btnBackRecipes" class="back-btn" type="button">← 换一个套餐</button>
+            <span id="execRecipeBadge" class="exec-recipe-pill">本科/硕士毕业论文全套</span>
+            <input id="execTitleInput" class="exec-title-input" type="text" value="" aria-label="编辑文稿标题" />
+          </div>
+          <div class="exec-actions">
+            <span id="execStatusPill" class="status-pill">● 已按选中模块自动生成</span>
+            <button id="btnExportResult" class="btn-primary" type="button">导出成品文件 ↓</button>
+          </div>
+        </div>
+
+        <div id="genProgress" class="gen-progress-bar">
+          <div class="gen-top">
+            <span id="genStepText">正在载入高校官方原版样式规范...</span>
+            <span id="genPctText">25%</span>
+          </div>
+          <div class="gen-track"><div id="genFill" class="gen-fill"></div></div>
+        </div>
+
+        <div id="execBody" class="exec-body"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"><span class="toast-dot"></span><span id="toastText"></span></div>
+
+<script>
+(function () {
+  var RECIPES = {
+    thesis: {
+      id: 'thesis',
+      name: '本科/硕士毕业论文全套',
+      shortName: '论文全套',
+      nav: 'thesis',
+      placeholder: '输入你的毕业论文题目，或直接把开题报告 / 数据表拖到这里...',
+      cta: '立即开始 · 论文全套',
+      mockFile: '浙江大学_毕业论文初稿素材.docx',
+      presets: [
+        { id: 'tpl', label: '高校官方原版模板', on: true },
+        { id: 'toc', label: '自动目录与封面锁', on: true },
+        { id: 'chart', label: '统计图表', on: true },
+        { id: 'ref', label: '真实文献 (GB/T 7714)', on: true },
+        { id: 'table', label: '规范三线表', on: false }
+      ],
+      samples: [
+        '基于多源遥感与机器学习的农田土壤重金属空间预测研究',
+        '双碳目标下长三角制造业绿色供应链协同演化机制研究',
+        '面向低资源医疗文本的检索增强大模型临床问答方法'
+      ],
+      defaultTitle: '基于多源遥感与机器学习的农田土壤重金属空间预测研究'
+    },
+    proposal: {
+      id: 'proposal',
+      name: '高校开题报告原表回填',
+      shortName: '原表回填',
+      nav: 'thesis',
+      placeholder: '拖入学校空白开题报告 .docx 原表，或输入你的拟定题目...',
+      cta: '立即开始 · 原表回填',
+      mockFile: '浙江大学硕士开题报告官方原表.docx',
+      presets: [
+        { id: 'keep', label: '原表结构零破坏', on: true },
+        { id: 'lock', label: '导师签字栏锁保护', on: true },
+        { id: 'roadmap', label: '自动绘技术路线图', on: true },
+        { id: 'lit', label: '国内外研究现状', on: true },
+        { id: 'gantt', label: '进度计划甘特表', on: false }
+      ],
+      samples: [
+        '基于多模态时空图神经网络的城市轨道交通客流短时预测研究',
+        '乡村数字治理中基层政务数据共享的激励与约束机制研究',
+        '基于图注意力网络的药物-靶标相互作用可解释预测研究'
+      ],
+      defaultTitle: '基于多模态时空图神经网络的城市轨道交通客流短时预测研究'
+    },
+    review: {
+      id: 'review',
+      name: '顶刊文献精读与综述',
+      shortName: '文献综述',
+      nav: 'review',
+      placeholder: '输入综述主题，或直接拖入 3~20 篇英文/中文顶刊 PDF...',
+      cta: '立即开始 · 文献综述',
+      mockFile: 'LLM_Code_Agents_顶刊文献包_12篇.pdf',
+      presets: [
+        { id: 'page', label: '页码逐句溯源', on: true },
+        { id: 'matrix', label: '方法对比矩阵', on: true },
+        { id: 'school', label: '研究流派脉络', on: true },
+        { id: 'gb', label: 'GB/T 7714 自动引文', on: true },
+        { id: 'gap', label: '研究缺口提炼', on: true }
+      ],
+      samples: [
+        '大语言模型驱动的自动化软件工程智能体研究综述',
+        '单细胞多组学空间转录组整合算法进展与基准评测',
+        '新能源汽车退役动力电池梯次利用与碳足迹核算综述'
+      ],
+      defaultTitle: '大语言模型驱动的自动化软件工程智能体研究综述'
+    },
+    ppt: {
+      id: 'ppt',
+      name: '15 分钟答辩 PPT 全套',
+      shortName: '答辩 PPT',
+      nav: 'ppt',
+      placeholder: '直接把毕业论文 .docx / .pdf 拖到这里，或输入答辩题目...',
+      cta: '立即开始 · 答辩 PPT',
+      mockFile: '硕士毕业论文定稿_v3.docx',
+      presets: [
+        { id: 'slides12', label: '12 页答辩黄金结构', on: true },
+        { id: 'fig', label: '论文图表自动配图', on: true },
+        { id: 'script', label: '每页演讲稿控时', on: true },
+        { id: 'qa', label: '评委高频追问与应答', on: true },
+        { id: 'theme', label: '高校答辩典雅配色', on: false }
+      ],
+      samples: [
+        '多尺度异构数据驱动的复杂工业系统故障诊断与优化答辩',
+        '基于强化学习的微电网光储协同调度策略研究毕业答辩',
+        '生成式影像重建在低剂量 CT 临床评估中的应用研究答辩'
+      ],
+      defaultTitle: '多尺度异构数据驱动的复杂工业系统故障诊断与优化答辩'
+    }
+  };
+
+  var state = {
+    activeRecipe: 'thesis',
+    mode: 'guided',
+    attachedFile: '',
+    currentTitle: '',
+    activeThesisTab: 'body',
+    activeThesisChapter: 0,
+    activeSlideIdx: 0,
+    activePptNoteTab: 'script',
+    activeReviewPaper: 0,
+    lockProtected: true,
+    toastTimer: null
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function showToast(msg) {
+    var toast = $('toast');
+    $('toastText').textContent = msg;
+    toast.classList.add('show');
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(function () {
+      toast.classList.remove('show');
+    }, 2600);
+  }
+
+  function getActivePresets(recipeId) {
+    return RECIPES[recipeId].presets.filter(function (p) { return p.on; });
+  }
+
+  function renderMetaRows() {
+    var r = RECIPES[state.activeRecipe];
+    var presetRow = $('presetRow');
+    var sampleRow = $('sampleRow');
+
+    var pHtml = '<span class="meta-label">本套包含（点击可微调）：</span>';
+    r.presets.forEach(function (p) {
+      pHtml += '<button type="button" class="preset-chip ' + (p.on ? 'on' : '') + '" data-preset="' + p.id + '">' +
+        '<span class="dot"></span><span>' + p.label + '</span></button>';
+    });
+    presetRow.innerHTML = pHtml;
+
+    var sHtml = '<span class="meta-label">填入示例：</span>';
+    r.samples.forEach(function (s, idx) {
+      var shortLabel = s.length > 15 ? s.slice(0, 15) + '…' : s;
+      sHtml += '<button type="button" class="sample-chip" data-sample="' + idx + '" title="' + s + '">' + shortLabel + '</button>';
+    });
+    sHtml += '<button type="button" class="sample-chip" id="mockDropBtn">📎 模拟拖入示例文件</button>';
+    sampleRow.innerHTML = sHtml;
+
+    // Bind preset chip toggles
+    var pBtns = presetRow.querySelectorAll('.preset-chip');
+    for (var i = 0; i < pBtns.length; i++) {
+      pBtns[i].addEventListener('click', function () {
+        var pid = this.getAttribute('data-preset');
+        r.presets.forEach(function (item) {
+          if (item.id === pid) item.on = !item.on;
+        });
+        renderMetaRows();
+        updateTopStatus();
+      });
+    }
+
+    // Bind sample chips
+    var sBtns = sampleRow.querySelectorAll('.sample-chip[data-sample]');
+    for (var j = 0; j < sBtns.length; j++) {
+      sBtns[j].addEventListener('click', function () {
+        var idx = Number(this.getAttribute('data-sample'));
+        $('cmdInput').value = r.samples[idx];
+        $('cmdInput').focus();
+        showToast('已填入示例题目，点击右侧「立即开始」即可体验');
+      });
+    }
+
+    var mockBtn = $('mockDropBtn');
+    if (mockBtn) {
+      mockBtn.addEventListener('click', function () {
+        attachFile(r.mockFile);
+      });
+    }
+  }
+
+  function updateTopStatus() {
+    var r = RECIPES[state.activeRecipe];
+    var enabledCount = getActivePresets(state.activeRecipe).length;
+    $('topbarStatus').textContent = '已选套餐：' + r.name + ' · ' + enabledCount + ' 项规范模块已启用';
+  }
+
+  function selectRecipe(recipeId) {
+    state.activeRecipe = recipeId;
+    var r = RECIPES[recipeId];
+    var cards = document.querySelectorAll('.recipe-card');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle('active', cards[i].getAttribute('data-recipe') === recipeId);
+    }
+    $('cmdInput').placeholder = r.placeholder;
+    $('cmdCtaText').textContent = r.cta;
+    renderMetaRows();
+    updateTopStatus();
+  }
+
+  function attachFile(name) {
+    state.attachedFile = name;
+    $('attachedName').textContent = name;
+    $('attachedPill').classList.add('show');
+    showToast('已挂载文件：' + name);
+  }
+
+  function clearFile() {
+    state.attachedFile = '';
+    $('attachedPill').classList.remove('show');
+  }
+
+  // Build tailored workspace for each of the 4 recipes
+  function renderExecWorkspace() {
+    var r = RECIPES[state.activeRecipe];
+    var title = state.currentTitle || r.defaultTitle;
+    var school = $('expSchool') ? $('expSchool').value : '浙江大学';
+    var enabledPresets = getActivePresets(state.activeRecipe);
+    var body = $('execBody');
+
+    $('execRecipeBadge').textContent = r.name;
+    $('execTitleInput').value = title;
+    $('execStatusPill').textContent = '● 已装配 ' + enabledPresets.length + ' 项核心模块 · 可直接编辑';
+
+    if (state.activeRecipe === 'thesis') {
+      renderThesisWorkspace(body, title, school, enabledPresets);
+    } else if (state.activeRecipe === 'proposal') {
+      renderProposalWorkspace(body, title, school);
+    } else if (state.activeRecipe === 'review') {
+      renderReviewWorkspace(body, title);
+    } else {
+      renderPptWorkspace(body, title);
+    }
+  }
+
+  function renderThesisWorkspace(container, title, school, enabledPresets) {
+    var chapters = [
+      { no: '第 1 章', name: '绪论与研究背景', words: '2,000 字', desc: '研究意义、国内外现状与本文核心贡献' },
+      { no: '第 2 章', name: '研究区域、多源数据与理论基础', words: '2,400 字', desc: '高光谱遥感特征提取与空间插值理论' },
+      { no: '第 3 章', name: '融合预测模型构建与特征优选', words: '3,200 字', desc: 'XGBoost-Kriging 耦合框架与超参寻优' },
+      { no: '第 4 章', name: '实证结果分析与空间制图验证', words: '3,000 字', desc: '精密度对比、统计图表与规范三线表' },
+      { no: '第 5 章', name: '结论与政策建议', words: '1,400 字', desc: '核心发现总结、局限性与后续展望' }
+    ];
+    var hasChart = enabledPresets.some(function (p) { return p.id === 'chart'; });
+    var hasRef = enabledPresets.some(function (p) { return p.id === 'ref'; });
+
+    var leftHtml = '<div class="panel"><div class="panel-head"><span>自动编排目录（12,000 字）</span><span style="font-size:11.5px;color:#2563EB">' + school + '原版</span></div><div class="panel-body">';
+    chapters.forEach(function (ch, idx) {
+      leftHtml += '<div class="outline-item ' + (idx === state.activeThesisChapter ? 'active' : '') + '" data-ch="' + idx + '">' +
+        '<div class="outline-row"><span class="outline-ch">' + ch.no + ' ' + ch.name + '</span><span class="outline-words">' + ch.words + '</span></div>' +
+        '<div class="outline-desc">' + ch.desc + '</div></div>';
+    });
+    leftHtml += '<div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#F5F8FD;font-size:11.8px;color:#475871;line-height:1.6">' +
+      '<strong>已启用规范：</strong><br/>' + enabledPresets.map(function (p) { return '✓ ' + p.label; }).join(' · ') + '</div></div></div>';
+
+    var tabContent = '';
+    if (state.activeThesisTab === 'cover') {
+      tabContent = '<div style="text-align:center;padding:14px 8px">' +
+        '<div style="font-size:20px;font-weight:700;letter-spacing:0.18em;color:#143B87">' + school + '</div>' +
+        '<div style="font-size:13px;color:#52637B;margin:4px 0 26px">本科 / 硕士学位论文（官方原版封面）</div>' +
+        '<div class="editable-block" contenteditable="true" style="font-size:19px;font-weight:700;margin:0 auto 24px;max-width:440px">' + title + '</div>' +
+        '<div style="display:inline-grid;grid-template-columns:84px 180px;gap:8px 12px;text-align:left;font-size:13px;color:#334155;margin-top:12px">' +
+        '<span style="color:#64748B">作 者 姓 名：</span><span class="editable-block" contenteditable="true" style="border-bottom:1px solid #CBD5E1">林致远</span>' +
+        '<span style="color:#64748B">指 导 教 师：</span><span class="editable-block" contenteditable="true" style="border-bottom:1px solid #CBD5E1">陈明远 教授</span>' +
+        '<span style="color:#64748B">专 业 名 称：</span><span class="editable-block" contenteditable="true" style="border-bottom:1px solid #CBD5E1">环境科学与工程</span>' +
+        '<span style="color:#64748B">完 成 日 期：</span><span class="editable-block" contenteditable="true" style="border-bottom:1px solid #CBD5E1">2026 年 5 月</span>' +
+        '</div></div>';
+    } else if (state.activeThesisTab === 'refs') {
+      tabContent = '<div style="font-size:15px;font-weight:700;margin-bottom:12px;text-align:center">参考文献（GB/T 7714-2015）</div>' +
+        '<ol style="padding-left:20px;font-size:12.8px;color:#273549;line-height:1.9">' +
+        '<li>张伟, 李明, 王芳. 基于 Sentinel-2 多光谱与随机森林的耕地重金属反演研究[J]. 环境科学学报, 2024, 44(3): 112-121.</li>' +
+        '<li>CHEN H, ZHOU Y, LIU K. Multi-source remote sensing fusion for soil heavy metal mapping using hybrid ensemble learning[J]. Science of the Total Environment, 2023, 892: 164512.</li>' +
+        '<li>刘建国, 赵晨光. 土壤重金属空间预测的克里金与梯度提升耦合模型构建[J]. 土壤学报, 2025, 62(1): 45-58.</li>' +
+        '<li>WANG X, HE J. Interpretable SHAP analysis of environmental covariates in agricultural soil risk assessment[J]. Geoderma, 2024, 441: 116734.</li>' +
+        '</ol>' +
+        (hasRef ? '<div style="margin-top:14px;font-family:var(--sans);font-size:11.5px;color:#0E7C5B;background:#E8F8F2;padding:7px 12px;border-radius:8px">✓ 全部 4 条核心文献已通过 DOI / CNKI 真实性核验，支持正文右上标联动</div>' : '');
+    } else {
+      var curCh = chapters[state.activeThesisChapter];
+      tabContent = '<div style="font-size:16px;font-weight:700;margin-bottom:10px">' + curCh.no + ' ' + curCh.name + '</div>' +
+        '<p class="editable-block" contenteditable="true" style="text-indent:2em;font-size:13.5px;margin-bottom:12px">针对“' + title + '”中的多源异构数据融合与精度瓶颈问题，本研究构建了顾及空间自相关特征的集成回归框架<sup>[1-2]</sup>。实验在 412 组实测样点上采用五折空间交叉验证，结果表明耦合模型相较传统普通克里金与单一随机森林均取得了显著的误差收敛（可直接点击本段修改正文）。</p>' +
+        (hasChart ? '<div style="margin:14px 0;padding:12px 14px;border:1px solid #E2E8F2;border-radius:8px;background:#FAFBFD;font-family:var(--sans)">' +
+          '<div style="font-size:11.5px;font-weight:650;color:#334155;margin-bottom:8px;text-align:center">图 4-1 不同模型空间预测决定系数（R²）与 RMSE 对比</div>' +
+          '<svg viewBox="0 0 420 120" width="100%" height="112">' +
+            '<line x1="42" y1="95" x2="395" y2="95" stroke="#CBD5E1" stroke-width="1"/>' +
+            '<rect x="65" y="45" width="44" height="50" rx="4" fill="#CBDDFB"/><text x="87" y="39" font-size="10" fill="#475569" text-anchor="middle">0.64</text><text x="87" y="110" font-size="10" fill="#475569" text-anchor="middle">普通克里金</text>' +
+            '<rect x="150" y="33" width="44" height="62" rx="4" fill="#93B7FA"/><text x="172" y="27" font-size="10" fill="#475569" text-anchor="middle">0.76</text><text x="172" y="110" font-size="10" fill="#475569" text-anchor="middle">随机森林</text>' +
+            '<rect x="235" y="26" width="44" height="69" rx="4" fill="#5D92F6"/><text x="257" y="20" font-size="10" fill="#475569" text-anchor="middle">0.82</text><text x="257" y="110" font-size="10" fill="#475569" text-anchor="middle">XGBoost</text>' +
+            '<rect x="320" y="15" width="44" height="80" rx="4" fill="#2563EB"/><text x="342" y="10" font-size="10.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">0.91</text><text x="342" y="110" font-size="10" font-weight="700" fill="#1D4ED8" text-anchor="middle">本文耦合模型</text>' +
+          '</svg></div>' : '');
+    }
+
+    var rightHtml = '<div class="panel"><div class="panel-head"><span>实时 A4 排版预览（宋体小四 · Times New Roman）</span>' +
+      '<div class="a4-tab-bar">' +
+      '<button type="button" class="' + (state.activeThesisTab === 'cover' ? 'active' : '') + '" data-a4tab="cover">官方封面</button>' +
+      '<button type="button" class="' + (state.activeThesisTab === 'body' ? 'active' : '') + '" data-a4tab="body">正文与图表</button>' +
+      '<button type="button" class="' + (state.activeThesisTab === 'refs' ? 'active' : '') + '" data-a4tab="refs">参考文献</button>' +
+      '</div></div><div class="panel-body"><div class="a4-frame"><div class="a4-paper">' + tabContent + '</div></div></div></div>';
+
+    container.innerHTML = leftHtml + rightHtml;
+
+    var chEls = container.querySelectorAll('.outline-item');
+    for (var i = 0; i < chEls.length; i++) {
+      chEls[i].addEventListener('click', function () {
+        state.activeThesisChapter = Number(this.getAttribute('data-ch'));
+        state.activeThesisTab = 'body';
+        renderExecWorkspace();
+      });
+    }
+    var tabEls = container.querySelectorAll('[data-a4tab]');
+    for (var j = 0; j < tabEls.length; j++) {
+      tabEls[j].addEventListener('click', function () {
+        state.activeThesisTab = this.getAttribute('data-a4tab');
+        renderExecWorkspace();
+      });
+    }
+  }
+
+  function renderProposalWorkspace(container, title, school) {
+    var leftHtml = '<div class="panel"><div class="panel-head"><span>技术路线图与结构锁</span><span style="font-size:11.5px;color:#0E7C5B">原表保护中</span></div>' +
+      '<div class="panel-body">' +
+      '<div style="background:#F7FAFE;border:1px solid #DCE7FA;border-radius:12px;padding:12px;margin-bottom:14px">' +
+      '<div style="font-size:12px;font-weight:700;color:#1E3A8A;margin-bottom:8px">自动提炼 · 论文技术路线图</div>' +
+      '<svg viewBox="0 0 260 225" width="100%">' +
+        '<rect x="48" y="6" width="164" height="32" rx="8" fill="#EBF2FF" stroke="#3B82F6" stroke-width="1.4"/>' +
+        '<text x="130" y="26" font-size="11.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">1. 问题界定与多源数据采集</text>' +
+        '<path d="M130 38v16M130 54H62v10M130 54h68v10" stroke="#94A3B8" stroke-width="1.4" fill="none"/>' +
+        '<rect x="8" y="64" width="112" height="36" rx="7" fill="#FFFFFF" stroke="#93B4FA" stroke-width="1.2"/>' +
+        '<text x="64" y="80" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle">时空特征编码</text>' +
+        '<text x="64" y="93" font-size="9.5" fill="#64748B" text-anchor="middle">多尺度注意力机制</text>' +
+        '<rect x="140" y="64" width="112" height="36" rx="7" fill="#FFFFFF" stroke="#93B4FA" stroke-width="1.2"/>' +
+        '<text x="196" y="80" font-size="10.5" font-weight="600" fill="#1E293B" text-anchor="middle">外部先验约束</text>' +
+        '<text x="196" y="93" font-size="9.5" fill="#64748B" text-anchor="middle">物理与业务规则融合</text>' +
+        '<path d="M64 100v14h132v-14M130 114v14" stroke="#94A3B8" stroke-width="1.4" fill="none"/>' +
+        '<rect x="38" y="128" width="184" height="34" rx="8" fill="#F2EEFF" stroke="#7C5CE6" stroke-width="1.3"/>' +
+        '<text x="130" y="149" font-size="11.5" font-weight="700" fill="#5B2E9E" text-anchor="middle">2. 混合预测建模与消融对比实验</text>' +
+        '<path d="M130 162v16" stroke="#94A3B8" stroke-width="1.4"/>' +
+        '<rect x="44" y="178" width="172" height="34" rx="17" fill="#E8F8F2" stroke="#10B981" stroke-width="1.4"/>' +
+        '<text x="130" y="199" font-size="11.5" font-weight="700" fill="#0E7C5B" text-anchor="middle">3. 实证验证与开题成果交付</text>' +
+      '</svg></div>' +
+      '<div style="border:1px solid #F3D9A4;background:#FFFBF2;border-radius:11px;padding:11px 12px;font-size:12px;color:#78350F;line-height:1.6">' +
+      '<strong>签字栏锁保护已开启：</strong><br/>自动识别并锁定「指导教师意见」「考核小组签字」「学院盖章」共 3 处单元格，回填正文绝不撑裂原表页码。' +
+      '<div style="margin-top:8px"><button type="button" id="toggleLockBtn" class="btn-outline" style="height:28px;font-size:11.5px">' + (state.lockProtected ? '🔒 已锁定签字栏（点击演练解锁）' : '🔓 已临时解锁（点击恢复保护）') + '</button></div>' +
+      '</div></div></div>';
+
+    var rightHtml = '<div class="panel"><div class="panel-head"><span>' + school + ' · 开题报告原表回填预览（点击正文单元格可直接编辑）</span><span style="font-size:11.5px;color:#64748B">共 12 个表格域 · 0 处错位</span></div>' +
+      '<div class="panel-body"><table class="proposal-table">' +
+      '<tr><th>论文题目</th><td><div class="editable-block" contenteditable="true" style="font-weight:700">' + title + '</div></td></tr>' +
+      '<tr><th>选题依据与<br/>研究意义</th><td><div class="editable-block" contenteditable="true">面向当前复杂动态场景下精度波动与可解释性不足的现实挑战，本文围绕“' + title + '”展开系统化建模研究。理论层面弥补现有静态模型对跨尺度耦合规律刻画不足的缺口；实践层面为精细化调度与科学决策提供可靠量化支撑。</div></td></tr>' +
+      '<tr><th>拟采用研究<br/>方法与路线</th><td><div class="editable-block" contenteditable="true">综合运用文献计量、多源数据融合建模、对比消融实验及典型场景实证验证。拟分三阶段完成：① 数据清洗与特征工程；② 耦合模型构建与灵敏度检验；③ 跨场景泛化验证与论文成稿。</div></td></tr>' +
+      '<tr class="locked-row"><th>指导教师<br/>审查意见</th><td><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="color:#94A3B8;font-size:12px">' + (state.lockProtected ? '（保留原表空白行高，严禁 AI 越权代写）' : '（已解锁：仅演示可编辑状态，正式导出建议重新锁定）') + '</span><span class="lock-tag">' + (state.lockProtected ? '🔒 签字栏锁定保护' : '🔓 临时解锁') + '</span></div><div ' + (state.lockProtected ? '' : 'contenteditable="true" class="editable-block"') + ' style="min-height:42px;color:#64748B">同意开题。　　　　　　　导师签字：____________　日期：2026年__月__日</div></td></tr>' +
+      '<tr class="locked-row"><th>学院考核<br/>小组意见</th><td><span class="lock-tag">🔒 原表单元格合并与盖章区已锁定</span><div style="margin-top:8px;color:#94A3B8;font-size:12px">组长签字：____________　　学院公章：</div></td></tr>' +
+      '</table></div></div>';
+
+    container.innerHTML = leftHtml + rightHtml;
+    var lockBtn = $('toggleLockBtn');
+    if (lockBtn) {
+      lockBtn.addEventListener('click', function () {
+        state.lockProtected = !state.lockProtected;
+        renderExecWorkspace();
+        showToast(state.lockProtected ? '已恢复原表签字栏锁定保护' : '已临时解锁签字栏（演示模式）');
+      });
+    }
+  }
+
+  function renderReviewWorkspace(container, title) {
+    var papers = [
+      {
+        cite: 'Yang et al., 2024 (NeurIPS)',
+        method: 'SWE-agent 交互式终端接口',
+        dataset: 'SWE-bench Verified',
+        metric: '解决率 33.6%',
+        page: 'p.7-9',
+        quote: '“通过设计面向语言模型的专用 ACI（Agent-Computer Interface），可将文件定位与补丁校验步骤减少 41%，显著抑制长上下文幻觉。”',
+        gap: '对跨仓库多文件重构任务仍存在上下文窗口溢出风险。',
+        gb: '[1] YANG J, JIMENEZ C E, WETTIG A, et al. SWE-agent: Agent-computer interfaces enable automated software engineering[C]//Advances in Neural Information Processing Systems. 2024: 50528-50552.'
+      },
+      {
+        cite: 'Xia et al., 2024 (FSE)',
+        method: 'Agentless 两阶段无智能体定位修复',
+        dataset: 'SWE-bench Lite',
+        metric: '解决率 32.0% · 成本降 62%',
+        page: 'p.4-6',
+        quote: '“层次化定位（文件→类/函数→编辑行）结合多数投票重排，无需复杂自主决策环即可达到与复杂智能体相当的修复精度。”',
+        gap: '缺乏运行时动态测试反馈闭环，对环境配置缺陷敏感。',
+        gb: '[2] XIA C S, DENG Y, DUNN S, et al. Agentless: Demystifying LLM-based software engineering agents[J]. Proceedings of the ACM on Software Engineering, 2024, 1(FSE): 1-23.'
+      },
+      {
+        cite: 'Zhang et al., 2024 (ISSTA)',
+        method: 'AutoCodeRover 抽象语法树检索',
+        dataset: 'SWE-bench Lite',
+        metric: '解决率 30.7%',
+        page: 'p.11-13',
+        quote: '“基于 AST 的程序结构检索与基于频谱的故障定位（SBFL）相结合，使检索准确率提升 18.4%。”',
+        gap: '依赖完备单元测试套件，在低测试覆盖率项目中优势减弱。',
+        gb: '[3] ZHANG Y, RUAN H, FAN Z, et al. AutoCodeRover: Autonomous program improvement[C]//Proceedings of the 33rd ACM SIGSOFT ISSTA. 2024: 1592-1604.'
+      }
+    ];
+    var cur = papers[state.activeReviewPaper];
+
+    var leftHtml = '<div class="panel"><div class="panel-head"><span>页码溯源精读笔记</span><span class="page-chip">' + cur.page + '</span></div>' +
+      '<div class="panel-body">' +
+      '<div style="font-size:13.5px;font-weight:700;color:#142034;margin-bottom:8px">' + cur.cite + '</div>' +
+      '<div class="note-card"><strong style="color:#1D4ED8">原文定位摘录（' + cur.page + '）：</strong><br/>' + cur.quote + '</div>' +
+      '<div style="margin-top:12px;padding:11px 12px;border-radius:11px;background:#FFF8EB;border:1px solid #F6DCAA;font-size:12.2px;color:#78350F;line-height:1.6">' +
+      '<strong>提炼研究缺口：</strong>' + cur.gap + '</div>' +
+      '<div style="margin-top:12px;padding:11px 12px;border-radius:11px;background:#F6F9FD;border:1px solid #DFE7F3;font-size:11.6px;color:#334155;line-height:1.65">' +
+      '<strong>GB/T 7714 标准著录：</strong><br/>' + cur.gb + '</div>' +
+      '</div></div>';
+
+    var rightHtml = '<div class="panel"><div class="panel-head"><span>顶刊方法对比矩阵（点击页码标签实时溯源）</span><span style="font-size:11.5px;color:#0E7C5B">3 大流派 · 100% 真引文</span></div>' +
+      '<div class="panel-body">' +
+      '<table class="matrix-table"><thead><tr><th>代表文献</th><th>核心方法流派</th><th>基准与核心指标</th><th>页码溯源</th></tr></thead><tbody>';
+    papers.forEach(function (p, idx) {
+      rightHtml += '<tr style="' + (idx === state.activeReviewPaper ? 'background:#F2F7FF' : '') + '">' +
+        '<td style="font-weight:650;color:#142034">' + p.cite + '</td>' +
+        '<td>' + p.method + '</td>' +
+        '<td>' + p.dataset + '<br/><span style="color:#1D4ED8;font-weight:600">' + p.metric + '</span></td>' +
+        '<td><button type="button" class="page-chip" data-paper="' + idx + '">' + p.page + ' 查看</button></td></tr>';
+    });
+    rightHtml += '</tbody></table>' +
+      '<div style="margin-top:16px;padding:14px 16px;border-radius:12px;border:1px solid #E2E9F4;background:#FCFDFE">' +
+      '<div style="font-size:13px;font-weight:700;margin-bottom:6px;color:#142034">自动合成综述段落（可点击编辑）</div>' +
+      '<div class="editable-block" contenteditable="true" style="font-family:var(--serif);font-size:13.2px;line-height:1.8;color:#1E293B">围绕“' + title + '”，现有研究大体分化为交互式自主智能体<sup>[1]</sup>、轻量级无环工作流<sup>[2]</sup>与程序结构增强检索<sup>[3]</sup>三条技术路线。横向对比表明，工程界面设计与静动态程序分析的融合是未来突破复杂跨文件任务的关键方向。</div>' +
+      '</div></div></div>';
+
+    container.innerHTML = leftHtml + rightHtml;
+    var pBtns = container.querySelectorAll('[data-paper]');
+    for (var i = 0; i < pBtns.length; i++) {
+      pBtns[i].addEventListener('click', function () {
+        state.activeReviewPaper = Number(this.getAttribute('data-paper'));
+        renderExecWorkspace();
+      });
+    }
+  }
+
+  function renderPptWorkspace(container, title) {
+    var slides = [
+      { no: '01', name: '答辩封面 · 题目与汇报人', min: '0.8 min', tag: 'COVER', bullets: ['汇报人：林致远 · 指导教师：陈明远 教授', '紧扣工业多尺度异构数据建模核心科学问题', '总计 12 页 · 精准控时 15 分钟'], script: '各位评委老师上午好，今天我汇报的题目是《' + title + '》。本次汇报预计用时 15 分钟，分为研究背景、核心方法、实验验证与主要结论四个部分。', qa: '评委可能追问：你的研究与现有经典基线方法最本质的差异是什么？\n建议应答：我们在特征层引入跨尺度物理先验约束，使小样本工况下泛化误差降低 18.7%。' },
+      { no: '02', name: '研究背景与核心痛点', min: '1.3 min', tag: 'BACKGROUND', bullets: ['多源传感器采样频率不一致导致特征对齐困难', '复杂工况切换下传统单一模型精度骤降 22%', '工业现场对预测可解释性与实时性提出双重要求'], script: '首先看研究背景。在实际运行场景中，多源异构数据普遍存在采样异步与分布漂移问题，这也是本研究聚焦的三大核心痛点。', qa: '评委可能追问：实际采集的数据缺失率有多高？如何清洗？\n建议应答：原始缺失率约 7.4%，我们采用分段样条结合掩码注意力机制避免插值偏差。' },
+      { no: '03', name: '核心技术路线与融合框架', min: '1.8 min', tag: 'METHOD', bullets: ['构建「双分支特征编码 + 跨尺度融合门控」网络', '引入物理残差正则项保证外推边界稳定', '端到端推理耗时仅 14.2ms，满足在线部署要求'], script: '针对上述挑战，第三页展示了本文提出的总体技术路线。模型在编码端解耦时序与空间特征，并通过自适应门控动态分配权重。', qa: '评委可能追问：门控权重在极端工况下会不会退化？\n建议应答：我们在损失函数中加入了熵正则项，消融实验验证其可避免权重坍塌。' },
+      { no: '04', name: '核心实验结果与精度对比', min: '2.0 min', tag: 'RESULTS', bullets: ['在 3 个公开与实测数据集上 R² 均达到 0.91 以上', '相较最优基线模型，RMSE 下降 19.4%', '消融实验证明跨尺度门控模块贡献最大（+6.8%）'], script: '请看右侧柱状图对比。在完全一致的交叉验证划分下，本文方法在四项主指标上均显著优于现有主流对比基线。', qa: '评委可能追问：对比基线的超参数是否经过同等调优？\n建议应答：所有基线均采用贝叶斯网格搜索 50 轮调优，并在附录表 A-2 列出了全部超参。' },
+      { no: '05', name: '主要创新点与结论致谢', min: '1.2 min', tag: 'CONCLUSION', bullets: ['理论创新：提出多尺度异构对齐与物理约束统一框架', '工程价值：已在合作实验平台稳定试运行 60 天', '致谢导师、课题组同学及各位答辩评审专家'], script: '最后总结本文的三点核心创新与工程落地情况。汇报到此结束，恳请各位评委老师批评指正！', qa: '评委可能追问：未来如果推广到其他行业场景，迁移成本高吗？\n建议应答：编码骨架通用，仅需约 5% 目标域微调样本即可在 10 分钟内完成适配。' }
+    ];
+    var cur = slides[state.activeSlideIdx] || slides[0];
+
+    var leftHtml = '<div class="panel"><div class="panel-head"><span>12 页答辩精排大纲（精选 5 页交互）</span><span style="font-size:11.5px;color:#5B2E9E">15.0 min</span></div><div class="panel-body">';
+    slides.forEach(function (sl, idx) {
+      leftHtml += '<div class="slide-thumb-item ' + (idx === state.activeSlideIdx ? 'active' : '') + '" data-sl="' + idx + '">' +
+        '<div><div style="font-size:12.5px;font-weight:650;color:#142034">' + sl.no + ' · ' + sl.name + '</div>' +
+        '<div style="font-size:11px;color:#64748B;margin-top:2px">' + sl.tag + '</div></div>' +
+        '<span style="font-size:11px;font-weight:650;color:#2563EB;white-space:nowrap">' + sl.min + '</span></div>';
+    });
+    leftHtml += '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#F5F3FF;color:#4C1D95;font-size:11.8px;line-height:1.55">' +
+      '✓ 其余 7 页过渡页、消融详表、局限展望已自动补齐，导出 .pptx 即为完整 12 页。</div></div></div>';
+
+    var rightHtml = '<div class="panel"><div class="panel-head"><span>16:9 实时幻灯片画布（文字可点击编辑）</span><span style="font-size:11.5px;color:#2563EB">P' + cur.no + ' / 12 · 建议 ' + cur.min + '</span></div>' +
+      '<div class="panel-body">' +
+      '<div class="ppt-canvas">' +
+        '<div class="ppt-spine">' +
+          '<div style="font-size:11.5px;opacity:0.88;line-height:1.5">学位论文答辩<br/>P' + cur.no + ' / 12</div>' +
+          '<div style="font-size:10px;letter-spacing:0.16em;opacity:0.55">' + cur.tag + '</div>' +
+        '</div>' +
+        '<div class="ppt-main">' +
+          '<div>' +
+            '<div class="editable-block" contenteditable="true" style="font-family:var(--serif);font-size:19px;font-weight:700;color:#2B1654;line-height:1.35">' + (state.activeSlideIdx === 0 ? title : cur.name) + '</div>' +
+            '<div style="width:42px;height:3px;border-radius:2px;background:#9F7AEA;margin:10px 0 12px"></div>' +
+            '<ul style="padding-left:18px;font-size:12.6px;color:#334155;line-height:1.85">' +
+            cur.bullets.map(function (b) { return '<li class="editable-block" contenteditable="true">' + b + '</li>'; }).join('') +
+            '</ul>' +
+          '</div>' +
+          (state.activeSlideIdx === 3 ? '<svg viewBox="0 0 360 72" width="100%" height="68"><rect x="20" y="34" width="44" height="32" rx="4" fill="#DDD6FE"/><rect x="100" y="24" width="44" height="42" rx="4" fill="#C4B5FD"/><rect x="180" y="16" width="44" height="50" rx="4" fill="#8B5CF6"/><rect x="260" y="6" width="44" height="60" rx="4" fill="#5B2E9E"/><text x="282" y="4" font-size="9" fill="#5B2E9E" text-anchor="middle" font-weight="700">本文 +19.4%</text></svg>' :
+          '<div style="font-size:11px;color:#7C8BA1;display:flex;justify-content:space-between;border-top:1px solid #EEF2F8;padding-top:8px"><span>Respal 研伴 · 学术答辩规范版式</span><span>自动配图与演讲稿同步</span></div>') +
+        '</div>' +
+      '</div>' +
+      '<div class="notes-box">' +
+        '<div class="notes-tabs">' +
+          '<button type="button" class="notes-tab ' + (state.activePptNoteTab === 'script' ? 'active' : '') + '" data-ntab="script">🎙 本页逐字演讲稿（' + cur.min + '）</button>' +
+          '<button type="button" class="notes-tab ' + (state.activePptNoteTab === 'qa' ? 'active' : '') + '" data-ntab="qa">💡 评委高频提问与应答</button>' +
+        '</div>' +
+        '<div class="editable-block" contenteditable="true" style="font-size:12.6px;line-height:1.7;color:#27364B;white-space:pre-line">' + (state.activePptNoteTab === 'script' ? cur.script : cur.qa) + '</div>' +
+      '</div></div></div>';
+
+    container.innerHTML = leftHtml + rightHtml;
+
+    var slBtns = container.querySelectorAll('[data-sl]');
+    for (var i = 0; i < slBtns.length; i++) {
+      slBtns[i].addEventListener('click', function () {
+        state.activeSlideIdx = Number(this.getAttribute('data-sl'));
+        renderExecWorkspace();
+      });
+    }
+    var nBtns = container.querySelectorAll('[data-ntab]');
+    for (var j = 0; j < nBtns.length; j++) {
+      nBtns[j].addEventListener('click', function () {
+        state.activePptNoteTab = this.getAttribute('data-ntab');
+        renderExecWorkspace();
+      });
+    }
+  }
+
+  function launchRecipeExecution() {
+    var r = RECIPES[state.activeRecipe];
+    var inputVal = $('cmdInput').value.trim();
+    state.currentTitle = inputVal || r.defaultTitle;
+
+    $('selectStage').classList.add('hidden');
+    $('execStage').classList.add('active');
+    renderExecWorkspace();
+
+    // Smooth quick progress shimmer to feel alive
+    var bar = $('genProgress');
+    var fill = $('genFill');
+    var stepTxt = $('genStepText');
+    var pctTxt = $('genPctText');
+    bar.classList.add('show');
+    fill.style.width = '18%';
+    stepTxt.textContent = '正在按「' + r.name + '」装载模板与学术规范...';
+    pctTxt.textContent = '22%';
+
+    setTimeout(function () {
+      fill.style.width = '64%';
+      stepTxt.textContent = '正在编排核心结构、校验图表与真实引用...';
+      pctTxt.textContent = '64%';
+    }, 320);
+
+    setTimeout(function () {
+      fill.style.width = '100%';
+      stepTxt.textContent = '全部模块已就绪，可直接点击右侧画布编辑或导出';
+      pctTxt.textContent = '100%';
+    }, 700);
+
+    setTimeout(function () {
+      bar.classList.remove('show');
+      showToast('已进入「' + r.name + '」实时工作台');
+    }, 1250);
+  }
+
+  function returnToRecipes() {
+    $('execStage').classList.remove('active');
+    $('selectStage').classList.remove('hidden');
+  }
+
+  // Event bindings
+  var cards = document.querySelectorAll('.recipe-card');
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].addEventListener('click', function () {
+      selectRecipe(this.getAttribute('data-recipe'));
+    });
+    cards[i].addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectRecipe(this.getAttribute('data-recipe'));
+      }
+    });
+  }
+
+  // Sidebar navigation quick-linking to matching recipe
+  var navBtns = document.querySelectorAll('.nav-btn');
+  for (var n = 0; n < navBtns.length; n++) {
+    navBtns[n].addEventListener('click', function () {
+      for (var k = 0; k < navBtns.length; k++) navBtns[k].classList.remove('active');
+      this.classList.add('active');
+      var target = this.getAttribute('data-nav');
+      if (target === 'ppt' || target === 'review' || target === 'thesis') {
+        returnToRecipes();
+        selectRecipe(target);
+        showToast('已为你聚焦「' + RECIPES[target].name + '」');
+      } else {
+        showToast('当前原型演示：四套爆款套餐卡（全场景通用入口）');
+      }
+    });
+  }
+
+  // Guided vs Expert mode toggle
+  $('modeGuided').addEventListener('click', function () {
+    state.mode = 'guided';
+    $('modeGuided').classList.add('active');
+    $('modeExpert').classList.remove('active');
+    $('expertStrip').classList.remove('show');
+  });
+  $('modeExpert').addEventListener('click', function () {
+    state.mode = 'expert';
+    $('modeExpert').classList.add('active');
+    $('modeGuided').classList.remove('active');
+    $('expertStrip').classList.add('show');
+    showToast('已展开专家参数微调栏');
+  });
+
+  // Topbar actions & file upload / drag-and-drop
+  $('btnImportWord').addEventListener('click', function () { $('fileInput').click(); });
+  $('attachBtn').addEventListener('click', function () { $('fileInput').click(); });
+  $('fileInput').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) {
+      attachFile(f.name);
+      if (!$('cmdInput').value.trim()) {
+        $('cmdInput').value = f.name.replace(/\.[^.]+$/, '');
+      }
+    }
+    e.target.value = '';
+  });
+  $('clearAttach').addEventListener('click', clearFile);
+  $('btnNewBlank').addEventListener('click', function () {
+    $('cmdInput').value = '';
+    clearFile();
+    returnToRecipes();
+    showToast('已清空题目，随时重新选择写作方案');
+  });
+
+  var cmdBar = $('commandBar');
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    cmdBar.addEventListener(ev, function (e) {
+      e.preventDefault();
+      cmdBar.classList.add('drag-over');
+    });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    cmdBar.addEventListener(ev, function (e) {
+      e.preventDefault();
+      cmdBar.classList.remove('drag-over');
+    });
+  });
+  cmdBar.addEventListener('drop', function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) {
+      attachFile(f.name);
+      if (!$('cmdInput').value.trim()) $('cmdInput').value = f.name.replace(/\.[^.]+$/, '');
+    } else {
+      attachFile(RECIPES[state.activeRecipe].mockFile);
+    }
+  });
+
+  $('cmdCta').addEventListener('click', launchRecipeExecution);
+  $('cmdInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') launchRecipeExecution();
+  });
+  $('btnBackRecipes').addEventListener('click', returnToRecipes);
+  $('execTitleInput').addEventListener('input', function () {
+    state.currentTitle = this.value;
+    renderExecWorkspace();
+  });
+  $('btnExportResult').addEventListener('click', function () {
+    var ext = state.activeRecipe === 'ppt' ? '.pptx' : '.docx';
+    var fname = (state.currentTitle || RECIPES[state.activeRecipe].defaultTitle).slice(0, 18) + ext;
+    showToast('已导出规范成稿：' + fname + '（原型演示）');
+  });
+
+  // Init
+  selectRecipe('thesis');
+})();
+</script>
+</body>
+</html>

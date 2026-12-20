@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Respal 研伴 · 论文写作（顶条胶囊 + 主舞台 + 轻开关）</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
+    --bg-app: #f4f6fa;
+    --bg-sidebar: #f8fafc;
+    --bg-card: #ffffff;
+    --border: #e5e7eb;
+    --border-subtle: #eef1f6;
+    --text-main: #111827;
+    --text-sec: #4b5563;
+    --text-muted: #9ca3af;
+    --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --shadow-pop: 0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --font-serif: "Songti SC", "STSong", "SimSun", "Times New Roman", Georgia, serif;
+  }
+  html, body {
+    width: 100%; height: 100%;
+    font-family: var(--font-ui);
+    background: var(--bg-app);
+    color: var(--text-main);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea, select { font-family: inherit; outline: none; }
+  button { cursor: pointer; }
+
+  /* App Shell */
+  .app-shell {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Left Icon Sidebar */
+  .sidebar {
+    width: 60px;
+    flex-shrink: 0;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 0 16px;
+    z-index: 20;
+    user-select: none;
+  }
+  .brand-badge {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #2b6ef6 0%, #1d4ed8 100%);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+    margin-bottom: 22px;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .brand-badge:hover { transform: scale(1.04); }
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    align-items: center;
+  }
+  .nav-item {
+    width: 46px;
+    padding: 7px 0 6px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: #525c6b;
+    background: transparent;
+    border: none;
+    font-size: 11px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  .nav-item svg { width: 19px; height: 19px; stroke-width: 1.8; }
+  .nav-item:hover { background: #edf2f7; color: #1f2937; }
+  .nav-item.active {
+    background: #e6f0ff;
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .sidebar-footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .avatar-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: #e5e9f0;
+    border: 1px solid #dce2ec;
+    color: #4b5563;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .avatar-btn:hover { background: #dbe3ee; }
+
+  /* Right Main Area */
+  .main-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Top Header Bar */
+  .topbar {
+    height: 54px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 30;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .traffic-lights {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .dot-r { background: #ef6a62; }
+  .dot-y { background: #f2be4f; }
+  .dot-b { background: #6495ed; }
+  .app-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .mode-switch {
+    display: inline-flex;
+    background: #f3f5f8;
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #64748b;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .mode-btn.active {
+    background: #ffffff;
+    color: var(--primary);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+  .mode-btn:hover:not(.active) { color: #1f2937; }
+
+  /* Center Stepper */
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #edf0f5;
+    border-radius: 999px;
+    padding: 4px 12px;
+    gap: 8px;
+  }
+  .step-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #6b7280;
+    padding: 3px 6px;
+    border-radius: 999px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .step-item:hover { color: var(--primary); }
+  .step-num {
+    width: 19px; height: 19px;
+    border-radius: 50%;
+    background: #e5e7eb;
+    color: #6b7280;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .step-item.active {
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .step-item.active .step-num {
+    background: var(--primary);
+    color: #ffffff;
+  }
+  .step-item.done { color: #0f766e; }
+  .step-item.done .step-num { background: #10b981; color: #ffffff; }
+  .step-sep { color: #cbd5e1; font-weight: 700; font-size: 12px; }
+
+  /* Top Right Actions */
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    background: #ffffff;
+    border: 1px solid #d7dce4;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #374151;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-outline:hover { background: #f8fafc; border-color: #b8c2d0; color: #111827; }
+  .btn-primary-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px;
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #ffffff;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary-sm:hover { background: var(--primary-hover); }
+
+  /* Workspace Body */
+  .workspace {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 20px 26px 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .workspace-inner {
+    width: 100%;
+    max-width: 1220px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Ribbon Bar */
+  .ribbon-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 18px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 25;
+  }
+  .ribbon-item { position: relative; }
+  .ribbon-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    background: #f5f7fb;
+    border: 1px solid #e7ebf2;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #4b5563;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .ribbon-pill:hover {
+    background: #eef3fb;
+    border-color: #cbd8f0;
+  }
+  .ribbon-pill.open {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+  }
+  .ribbon-pill .pill-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px; height: 18px;
+  }
+  .ribbon-pill .pill-val {
+    font-weight: 600;
+    color: #111827;
+  }
+  .ribbon-pill .pill-val.accent { color: var(--primary); }
+  .ribbon-pill .caret {
+    font-size: 10px;
+    color: #9ca3af;
+    margin-left: 2px;
+    transition: transform 0.15s;
+  }
+  .ribbon-pill.open .caret { transform: rotate(180deg); color: var(--primary); }
+
+  /* Popovers */
+  .popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: var(--shadow-pop);
+    padding: 12px;
+    min-width: 240px;
+    display: none;
+    z-index: 100;
+    animation: popIn 0.14s ease-out;
+  }
+  .popover.align-right { left: auto; right: 0; }
+  .popover.show { display: block; }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .pop-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #6b7280;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pop-seg {
+    display: flex;
+    background: #f3f4f6;
+    border-radius: 7px;
+    padding: 3px;
+    gap: 3px;
+    margin-bottom: 10px;
+  }
+  .pop-seg button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #4b5563;
+  }
+  .pop-seg button.active {
+    background: #ffffff;
+    color: var(--primary);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+  .pop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 250px;
+    overflow-y: auto;
+  }
+  .pop-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #374151;
+    transition: background 0.12s;
+  }
+  .pop-option:hover { background: #f3f6fb; }
+  .pop-option.active { background: #eff6ff; color: var(--primary); font-weight: 600; }
+  .pop-sub { font-size: 11px; color: #9ca3af; font-weight: 400; }
+  .school-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  /* Word Count Slider Popover */
+  .wc-display {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    text-align: center;
+    margin: 4px 0 10px;
+  }
+  .wc-slider {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .wc-presets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .wc-preset-btn {
+    padding: 5px 6px;
+    border-radius: 7px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    font-size: 12px;
+    color: #374151;
+    transition: all 0.12s;
+  }
+  .wc-preset-btn:hover { border-color: #93c5fd; background: #eff6ff; color: var(--primary); }
+  .wc-preset-btn.active { border-color: var(--primary); background: var(--primary); color: #fff; font-weight: 600; }
+
+  /* Unified Main Stage Card */
+  .stage-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .stage-grid {
+    display: grid;
+    grid-template-columns: 1.32fr 1fr;
+    min-height: 410px;
+  }
+  .stage-left {
+    padding: 26px 30px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .stage-right {
+    padding: 26px 28px 24px;
+    border-left: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    background: #fcfdff;
+  }
+
+  .field-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+    gap: 8px;
+  }
+  .field-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #374151;
+  }
+  .field-hint {
+    font-size: 12px;
+    color: #9ca3af;
+  }
+  .char-pill {
+    font-size: 11.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #6b7280;
+    margin-left: 6px;
+  }
+  .char-pill.good { background: #ecfdf5; color: #059669; }
+  .char-pill.warn { background: #fffbeb; color: #d97706; }
+
+  .title-input {
+    width: 100%;
+    height: 58px;
+    padding: 0 16px;
+    border: 1.5px solid #dbe1ea;
+    border-radius: 11px;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--text-main);
+    background: #ffffff;
+    transition: all 0.16s ease;
+    margin-bottom: 22px;
+  }
+  .title-input::placeholder { color: #9ca3af; font-weight: 400; }
+  .title-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.1);
+  }
+
+  .idea-textarea {
+    width: 100%;
+    min-height: 118px;
+    flex: 1;
+    padding: 13px 15px;
+    border: 1.5px solid #dbe1ea;
+    border-radius: 11px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-main);
+    background: #fafbfd;
+    resize: none;
+    transition: all 0.16s ease;
+  }
+  .idea-textarea::placeholder { color: #9ca3af; }
+  .idea-textarea:focus {
+    background: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.1);
+  }
+  .idea-textarea.flash {
+    animation: flashBg 0.7s ease;
+  }
+  @keyframes flashBg {
+    0% { background: #dbeafe; }
+    100% { background: #fafbfd; }
+  }
+
+  .assist-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+  }
+  .assist-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 500;
+    border: 1px solid #e5e7eb;
+    background: #f5f7fa;
+    color: #374151;
+    transition: all 0.15s ease;
+  }
+  .assist-btn:hover { background: #ebeff5; border-color: #cbd5e1; color: #111827; transform: translateY(-1px); }
+  .assist-btn.primary-tint {
+    background: #eff6ff;
+    border-color: #d6e6ff;
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .assist-btn.primary-tint:hover { background: #dbeafe; border-color: #93c5fd; }
+
+  .attached-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 10px;
+    width: fit-content;
+  }
+  .attached-badge button {
+    border: none; background: transparent; color: #047857; font-size: 14px; line-height: 1; padding: 0 2px;
+  }
+
+  /* Right Preview Panel */
+  .preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    gap: 8px;
+  }
+  .preview-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  .school-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #e8f1ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .chapter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    flex: 1;
+  }
+  .chapter-row {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .chapter-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+  }
+  .chapter-name {
+    font-weight: 500;
+    color: #1f2937;
+  }
+  .chapter-wc {
+    font-size: 13px;
+    font-weight: 600;
+    color: #4b5563;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: #edf1f7;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+  }
+
+  .quick-schools {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px dashed #e5e9f2;
+  }
+  .quick-schools-label {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .spec-mini {
+    font-size: 11px;
+    color: #9ca3af;
+  }
+  .school-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .school-chip {
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #4b5563;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  .school-chip:hover { border-color: #93c5fd; color: var(--primary); }
+  .school-chip.active {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+
+  /* Bottom Action Bar */
+  .action-bar {
+    border-top: 1px solid var(--border-subtle);
+    padding: 16px 26px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .toggle-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background: #f3f5f8;
+    color: #4b5563;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .toggle-pill:hover { border-color: #cbd5e1; background: #eaeef4; }
+  .toggle-pill.active {
+    background: #e8f1ff;
+    border-color: #bfd7fe;
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .toggle-pill .chk { display: none; font-weight: 700; }
+  .toggle-pill.active .chk { display: inline; }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 24px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(180deg, #2b6ef6 0%, #2563eb 100%);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .cta-btn:hover {
+    background: linear-gradient(180deg, #1d5ee6 0%, #1d4ed8 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32);
+  }
+  .cta-btn:active { transform: translateY(0); }
+
+  /* Step 2: Outline Editor View */
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  .step2-header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: #fafcff;
+  }
+  .step2-title-box h2 { font-size: 16.5px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+  .step2-title-box p { font-size: 12.5px; color: #6b7280; }
+  .step2-body {
+    padding: 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 430px;
+    overflow-y: auto;
+  }
+  .outline-chapter {
+    border: 1px solid #e5e9f2;
+    border-radius: 12px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .outline-ch-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #f8fafd;
+    border-bottom: 1px solid #eef1f6;
+    gap: 12px;
+  }
+  .outline-ch-title-input {
+    flex: 1;
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #111827;
+    padding: 3px 6px;
+    border-radius: 6px;
+  }
+  .outline-ch-title-input:focus {
+    background: #ffffff;
+    border-color: var(--primary);
+  }
+  .wc-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 2px 6px;
+    font-size: 12px;
+    color: #374151;
+    font-weight: 600;
+  }
+  .wc-stepper button {
+    border: none; background: transparent; color: #64748b; width: 20px; height: 20px; border-radius: 4px; font-weight: 700;
+  }
+  .wc-stepper button:hover { background: #eff6ff; color: var(--primary); }
+  .outline-subs {
+    padding: 10px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .outline-sub-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub-dot { width: 6px; height: 6px; border-radius: 50%; background: #93c5fd; flex-shrink: 0; }
+  .outline-sub-input {
+    flex: 1;
+    border: 1px solid transparent;
+    background: #fafbfd;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    color: #374151;
+  }
+  .outline-sub-input:focus { background: #fff; border-color: #93c5fd; }
+  .outline-sub-del {
+    border: none; background: transparent; color: #9ca3af; font-size: 15px; padding: 2px 6px; border-radius: 5px;
+  }
+  .outline-sub-del:hover { background: #fee2e2; color: #dc2626; }
+  .add-sub-btn {
+    align-self: flex-start;
+    margin-top: 2px;
+    border: 1px dashed #cbd5e1;
+    background: transparent;
+    color: #64748b;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .add-sub-btn:hover { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+  .tag-mini {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #eff6ff;
+    color: var(--primary);
+    font-weight: 500;
+  }
+
+  /* Step 3: Live Word A4 Preview */
+  .step3-grid {
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    min-height: 500px;
+    max-height: calc(100vh - 210px);
+  }
+  .step3-side {
+    padding: 20px;
+    border-right: 1px solid var(--border-subtle);
+    background: #fafbfd;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  .check-card {
+    background: #ffffff;
+    border: 1px solid #e5e9f2;
+    border-radius: 11px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .check-card h4 { font-size: 13px; color: #111827; font-weight: 700; }
+  .check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #4b5563;
+  }
+  .check-ok { color: #059669; font-weight: 600; }
+  .page-switch-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .page-switch-btn {
+    flex: 1;
+    padding: 7px 8px;
+    border-radius: 8px;
+    border: 1px solid #dbe1ea;
+    background: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    color: #4b5563;
+  }
+  .page-switch-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .a4-viewport {
+    background: #e9edf4;
+    padding: 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .a4-paper {
+    width: 100%;
+    max-width: 680px;
+    background: #ffffff;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.1);
+    border-radius: 3px;
+    padding: 46px 54px;
+    font-family: var(--font-serif);
+    color: #111827;
+    line-height: 1.85;
+  }
+  .a4-cover {
+    text-align: center;
+    min-height: 540px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 48px 54px;
+  }
+  .a4-cover-top { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .a4-univ-name { font-size: 28px; font-weight: 700; letter-spacing: 6px; }
+  .a4-doc-type { font-size: 20px; font-weight: 600; letter-spacing: 4px; color: #1f2937; margin-top: 2px; }
+  .a4-paper-title {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.5;
+    max-width: 500px;
+    margin: 28px 0;
+    padding: 10px 14px;
+    border-bottom: 1.5px solid #1f2937;
+    outline: none;
+  }
+  .a4-paper-title:focus { background: #eff6ff; border-color: var(--primary); }
+  .a4-meta-table {
+    width: 340px;
+    margin: 12px auto 0;
+    border-collapse: collapse;
+    font-size: 14.5px;
+    text-align: left;
+  }
+  .a4-meta-table td { padding: 6px 8px; }
+  .a4-meta-table td:first-child { width: 110px; font-weight: 600; text-align: right; letter-spacing: 2px; }
+  .a4-meta-table td:last-child { border-bottom: 1px solid #374151; text-align: center; }
+
+  .a4-h1 {
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 14px;
+    font-family: -apple-system, "PingFang SC", "Heiti SC", sans-serif;
+  }
+  .a4-h2 {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 14px 0 6px;
+    font-family: -apple-system, "PingFang SC", "Heiti SC", sans-serif;
+  }
+  .a4-p {
+    font-size: 13.5px;
+    text-indent: 2em;
+    margin-bottom: 10px;
+    text-align: justify;
+  }
+  .a4-sup { font-size: 10px; vertical-align: super; color: #2563eb; font-family: "Times New Roman", serif; }
+  .three-line-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 12.5px;
+    text-align: center;
+    border-top: 2px solid #111827;
+    border-bottom: 2px solid #111827;
+  }
+  .three-line-table th {
+    padding: 7px 8px;
+    border-bottom: 1px solid #111827;
+    font-weight: 700;
+  }
+  .three-line-table td { padding: 6px 8px; }
+  .a4-caption {
+    font-size: 12px;
+    text-align: center;
+    font-weight: 600;
+    margin: 10px 0 4px;
+    color: #1f2937;
+  }
+  .formula-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    margin: 12px 0;
+    background: #fafbfd;
+    border-left: 3px solid var(--primary);
+    font-family: "Times New Roman", Georgia, serif;
+    font-style: italic;
+    font-size: 14.5px;
+  }
+  .formula-num { font-style: normal; font-size: 13px; color: #4b5563; }
+  .refs-list {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #374151;
+  }
+
+  /* Expert Editor View */
+  .expert-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .tool-chip {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    font-size: 12px;
+    color: #374151;
+  }
+  .tool-chip:hover { border-color: #93c5fd; color: var(--primary); }
+  .expert-doc {
+    padding: 28px 48px;
+    min-height: 440px;
+    max-height: calc(100vh - 220px);
+    overflow-y: auto;
+    font-family: var(--font-serif);
+    font-size: 15px;
+    line-height: 1.9;
+    outline: none;
+  }
+
+  /* Generating Overlay */
+  .gen-overlay {
+    padding: 56px 32px;
+    text-align: center;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .gen-overlay.show { display: flex; }
+  .spinner {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 3.5px solid #dbeafe;
+    border-top-color: var(--primary);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .gen-progress-track {
+    width: 340px;
+    max-width: 90%;
+    height: 8px;
+    border-radius: 999px;
+    background: #e5e9f2;
+    overflow: hidden;
+  }
+  .gen-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #60a5fa);
+    transition: width 0.25s ease;
+  }
+  .gen-log { font-size: 13px; color: #4b5563; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 500px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+    animation: popIn 0.16s ease-out;
+  }
+  .modal-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid #eef1f6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-head h3 { font-size: 15px; font-weight: 700; }
+  .modal-close {
+    border: none; background: transparent; font-size: 20px; color: #9ca3af; padding: 2px 6px; border-radius: 6px;
+  }
+  .modal-close:hover { background: #f3f4f6; color: #111827; }
+  .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .modal-foot {
+    padding: 14px 20px;
+    border-top: 1px solid #eef1f6;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    background: #fafbfd;
+  }
+  .dropzone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 28px 18px;
+    text-align: center;
+    background: #fafcff;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--primary);
+    background: #eff6ff;
+  }
+  .dropzone p { font-size: 13.5px; color: #374151; font-weight: 500; margin-top: 8px; }
+  .dropzone span { font-size: 12px; color: #9ca3af; }
+  .modal-textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: vertical;
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    left: 80px;
+    bottom: 22px;
+    background: #1e293b;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1040px) {
+    .stage-grid { grid-template-columns: 1fr; }
+    .stage-right { border-left: none; border-top: 1px solid var(--border-subtle); }
+    .step3-grid { grid-template-columns: 1fr; }
+    .stepper { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Slim Left Rail -->
+  <aside class="sidebar">
+    <div class="brand-badge" title="Respal 研伴" onclick="showToast('Respal 研伴 · 学术论文智能写作工作台')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+      </svg>
+    </div>
+    <nav class="nav-list">
+      <button class="nav-item" onclick="showToast('当前原型聚焦「论文写作」模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V9.5z"/></svg>
+        <span>主页</span>
+      </button>
+      <button class="nav-item" onclick="showToast('文献阅读模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15a1.5 1.5 0 0 0-1.5-1.5h-6A2.5 2.5 0 0 0 2 21V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 1 22 21V5.5z"/></svg>
+        <span>阅读</span>
+      </button>
+      <button class="nav-item" onclick="showToast('学术 PPT 模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="14" rx="2"/><polygon points="10,8 15,11 10,14" fill="currentColor" stroke="none"/></svg>
+        <span>PPT</span>
+      </button>
+      <button class="nav-item active" onclick="switchMode('guided')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h12M4 10h8M4 14h6"/><path d="M16.5 12.5l3 3-6.5 6.5H10v-3l6.5-6.5z"/></svg>
+        <span>写作</span>
+      </button>
+      <button class="nav-item" onclick="showToast('基金申报模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 3l9 7H3l9-7z"/></svg>
+        <span>基金</span>
+      </button>
+      <button class="nav-item" onclick="showToast('科研绘图模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18.5 3.5a2.12 2.12 0 0 1 3 3L11 17l-4 1 1-4L18.5 3.5z"/><path d="M6 20c-1.5 0-2.5-.8-2.5-2 0-1.2 1-2 2.5-2"/></svg>
+        <span>绘图</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="avatar-btn" title="个人中心" onclick="showToast('当前账号：研究生学术版 · 已同步浙江大学等 120+ 高校规范')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Container -->
+  <div class="main-wrap">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="traffic-lights">
+          <span class="dot dot-r"></span>
+          <span class="dot dot-y"></span>
+          <span class="dot dot-b"></span>
+        </div>
+        <span class="app-title">Respal 研伴</span>
+        <div class="mode-switch">
+          <button class="mode-btn active" id="btnModeGuided" onclick="switchMode('guided')">引导写作</button>
+          <button class="mode-btn" id="btnModeExpert" onclick="switchMode('expert')">专家编辑</button>
+        </div>
+      </div>
+
+      <div class="stepper" id="topStepper">
+        <button class="step-item active" id="stepNav1" onclick="goToStep(1)">
+          <span class="step-num">1</span><span>填要求</span>
+        </button>
+        <span class="step-sep">·</span>
+        <button class="step-item" id="stepNav2" onclick="goToStep(2)">
+          <span class="step-num">2</span><span>确认目录</span>
+        </button>
+        <span class="step-sep">·</span>
+        <button class="step-item" id="stepNav3" onclick="goToStep(3)">
+          <span class="step-num">3</span><span>生成 Word</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn-outline" onclick="openUploadModal('word')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6M9.5 14.5L12 12l2.5 2.5"/></svg>
+          <span>导入 Word</span>
+        </button>
+        <button class="btn-primary-sm" onclick="resetBlankDoc()">
+          <span>+</span><span>新建空白</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Workspace -->
+    <main class="workspace">
+      <div class="workspace-inner" id="guidedContainer">
+        <!-- TOP RIBBON: 4 Interactive Dropdown Pills -->
+        <section class="ribbon-card" id="topRibbon">
+          <!-- Pill 1: University Template -->
+          <div class="ribbon-item">
+            <button class="ribbon-pill" id="pillSchool" onclick="togglePopover('popSchool', this)">
+              <span class="pill-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </span>
+              <span>高校模板：</span>
+              <span class="pill-val accent" id="valSchool">浙江大学 · 本科</span>
+              <span class="caret">▾</span>
+            </button>
+            <div class="popover" id="popSchool" style="min-width: 280px;">
+              <div class="pop-title"><span>选择学位层次</span><span style="color:#2563eb;">自动匹配排版规范</span></div>
+              <div class="pop-seg" id="degreeSeg">
+                <button class="active" onclick="setDegree('本科')">本科</button>
+                <button onclick="setDegree('硕士')">硕士</button>
+                <button onclick="setDegree('博士')">博士</button>
+              </div>
+              <div class="pop-title"><span>高校论文规范库</span><span>10 套常用</span></div>
+              <div class="pop-list" id="schoolOptionList"></div>
+            </div>
+          </div>
+
+          <!-- Pill 2: Document Type -->
+          <div class="ribbon-item">
+            <button class="ribbon-pill" id="pillDocType" onclick="togglePopover('popDocType', this)">
+              <span class="pill-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+              </span>
+              <span>文稿类型：</span>
+              <span class="pill-val" id="valDocType">毕业论文</span>
+              <span class="caret">▾</span>
+            </button>
+            <div class="popover" id="popDocType">
+              <div class="pop-title"><span>切换文稿体裁</span></div>
+              <div class="pop-list" id="docTypeOptionList"></div>
+            </div>
+          </div>
+
+          <!-- Pill 3: Target Word Count -->
+          <div class="ribbon-item">
+            <button class="ribbon-pill" id="pillWordCount" onclick="togglePopover('popWordCount', this)">
+              <span class="pill-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><path d="M21.3 8.7l-6-6a1 1 0 0 0-1.4 0L2.7 13.9a1 1 0 0 0 0 1.4l6 6a1 1 0 0 0 1.4 0l11.2-11.2a1 1 0 0 0 0-1.4z"/><path d="M7.5 10.5l2 2M10.5 7.5l2 2M13.5 4.5l2 2"/></svg>
+              </span>
+              <span>目标字数：</span>
+              <span class="pill-val" id="valWordCount">12,000 字</span>
+              <span class="caret">▾</span>
+            </button>
+            <div class="popover" id="popWordCount" style="min-width: 270px;">
+              <div class="pop-title"><span>调节目标正文字数</span><span>3,000 – 50,000 字</span></div>
+              <div class="wc-display" id="wcSliderVal">12,000 字</div>
+              <input type="range" class="wc-slider" id="wcSlider" min="3000" max="50000" step="500" value="12000" oninput="setWordCount(parseInt(this.value, 10))">
+              <div class="wc-presets" id="wcPresets">
+                <button class="wc-preset-btn" data-wc="5000" onclick="setWordCount(5000)">5,000 字</button>
+                <button class="wc-preset-btn" data-wc="8000" onclick="setWordCount(8000)">8,000 字</button>
+                <button class="wc-preset-btn active" data-wc="12000" onclick="setWordCount(12000)">12,000 字</button>
+                <button class="wc-preset-btn" data-wc="20000" onclick="setWordCount(20000)">20,000 字</button>
+                <button class="wc-preset-btn" data-wc="30000" onclick="setWordCount(30000)">30,000 字</button>
+                <button class="wc-preset-btn" data-wc="50000" onclick="setWordCount(50000)">50,000 字</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pill 4: Research Type -->
+          <div class="ribbon-item">
+            <button class="ribbon-pill" id="pillResearch" onclick="togglePopover('popResearch', this)">
+              <span class="pill-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              </span>
+              <span>研究类型：</span>
+              <span class="pill-val" id="valResearch">数据分析 / 实验类</span>
+              <span class="caret">▾</span>
+            </button>
+            <div class="popover align-right" id="popResearch" style="min-width: 260px;">
+              <div class="pop-title"><span>匹配对应章节逻辑与实证结构</span></div>
+              <div class="pop-list" id="researchOptionList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 1 PANEL -->
+        <section class="stage-card view-panel active" id="panelStep1">
+          <div class="stage-grid">
+            <!-- Left Input Stage -->
+            <div class="stage-left">
+              <div class="field-header">
+                <label class="field-label" for="paperTitle">论文题目</label>
+                <span class="field-hint">建议 15–35 字，清晰体现研究对象与方法 <span class="char-pill" id="titleCharPill">0 字</span></span>
+              </div>
+              <input type="text" id="paperTitle" class="title-input"
+                placeholder="输入论文题目，如：多源遥感影像在区域土壤重金属风险评估中的应用研究"
+                oninput="onTitleChange(this.value)">
+
+              <div class="field-header">
+                <label class="field-label" for="paperIdea">核心思路与关键点（选填）</label>
+                <span class="field-hint">支持粘贴研究背景、实验变量或导师建议</span>
+              </div>
+              <textarea id="paperIdea" class="idea-textarea"
+                placeholder="简要描述研究背景、拟采用的数据集/模型方法、核心创新点或预期结论..."
+                oninput="state.idea = this.value"></textarea>
+
+              <div id="attachedFileSlot"></div>
+
+              <div class="assist-row">
+                <button class="assist-btn primary-tint" onclick="autoGenerateIdea()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+                  <span>帮我想思路</span>
+                </button>
+                <button class="assist-btn" onclick="openUploadModal('proposal')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+                  <span>传开题报告</span>
+                </button>
+                <button class="assist-btn" onclick="openAdvisorModal()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+                  <span>贴导师提纲</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Live Preview -->
+            <div class="stage-right">
+              <div class="preview-header">
+                <h2 class="preview-title">论文结构与字数实时预览</h2>
+                <span class="school-badge" id="previewSchoolBadge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.2 2.2 4.8-5.2"/></svg>
+                  <span id="previewSchoolName">浙江大学</span>
+                </span>
+              </div>
+
+              <div class="chapter-list" id="chapterPreviewList"></div>
+
+              <div class="quick-schools">
+                <div class="quick-schools-label">
+                  <span>热门高校快选</span>
+                  <span class="spec-mini" id="schoolSpecMini">宋体小四 · GB/T 7714 · 1.5倍行距</span>
+                </div>
+                <div class="school-chips" id="quickSchoolChips"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Bar -->
+          <div class="action-bar">
+            <div class="toggle-group">
+              <button class="toggle-pill active" id="togRefs" onclick="toggleFeature('refs', this)">
+                <span class="chk">✓</span><span>真实参考文献</span>
+              </button>
+              <button class="toggle-pill active" id="togCharts" onclick="toggleFeature('charts', this)">
+                <span class="chk">✓</span><span>自动配统计图</span>
+              </button>
+              <button class="toggle-pill active" id="togTables" onclick="toggleFeature('tables', this)">
+                <span class="chk">✓</span><span>规范三线表</span>
+              </button>
+              <button class="toggle-pill" id="togFormula" onclick="toggleFeature('formula', this)">
+                <span class="chk">✓</span><span>含数学公式</span>
+              </button>
+            </div>
+            <button class="cta-btn" onclick="goToStep(2)">
+              <span>下一步：生成论文目录</span>
+              <span>→</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 2 PANEL: Editable Outline -->
+        <section class="stage-card view-panel" id="panelStep2">
+          <div class="step2-header">
+            <div class="step2-title-box">
+              <h2 id="step2Heading">确认与微调论文目录</h2>
+              <p id="step2Sub">已依据 浙江大学·本科 规范自动拆解二级标题，可直接修改章节名称、增删小节或微调字数分配</p>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span class="school-badge" id="step2TotalWc">预计总字数：12,000 字</span>
+              <button class="btn-outline" onclick="regenerateOutline()">重新拆解目录</button>
+            </div>
+          </div>
+          <div class="step2-body" id="outlineEditorBody"></div>
+          <div class="action-bar">
+            <button class="btn-outline" onclick="goToStep(1)">← 返回上一步修改要求</button>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span style="font-size:12.5px; color:#6b7280;" id="step2FeatureSummary">已启用：真实参考文献 · 统计图 · 三线表</span>
+              <button class="cta-btn" onclick="startGenerateWord()">
+                <span>下一步：一键生成规范 Word</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3 PANEL: Generation + Live A4 Word Preview -->
+        <section class="stage-card view-panel" id="panelStep3">
+          <div class="gen-overlay" id="genOverlay">
+            <div class="spinner"></div>
+            <h3 style="font-size:17px; color:#111827;" id="genTitle">正在按高校格式规范生成完整 Word 文档...</h3>
+            <div class="gen-progress-track"><div class="gen-progress-fill" id="genFill"></div></div>
+            <p class="gen-log" id="genLog">正在初始化封面与目录样式...</p>
+          </div>
+
+          <div id="step3Result" style="display:none;">
+            <div class="step3-grid">
+              <div class="step3-side">
+                <div>
+                  <div style="font-size:12px; color:#6b7280; margin-bottom:6px;">视图切换</div>
+                  <div class="page-switch-btns">
+                    <button class="page-switch-btn active" id="btnViewAll" onclick="setA4View('all')">封面 + 正文</button>
+                    <button class="page-switch-btn" id="btnViewCover" onclick="setA4View('cover')">仅封面</button>
+                    <button class="page-switch-btn" id="btnViewBody" onclick="setA4View('body')">仅正文</button>
+                  </div>
+                </div>
+                <div class="check-card">
+                  <h4>高校排版规范核验</h4>
+                  <div class="check-row"><span>模板归属</span><span class="check-ok" id="chkSchool">浙江大学 · 本科</span></div>
+                  <div class="check-row"><span>中文字体</span><span class="check-ok">宋体 小四 (12pt)</span></div>
+                  <div class="check-row"><span>西文字体</span><span class="check-ok">Times New Roman</span></div>
+                  <div class="check-row"><span>引文格式</span><span class="check-ok">GB/T 7714-2015</span></div>
+                  <div class="check-row"><span>三线表 / 图表</span><span class="check-ok" id="chkExtras">已自动嵌入</span></div>
+                </div>
+                <div class="check-card">
+                  <h4>封面署名信息（实时同步）</h4>
+                  <label style="font-size:11.5px; color:#6b7280;">作者姓名</label>
+                  <input type="text" id="metaAuthor" value="林知行" style="padding:6px 8px; border:1px solid #dbe1ea; border-radius:7px; font-size:12.5px;" oninput="renderA4Preview()">
+                  <label style="font-size:11.5px; color:#6b7280;">所在学院</label>
+                  <input type="text" id="metaCollege" value="环境与资源学院" style="padding:6px 8px; border:1px solid #dbe1ea; border-radius:7px; font-size:12.5px;" oninput="renderA4Preview()">
+                  <label style="font-size:11.5px; color:#6b7280;">指导教师</label>
+                  <input type="text" id="metaAdvisor" value="陈明远 教授" style="padding:6px 8px; border:1px solid #dbe1ea; border-radius:7px; font-size:12.5px;" oninput="renderA4Preview()">
+                </div>
+                <button class="btn-outline" style="justify-content:center;" onclick="switchMode('expert')">在专家编辑器中精修 →</button>
+              </div>
+              <div class="a4-viewport" id="a4Viewport"></div>
+            </div>
+            <div class="action-bar">
+              <div style="display:flex; gap:10px;">
+                <button class="btn-outline" onclick="goToStep(2)">← 返回微调目录</button>
+                <button class="btn-outline" onclick="goToStep(1)">回到第 1 步</button>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <button class="btn-outline" onclick="copyPlainPaper()">复制全文内容</button>
+                <button class="cta-btn" onclick="exportDocxSim()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>导出标准 Word (.docx)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- EXPERT EDITOR MODE -->
+      <div class="workspace-inner" id="expertContainer" style="display:none;">
+        <section class="stage-card">
+          <div class="expert-toolbar">
+            <span style="font-size:13px; font-weight:700; color:#111827; margin-right:6px;">专家编辑模式</span>
+            <button class="tool-chip" onclick="execDocCmd('bold')"><b>B</b> 加粗</button>
+            <button class="tool-chip" onclick="execDocCmd('italic')"><i>I</i> 斜体</button>
+            <button class="tool-chip" onclick="insertCitation()">[1] 插入引文上标</button>
+            <button class="tool-chip" onclick="showToast('已切换默认学术字体：宋体小四 + Times New Roman')">宋体小四 / TNR</button>
+            <button class="tool-chip" onclick="showToast('已自动校准全篇段落首行缩进 2 字符与 1.5 倍行距')">一键排版校准</button>
+            <button class="btn-outline" style="margin-left:auto;" onclick="switchMode('guided')">← 返回引导写作</button>
+            <button class="btn-primary-sm" onclick="exportDocxSim()">导出 .docx</button>
+          </div>
+          <div class="expert-doc" id="expertDocArea" contenteditable="true"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Upload Modal (Import Word / Proposal) -->
+<div class="modal-backdrop" id="uploadModal" onclick="if(event.target===this) closeModals()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="uploadModalTitle">上传开题报告 / 参考文稿</h3>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p>点击选择本地文件，或将 Word / PDF 拖入此处</p>
+        <span>支持 .docx / .pdf / .txt，自动提取题目、研究变量与大纲结构</span>
+        <input type="file" id="fileInput" style="display:none;" accept=".doc,.docx,.pdf,.txt,.md" onchange="handleRealFile(this)">
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; border:1px solid #e5e9f2; border-radius:10px; padding:11px 14px;">
+        <div>
+          <div style="font-size:13px; font-weight:600; color:#111827;">快速体验：模拟拖入示例文档</div>
+          <div style="font-size:11.5px; color:#6b7280;" id="sampleFileHint">开题报告_多源遥感土壤重金属风险评估.docx（2.4 MB）</div>
+        </div>
+        <button class="btn-primary-sm" onclick="simulateDropFile()">一键导入示例</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModals()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- Advisor Outline Paste Modal -->
+<div class="modal-backdrop" id="advisorModal" onclick="if(event.target===this) closeModals()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>粘贴导师修改意见或参考提纲</h3>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12.5px; color:#4b5563;">可直接粘贴微信/邮件中的导师建议，系统会自动整理入核心思路</span>
+        <button class="assist-btn primary-tint" style="padding:4px 10px; font-size:11.5px;" onclick="fillSampleAdvisor()">填入示例意见</button>
+      </div>
+      <textarea class="modal-textarea" id="advisorInput" placeholder="例如：第三章需要补充随机森林与梯度提升树的对比实验；第四章要重点讨论土壤 pH 值与重金属迁移率的相关性..."></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModals()">取消</button>
+      <button class="btn-primary-sm" onclick="applyAdvisorOutline()">解析并填入思路</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toastEl">
+  <span style="color:#60a5fa;">●</span>
+  <span id="toastMsg">操作成功</span>
+</div>
+
+<script>
+  const SCHOOLS = [
+    { id: 'zju', name: '浙江大学', short: '浙大', color: '#003f88', soft: '#e8f1ff', spec: '宋体小四 · GB/T 7714 · 1.5倍行距' },
+    { id: 'tsinghua', name: '清华大学', short: '清华', color: '#660874', soft: '#f5e8f8', spec: '宋体小四 · 固定行距20磅 · 顺序编码' },
+    { id: 'pku', name: '北京大学', short: '北大', color: '#8b0012', soft: '#fcebed', spec: '宋体小四 · 1.25倍行距 · 脚注/尾注规范' },
+    { id: 'fudan', name: '复旦大学', short: '复旦', color: '#1b3c73', soft: '#eaf0fa', spec: '宋体小四 · 1.5倍行距 · 著者-出版年/顺序' },
+    { id: 'sjtu', name: '上海交通大学', short: '上交', color: '#a51c30', soft: '#fbecef', spec: '宋体小四 · 固定22磅 · 规范三线表' },
+    { id: 'whu', name: '武汉大学', short: '武大', color: '#115740', soft: '#e8f5ef', spec: '宋体小四 · 1.5倍行距 · GB/T 7714' },
+    { id: 'nju', name: '南京大学', short: '南大', color: '#6a1b6d', soft: '#f4eaf5', spec: '宋体小四 · 1.5倍行距 · 双语摘要' },
+    { id: 'sysu', name: '中山大学', short: '中大', color: '#005826', soft: '#e7f4ec', spec: '宋体小四 · 固定20磅 · 规范图注' },
+    { id: 'hit', name: '哈尔滨工业大学', short: '哈工大', color: '#004c97', soft: '#e8f1fb', spec: '宋体小四 · 20磅行距 · 工程图表规范' },
+    { id: 'gb', name: '通用国标 GB/T 7713', short: '通用国标', color: '#2563eb', soft: '#eff6ff', spec: '宋体小四 · Times New Roman · 1.5倍行距' }
+  ];
+
+  const DOC_TYPES = [
+    { id: 'thesis', name: '毕业论文', desc: '完整五章学位论文结构' },
+    { id: 'proposal', name: '开题报告', desc: '选题意义、综述与技术路线' },
+    { id: 'review', name: '文献综述', desc: '研究脉络梳理与前沿述评' },
+    { id: 'taskbook', name: '任务书', desc: '研究目标、指标与进度安排' }
+  ];
+
+  const RESEARCH_TYPES = [
+    { id: 'data', name: '数据分析 / 实验类', desc: '强化数据集、模型指标与实证讨论' },
+    { id: 'system', name: '系统开发 / 工程类', desc: '强化需求分析、架构设计与系统测试' },
+    { id: 'theory', name: '理论综述 / 思辨类', desc: '强化理论框架、逻辑推演与政策建议' }
+  ];
+
+  const CHAPTER_COLORS = ['#2563eb', '#4d6584', '#1d4ed8', '#c2410c', '#1e3a5f'];
+
+  const state = {
+    mode: 'guided',
+    step: 1,
+    schoolId: 'zju',
+    degree: '本科',
+    docType: 'thesis',
+    wordCount: 12000,
+    researchType: 'data',
+    title: '',
+    idea: '',
+    attachedFile: null,
+    features: { refs: true, charts: true, tables: true, formula: false },
+    outline: [],
+    a4View: 'all',
+    uploadContext: 'proposal'
+  };
+
+  function getSchool() {
+    for (var i = 0; i < SCHOOLS.length; i++) {
+      if (SCHOOLS[i].id === state.schoolId) return SCHOOLS[i];
+    }
+    return SCHOOLS[0];
+  }
+
+  function buildBlueprint() {
+    var tpl = [];
+    if (state.docType === 'thesis') {
+      if (state.researchType === 'data') {
+        tpl = [
+          { title: '第一章 绪论', weight: 0.15, subs: ['1.1 研究背景与现实意义', '1.2 研究目标与核心内容', '1.3 技术路线与论文结构'] },
+          { title: '第二章 文献综述与理论基础', weight: 0.20, subs: ['2.1 国内外研究现状述评', '2.2 核心理论框架与评价指标', '2.3 现有研究不足与切入点'] },
+          { title: '第三章 研究方法与数据获取', weight: 0.2667, subs: ['3.1 研究区概况与样本采集', '3.2 数据预处理与特征筛选', '3.3 预测建模与参数寻优'] },
+          { title: '第四章 实证分析与结果讨论', weight: 0.25, subs: ['4.1 多模型对比实验与精度验证', '4.2 空间分异特征与驱动因子解析', '4.3 稳健性检验与讨论'] },
+          { title: '第五章 结论与展望', weight: 0.1333, subs: ['5.1 主要研究结论', '5.2 实践启示与政策建议', '5.3 研究局限与未来展望'] }
+        ];
+      } else if (state.researchType === 'system') {
+        tpl = [
+          { title: '第一章 绪论', weight: 0.14, subs: ['1.1 系统开发背景与需求痛点', '1.2 国内外同类系统现状', '1.3 本文主要工作与结构安排'] },
+          { title: '第二章 相关技术与需求分析', weight: 0.20, subs: ['2.1 核心开发框架与关键技术', '2.2 功能性与非功能性需求分析', '2.3 业务流程与用例建模'] },
+          { title: '第三章 系统总体架构与详细设计', weight: 0.28, subs: ['3.1 系统分层架构与模块划分', '3.2 数据库 E-R 图与表结构设计', '3.3 核心算法与接口协议设计'] },
+          { title: '第四章 系统实现与性能测试', weight: 0.25, subs: ['4.1 核心功能模块编码实现', '4.2 功能测试与并发压力测试', '4.3 测试结果评估与优化'] },
+          { title: '第五章 总结与展望', weight: 0.13, subs: ['5.1 研发成果总结', '5.2 后续迭代优化方向'] }
+        ];
+      } else {
+        tpl = [
+          { title: '第一章 绪论', weight: 0.15, subs: ['1.1 问题的提出与研究价值', '1.2 核心概念界定', '1.3 研究思路与分析方法'] },
+          { title: '第二章 文献脉络与理论溯源', weight: 0.24, subs: ['2.1 经典理论演进脉络', '2.2 国内外学术争鸣焦点', '2.3 本文分析框架的构建'] },
+          { title: '第三章 核心机制与逻辑推演', weight: 0.27, subs: ['3.1 内在作用机理拆解', '3.2 制度约束与关键变量分析', '3.3 典型情境对比推演'] },
+          { title: '第四章 现实困境与对策路径', weight: 0.21, subs: ['4.1 当前实践中的核心症结', '4.2 分层分类治理优化策略', '4.3 保障机制设计'] },
+          { title: '第五章 结论与研究展望', weight: 0.13, subs: ['5.1 核心理论贡献总结', '5.2 进一步探讨方向'] }
+        ];
+      }
+    } else if (state.docType === 'proposal') {
+      tpl = [
+        { title: '一、选题背景与研究意义', weight: 0.20, subs: ['1.1 选题来源与现实背景', '1.2 理论意义与实践价值'] },
+        { title: '二、国内外研究现状综述', weight: 0.26, subs: ['2.1 国外前沿进展', '2.2 国内研究动态与述评'] },
+        { title: '三、研究内容与技术路线', weight: 0.26, subs: ['3.1 核心研究框架', '3.2 拟采用的研究方法与技术路线图'] },
+        { title: '四、创新点、可行性与进度安排', weight: 0.16, subs: ['4.1 预期创新点与难点', '4.2 分阶段进度计划表'] },
+        { title: '五、主要参考文献', weight: 0.12, subs: ['5.1 中英文核心期刊文献清单（GB/T 7714）'] }
+      ];
+    } else if (state.docType === 'review') {
+      tpl = [
+        { title: '一、引言与文献检索策略', weight: 0.15, subs: ['1.1 领域背景与综述边界', '1.2 数据库检索式与纳入标准'] },
+        { title: '二、研究脉络与主题演进', weight: 0.26, subs: ['2.1 阶段性演进特征', '2.2 核心学派与方法流派梳理'] },
+        { title: '三、关键方法与实证发现对比', weight: 0.28, subs: ['3.1 主流方法优劣势横向对比', '3.2 代表性结论共识与分歧'] },
+        { title: '四、研究空白与未来前沿趋势', weight: 0.20, subs: ['4.1 现有文献瓶颈剖析', '4.2 未来重点突破方向'] },
+        { title: '五、结语与参考文献', weight: 0.11, subs: ['5.1 综合评述', '5.2 规范参考文献列表'] }
+      ];
+    } else {
+      tpl = [
+        { title: '一、课题研究目标与背景', weight: 0.22, subs: ['1.1 课题来源与任务背景', '1.2 总体研究目标'] },
+        { title: '二、主要研究内容与技术指标', weight: 0.30, subs: ['2.1 核心工作分解', '2.2 量化考核与性能指标'] },
+        { title: '三、预期成果与提交形式', weight: 0.20, subs: ['3.1 论文正文及附件清单', '3.2 图表/代码/数据交付标准'] },
+        { title: '四、分阶段工作进度安排', weight: 0.18, subs: ['4.1 开题、中期、初稿与答辩时间节点'] },
+        { title: '五、推荐参考文献', weight: 0.10, subs: ['5.1 核心必读文献（中英文）'] }
+      ];
+    }
+
+    var allocated = 0;
+    var items = tpl.map(function(ch, idx) {
+      var wc;
+      if (idx === tpl.length - 1) {
+        wc = Math.max(500, state.wordCount - allocated);
+      } else {
+        wc = Math.round((state.wordCount * ch.weight) / 100) * 100;
+        allocated += wc;
+      }
+      return {
+        title: ch.title,
+        wc: wc,
+        color: CHAPTER_COLORS[idx % CHAPTER_COLORS.length],
+        subs: ch.subs.slice()
+      };
+    });
+    return items;
+  }
+
+  function formatNum(n) {
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function renderPopovers() {
+    var schoolHtml = SCHOOLS.map(function(s) {
+      var active = s.id === state.schoolId ? ' active' : '';
+      return '<button class="pop-option' + active + '" onclick="selectSchool(\'' + s.id + '\')">' +
+        '<span style="display:flex;align-items:center;gap:8px;"><span class="school-dot" style="background:' + s.color + '"></span>' + s.name + '</span>' +
+        '<span class="pop-sub">' + (s.id === state.schoolId ? '当前' : s.short) + '</span>' +
+      '</button>';
+    }).join('');
+    document.getElementById('schoolOptionList').innerHTML = schoolHtml;
+
+    var docHtml = DOC_TYPES.map(function(d) {
+      var active = d.id === state.docType ? ' active' : '';
+      return '<button class="pop-option' + active + '" onclick="selectDocType(\'' + d.id + '\')">' +
+        '<span>' + d.name + '</span><span class="pop-sub">' + d.desc + '</span>' +
+      '</button>';
+    }).join('');
+    document.getElementById('docTypeOptionList').innerHTML = docHtml;
+
+    var resHtml = RESEARCH_TYPES.map(function(r) {
+      var active = r.id === state.researchType ? ' active' : '';
+      return '<button class="pop-option' + active + '" onclick="selectResearchType(\'' + r.id + '\')">' +
+        '<span>' + r.name + '</span>' +
+      '</button>';
+    }).join('');
+    document.getElementById('researchOptionList').innerHTML = resHtml;
+
+    var quickIds = ['zju', 'tsinghua', 'pku', 'fudan', 'sjtu', 'whu'];
+    var chipHtml = quickIds.map(function(id) {
+      var s = SCHOOLS.filter(function(x){ return x.id === id; })[0];
+      var active = s.id === state.schoolId ? ' active' : '';
+      return '<button class="school-chip' + active + '" onclick="selectSchool(\'' + s.id + '\')">' + s.short + '</button>';
+    }).join('');
+    document.getElementById('quickSchoolChips').innerHTML = chipHtml;
+  }
+
+  function renderChapterPreview() {
+    state.outline = buildBlueprint();
+    var maxWc = 1;
+    state.outline.forEach(function(c) { if (c.wc > maxWc) maxWc = c.wc; });
+    var html = state.outline.map(function(ch) {
+      var pct = Math.max(12, Math.round((ch.wc / maxWc) * 76));
+      var share = Math.round((ch.wc / state.wordCount) * 100);
+      return '<div class="chapter-row" title="占比约 ' + share + '% · 包含 ' + ch.subs.length + ' 个核心小节">' +
+        '<div class="chapter-meta">' +
+          '<span class="chapter-name">' + ch.title + '</span>' +
+          '<span class="chapter-wc">' + formatNum(ch.wc) + '字</span>' +
+        '</div>' +
+        '<div class="bar-track">' +
+          '<div class="bar-fill" style="width:' + pct + '%; background:' + ch.color + ';"></div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    document.getElementById('chapterPreviewList').innerHTML = html;
+
+    var school = getSchool();
+    document.getElementById('valSchool').textContent = school.name + ' · ' + state.degree;
+    document.getElementById('previewSchoolName').textContent = school.name;
+    var badge = document.getElementById('previewSchoolBadge');
+    badge.style.background = school.soft;
+    badge.style.color = school.color;
+    document.getElementById('schoolSpecMini').textContent = school.spec;
+  }
+
+  function togglePopover(popId, btnEl) {
+    var pop = document.getElementById(popId);
+    var isOpen = pop.classList.contains('show');
+    closeAllPopovers();
+    if (!isOpen) {
+      pop.classList.add('show');
+      btnEl.classList.add('open');
+    }
+  }
+
+  function closeAllPopovers() {
+    var pops = document.querySelectorAll('.popover');
+    for (var i = 0; i < pops.length; i++) pops[i].classList.remove('show');
+    var pills = document.querySelectorAll('.ribbon-pill');
+    for (var j = 0; j < pills.length; j++) pills[j].classList.remove('open');
+  }
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.ribbon-item')) closeAllPopovers();
+  });
+
+  function setDegree(deg) {
+    state.degree = deg;
+    var btns = document.querySelectorAll('#degreeSeg button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].textContent === deg);
+    }
+    if (deg === '硕士' && state.wordCount < 25000) setWordCount(30000, true);
+    if (deg === '博士' && state.wordCount < 40000) setWordCount(50000, true);
+    if (deg === '本科' && state.wordCount > 20000) setWordCount(12000, true);
+    renderChapterPreview();
+    if (state.step === 2) renderStep2Outline();
+    if (state.step === 3) renderA4Preview();
+    showToast('已切换为 ' + getSchool().name + ' · ' + deg + '规范');
+  }
+
+  function selectSchool(id) {
+    state.schoolId = id;
+    renderPopovers();
+    renderChapterPreview();
+    closeAllPopovers();
+    if (state.step === 2) renderStep2Outline();
+    if (state.step === 3) renderA4Preview();
+    showToast('已套用「' + getSchool().name + '」论文排版规范');
+  }
+
+  function selectDocType(id) {
+    state.docType = id;
+    var obj = DOC_TYPES.filter(function(d){ return d.id === id; })[0];
+    document.getElementById('valDocType').textContent = obj.name;
+    if (id === 'proposal' || id === 'taskbook') setWordCount(5000, true);
+    else if (id === 'review') setWordCount(8000, true);
+    else if (id === 'thesis' && state.wordCount < 10000) setWordCount(12000, true);
+    renderPopovers();
+    renderChapterPreview();
+    closeAllPopovers();
+    if (state.step === 2) renderStep2Outline();
+    if (state.step === 3) renderA4Preview();
+    showToast('文稿类型已切换为：' + obj.name);
+  }
+
+  function selectResearchType(id) {
+    state.researchType = id;
+    var obj = RESEARCH_TYPES.filter(function(r){ return r.id === id; })[0];
+    document.getElementById('valResearch').textContent = obj.name;
+    renderPopovers();
+    renderChapterPreview();
+    closeAllPopovers();
+    if (state.step === 2) renderStep2Outline();
+    showToast('研究类型已更新，章节结构已重新匹配');
+  }
+
+  function setWordCount(val, silent) {
+    state.wordCount = val;
+    document.getElementById('valWordCount').textContent = formatNum(val) + ' 字';
+    document.getElementById('wcSliderVal').textContent = formatNum(val) + ' 字';
+    document.getElementById('wcSlider').value = val;
+    var btns = document.querySelectorAll('#wcPresets .wc-preset-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', parseInt(btns[i].getAttribute('data-wc'), 10) === val);
+    }
+    renderChapterPreview();
+    if (state.step === 2) renderStep2Outline();
+    if (!silent) showToast('目标字数调整为 ' + formatNum(val) + ' 字，各章配额已同步更新');
+  }
+
+  function onTitleChange(val) {
+    state.title = val;
+    var len = val.trim().length;
+    var pill = document.getElementById('titleCharPill');
+    pill.textContent = len + ' 字';
+    pill.className = 'char-pill' + (len >= 15 && len <= 35 ? ' good' : (len > 35 ? ' warn' : ''));
+  }
+
+  function toggleFeature(key, el) {
+    state.features[key] = !state.features[key];
+    el.classList.toggle('active', state.features[key]);
+    var labels = { refs: '真实参考文献', charts: '自动配统计图', tables: '规范三线表', formula: '数学公式模块' };
+    showToast((state.features[key] ? '已开启：' : '已关闭：') + labels[key]);
+  }
+
+  function autoGenerateIdea() {
+    var titleEl = document.getElementById('paperTitle');
+    var ideaEl = document.getElementById('paperIdea');
+    if (!titleEl.value.trim()) {
+      titleEl.value = '多源遥感影像在区域土壤重金属风险评估中的应用研究';
+      onTitleChange(titleEl.value);
+    }
+    var t = titleEl.value.trim();
+    var generated = '';
+    if (state.researchType === 'system') {
+      generated = '【研究目标】围绕「' + t + '」构建高可用前后端分离平台。\n【核心架构】采用微服务与模块化分层设计，结合数据库索引优化与缓存策略提升吞吐量。\n【验证指标】开展功能覆盖测试与 500 并发压力测试，对比优化前后响应耗时与系统稳定性。';
+    } else if (state.researchType === 'theory') {
+      generated = '【核心议题】围绕「' + t + '」梳理近十年核心理论演进脉络，厘清关键概念边界。\n【分析框架】构建“制度约束—主体行为—绩效反馈”三层理论模型，揭示内在驱动机制。\n【预期贡献】提出分层分类的治理优化路径与可落地的制度建议。';
+    } else {
+      generated = '【数据来源】针对「' + t + '」，融合 Sentinel-2 多光谱影像、DEM 地形因子与 186 组实测采样点数据。\n【模型对比】采用随机森林（RF）、XGBoost 与偏最小二乘回归（PLSR）进行特征筛选与反演建模。\n【创新结论】验证多源特征融合较单源影像将预测精度 R² 提升 14.2%，并绘制区域潜在生态风险等级分布图。';
+    }
+    ideaEl.value = generated;
+    state.idea = generated;
+    ideaEl.classList.remove('flash');
+    void ideaEl.offsetWidth;
+    ideaEl.classList.add('flash');
+    showToast('已根据论文题目与研究类型生成结构化写作思路');
+  }
+
+  function openUploadModal(ctx) {
+    state.uploadContext = ctx;
+    document.getElementById('uploadModalTitle').textContent = ctx === 'word' ? '导入已有 Word 文稿继续写作' : '上传开题报告提取核心思路';
+    document.getElementById('sampleFileHint').textContent = ctx === 'word'
+      ? '毕业论文初稿_多源遥感生态风险评估.docx（3.1 MB）'
+      : '开题报告_多源遥感土壤重金属风险评估.docx（2.4 MB）';
+    document.getElementById('uploadModal').classList.add('show');
+  }
+
+  function openAdvisorModal() {
+    document.getElementById('advisorModal').classList.add('show');
+  }
+
+  function closeModals() {
+    document.getElementById('uploadModal').classList.remove('show');
+    document.getElementById('advisorModal').classList.remove('show');
+  }
+
+  function handleRealFile(input) {
+    if (!input.files || !input.files[0]) return;
+    var file = input.files[0];
+    applyImportedFile(file.name);
+    input.value = '';
+  }
+
+  function simulateDropFile() {
+    var fname = state.uploadContext === 'word'
+      ? '毕业论文初稿_多源遥感生态风险评估.docx'
+      : '开题报告_多源遥感土壤重金属风险评估.docx';
+    applyImportedFile(fname);
+  }
+
+  function applyImportedFile(filename) {
+    state.attachedFile = filename;
+    if (!document.getElementById('paperTitle').value.trim()) {
+      document.getElementById('paperTitle').value = '多源遥感影像在区域土壤重金属风险评估中的应用研究';
+      onTitleChange(document.getElementById('paperTitle').value);
+    }
+    if (!document.getElementById('paperIdea').value.trim()) {
+      autoGenerateIdea();
+    }
+    renderAttachedFile();
+    closeModals();
+    showToast('已解析文档「' + filename + '」并同步研究要点');
+  }
+
+  function renderAttachedFile() {
+    var slot = document.getElementById('attachedFileSlot');
+    if (!state.attachedFile) { slot.innerHTML = ''; return; }
+    slot.innerHTML = '<div class="attached-badge">' +
+      '<span>✓ 已挂载参考文档：' + state.attachedFile + '</span>' +
+      '<button title="移除" onclick="state.attachedFile=null;renderAttachedFile();">×</button>' +
+    '</div>';
+  }
+
+  function fillSampleAdvisor() {
+    document.getElementById('advisorInput').value = '导师建议：\n1. 文献综述部分需补充 2022–2025 年高光谱与机器学习耦合反演的最新进展；\n2. 第三章增加主成分分析（PCA）与相关性矩阵筛选特征波段；\n3. 第四章对比 RF、XGBoost 与 SVR 三组模型精度，附上规范三线表与 RMSE 对比图。';
+  }
+
+  function applyAdvisorOutline() {
+    var val = document.getElementById('advisorInput').value.trim();
+    if (!val) { fillSampleAdvisor(); val = document.getElementById('advisorInput').value.trim(); }
+    var ideaEl = document.getElementById('paperIdea');
+    ideaEl.value = (ideaEl.value.trim() ? ideaEl.value.trim() + '\n\n' : '') + val;
+    state.idea = ideaEl.value;
+    closeModals();
+    showToast('已将导师提纲融入核心思路，将在目录生成阶段重点体现');
+  }
+
+  // Drag and drop styling on dropzone
+  var dz = document.getElementById('dropzone');
+  dz.addEventListener('dragover', function(e) { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', function() { dz.classList.remove('dragover'); });
+  dz.addEventListener('drop', function(e) {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      applyImportedFile(e.dataTransfer.files[0].name);
+    } else {
+      simulateDropFile();
+    }
+  });
+
+  /* Stepper & Multi-Step Navigation */
+  function goToStep(step) {
+    if (state.mode !== 'guided') switchMode('guided');
+    if (step > 1 && !state.title.trim()) {
+      document.getElementById('paperTitle').value = '多源遥感影像在区域土壤重金属风险评估中的应用研究';
+      onTitleChange(document.getElementById('paperTitle').value);
+      showToast('已为您自动填入示例题目，方便直接预览目录');
+    }
+    state.step = step;
+    for (var i = 1; i <= 3; i++) {
+      var nav = document.getElementById('stepNav' + i);
+      nav.classList.remove('active', 'done');
+      if (i < step) nav.classList.add('done');
+      if (i === step) nav.classList.add('active');
+      document.getElementById('panelStep' + i).classList.toggle('active', i === step);
+    }
+    if (step === 2) renderStep2Outline();
+    if (step === 3) {
+      document.getElementById('genOverlay').classList.remove('show');
+      document.getElementById('step3Result').style.display = 'block';
+      renderA4Preview();
+    }
+  }
+
+  function renderStep2Outline() {
+    var school = getSchool();
+    var docName = DOC_TYPES.filter(function(d){ return d.id === state.docType; })[0].name;
+    document.getElementById('step2Heading').textContent = '确认目录：《' + (state.title || '未命名论文') + '》';
+    document.getElementById('step2Sub').textContent = '已按 ' + school.name + ' · ' + state.degree + '「' + docName + '」规范生成章节结构，点击标题或小节可直接改字';
+
+    var total = 0;
+    state.outline.forEach(function(c){ total += c.wc; });
+    document.getElementById('step2TotalWc').textContent = '预计总字数：' + formatNum(total) + ' 字';
+
+    var feats = [];
+    if (state.features.refs) feats.push('真实参考文献');
+    if (state.features.charts) feats.push('统计图');
+    if (state.features.tables) feats.push('三线表');
+    if (state.features.formula) feats.push('数学公式');
+    document.getElementById('step2FeatureSummary').textContent = '已启用：' + (feats.length ? feats.join(' · ') : '纯正文模式');
+
+    var html = state.outline.map(function(ch, cIdx) {
+      var tags = '';
+      if (cIdx === 2 && state.features.formula) tags += '<span class="tag-mini">含数学公式</span>';
+      if (cIdx === 3 && state.features.tables) tags += '<span class="tag-mini">规范三线表</span>';
+      if (cIdx === 3 && state.features.charts) tags += '<span class="tag-mini">统计对比图</span>';
+      if (cIdx === 1 && state.features.refs) tags += '<span class="tag-mini">GB/T 7714 引文</span>';
+
+      var subsHtml = ch.subs.map(function(sub, sIdx) {
+        return '<div class="outline-sub-row">' +
+          '<span class="sub-dot"></span>' +
+          '<input class="outline-sub-input" value="' + sub.replace(/"/g, '&quot;') + '" oninput="state.outline[' + cIdx + '].subs[' + sIdx + ']=this.value">' +
+          '<button class="outline-sub-del" title="删除小节" onclick="removeSub(' + cIdx + ',' + sIdx + ')">×</button>' +
+        '</div>';
+      }).join('');
+
+      return '<div class="outline-chapter">' +
+        '<div class="outline-ch-head">' +
+          '<span style="width:10px;height:10px;border-radius:3px;background:' + ch.color + ';flex-shrink:0;"></span>' +
+          '<input class="outline-ch-title-input" value="' + ch.title.replace(/"/g, '&quot;') + '" oninput="state.outline[' + cIdx + '].title=this.value">' +
+          '<div style="display:flex;gap:6px;align-items:center;">' + tags +
+            '<div class="wc-stepper">' +
+              '<button onclick="adjustChapterWc(' + cIdx + ', -200)">−</button>' +
+              '<span>' + formatNum(ch.wc) + '字</span>' +
+              '<button onclick="adjustChapterWc(' + cIdx + ', 200)">+</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="outline-subs">' + subsHtml +
+          '<button class="add-sub-btn" onclick="addSub(' + cIdx + ')">+ 添加小节</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    document.getElementById('outlineEditorBody').innerHTML = html;
+  }
+
+  function adjustChapterWc(cIdx, delta) {
+    state.outline[cIdx].wc = Math.max(400, state.outline[cIdx].wc + delta);
+    var total = 0;
+    state.outline.forEach(function(c){ total += c.wc; });
+    state.wordCount = total;
+    document.getElementById('valWordCount').textContent = formatNum(total) + ' 字';
+    renderStep2Outline();
+  }
+
+  function addSub(cIdx) {
+    var nextNum = state.outline[cIdx].subs.length + 1;
+    state.outline[cIdx].subs.push((cIdx + 1) + '.' + nextNum + ' 新增分析小节（点击编辑）');
+    renderStep2Outline();
+  }
+
+  function removeSub(cIdx, sIdx) {
+    if (state.outline[cIdx].subs.length <= 1) { showToast('每章至少保留 1 个小节'); return; }
+    state.outline[cIdx].subs.splice(sIdx, 1);
+    renderStep2Outline();
+  }
+
+  function regenerateOutline() {
+    renderChapterPreview();
+    renderStep2Outline();
+    showToast('已重新生成标准章节目录');
+  }
+
+  function startGenerateWord() {
+    state.step = 3;
+    for (var i = 1; i <= 3; i++) {
+      var nav = document.getElementById('stepNav' + i);
+      nav.classList.remove('active', 'done');
+      if (i < 3) nav.classList.add('done');
+      if (i === 3) nav.classList.add('active');
+      document.getElementById('panelStep' + i).classList.toggle('active', i === 3);
+    }
+    var overlay = document.getElementById('genOverlay');
+    var result = document.getElementById('step3Result');
+    var fill = document.getElementById('genFill');
+    var log = document.getElementById('genLog');
+    overlay.classList.add('show');
+    result.style.display = 'none';
+    fill.style.width = '12%';
+
+    var school = getSchool();
+    var stages = [
+      { p: 28, t: '正在套用 ' + school.name + '（' + state.degree + '）封面与页眉页脚样式...' },
+      { p: 58, t: '正在撰写各章正文并校准中文宋体小四 / Times New Roman 混排...' },
+      { p: 84, t: '正在自动排版' + (state.features.tables ? '规范三线表、' : '') + (state.features.charts ? '矢量统计对比图、' : '') + 'GB/T 7714 参考文献上标...' },
+      { p: 100, t: '排版校验通过，正在打开 A4 成品预览...' }
+    ];
+    stages.forEach(function(st, idx) {
+      setTimeout(function() {
+        fill.style.width = st.p + '%';
+        log.textContent = st.t;
+        if (idx === stages.length - 1) {
+          setTimeout(function() {
+            overlay.classList.remove('show');
+            result.style.display = 'block';
+            renderA4Preview();
+            showToast('规范 Word 文档已生成，可直接编辑封面题目或导出 .docx');
+          }, 320);
+        }
+      }, (idx + 1) * 340);
+    });
+  }
+
+  function setA4View(mode) {
+    state.a4View = mode;
+    document.getElementById('btnViewAll').classList.toggle('active', mode === 'all');
+    document.getElementById('btnViewCover').classList.toggle('active', mode === 'cover');
+    document.getElementById('btnViewBody').classList.toggle('active', mode === 'body');
+    renderA4Preview();
+  }
+
+  function renderA4Preview() {
+    var school = getSchool();
+    var docName = DOC_TYPES.filter(function(d){ return d.id === state.docType; })[0].name;
+    var title = state.title || '多源遥感影像在区域土壤重金属风险评估中的应用研究';
+    var author = document.getElementById('metaAuthor').value || '林知行';
+    var college = document.getElementById('metaCollege').value || '环境与资源学院';
+    var advisor = document.getElementById('metaAdvisor').value || '陈明远 教授';
+
+    document.getElementById('chkSchool').textContent = school.name + ' · ' + state.degree;
+    var extras = [];
+    if (state.features.tables) extras.push('三线表');
+    if (state.features.charts) extras.push('统计图');
+    if (state.features.formula) extras.push('公式');
+    document.getElementById('chkExtras').textContent = extras.length ? extras.join(' + ') : '纯正文';
+
+    var crestSvg = '<svg width="56" height="56" viewBox="0 0 64 64">' +
+      '<circle cx="32" cy="32" r="29" fill="none" stroke="' + school.color + '" stroke-width="2.5"/>' +
+      '<circle cx="32" cy="32" r="23" fill="none" stroke="' + school.color + '" stroke-width="1" stroke-dasharray="3 2"/>' +
+      '<path d="M18 28L32 20L46 28L32 36Z" fill="' + school.color + '" opacity="0.9"/>' +
+      '<path d="M23 32V41C28 44 36 44 41 41V32" fill="none" stroke="' + school.color + '" stroke-width="2.2"/>' +
+    '</svg>';
+
+    var coverHtml = '<div class="a4-paper a4-cover">' +
+      '<div class="a4-cover-top">' +
+        crestSvg +
+        '<div class="a4-univ-name" style="color:' + school.color + ';">' + school.name + '</div>' +
+        '<div class="a4-doc-type">' + state.degree + '生' + docName + '</div>' +
+      '</div>' +
+      '<div class="a4-paper-title" contenteditable="true" onblur="state.title=this.textContent;document.getElementById(\'paperTitle\').value=this.textContent;">' + title + '</div>' +
+      '<table class="a4-meta-table">' +
+        '<tr><td>姓　　名：</td><td>' + author + '</td></tr>' +
+        '<tr><td>学　　院：</td><td>' + college + '</td></tr>' +
+        '<tr><td>指导教师：</td><td>' + advisor + '</td></tr>' +
+        '<tr><td>完成日期：</td><td>2025 年 5 月</td></tr>' +
+      '</table>' +
+    '</div>';
+
+    var ch1 = state.outline[0] ? state.outline[0].title : '第一章 绪论';
+    var ch4 = state.outline[3] ? state.outline[3].title : '第四章 实证分析与结果讨论';
+    var sup1 = state.features.refs ? '<span class="a4-sup">[1]</span>' : '';
+    var sup2 = state.features.refs ? '<span class="a4-sup">[2]</span>' : '';
+
+    var tableHtml = state.features.tables ? (
+      '<div class="a4-caption">表 4-1 不同反演模型在验证集上的预测精度对比（三线表规范）</div>' +
+      '<table class="three-line-table">' +
+        '<thead><tr><th>模型名称</th><th>决定系数 R²</th><th>均方根误差 RMSE</th><th>相对分析误差 RPD</th><th>推理耗时 (ms)</th></tr></thead>' +
+        '<tbody>' +
+          '<tr><td>PLSR（基线）</td><td>0.742</td><td>4.86</td><td>1.94</td><td>8.4</td></tr>' +
+          '<tr><td>SVR（核方法）</td><td>0.816</td><td>3.92</td><td>2.31</td><td>15.2</td></tr>' +
+          '<tr><td>Random Forest</td><td>0.869</td><td>3.18</td><td>2.74</td><td>11.6</td></tr>' +
+          '<tr style="font-weight:700;"><td>多源融合 XGBoost（本文）</td><td>0.914</td><td>2.45</td><td>3.41</td><td>12.3</td></tr>' +
+        '</tbody>' +
+      '</table>'
+    ) : '';
+
+    var chartHtml = state.features.charts ? (
+      '<div style="margin:14px 0; text-align:center;">' +
+        '<svg width="100%" height="145" viewBox="0 0 460 145" style="max-width:460px; background:#fbfdff; border:1px solid #e5e9f2; border-radius:6px;">' +
+          '<line x1="50" y1="115" x2="430" y2="115" stroke="#94a3b8" stroke-width="1"/>' +
+          '<line x1="50" y1="20" x2="50" y2="115" stroke="#94a3b8" stroke-width="1"/>' +
+          '<line x1="50" y1="45" x2="430" y2="45" stroke="#e2e8f0" stroke-dasharray="3 3"/>' +
+          '<line x1="50" y1="80" x2="430" y2="80" stroke="#e2e8f0" stroke-dasharray="3 3"/>' +
+          '<rect x="85" y="65" width="46" height="50" rx="3" fill="#cbd5e1"/><text x="108" y="60" text-anchor="middle" font-size="10" fill="#475569">0.742</text><text x="108" y="130" text-anchor="middle" font-size="10" fill="#334155">PLSR</text>' +
+          '<rect x="175" y="52" width="46" height="63" rx="3" fill="#93c5fd"/><text x="198" y="47" text-anchor="middle" font-size="10" fill="#475569">0.816</text><text x="198" y="130" text-anchor="middle" font-size="10" fill="#334155">SVR</text>' +
+          '<rect x="265" y="40" width="46" height="75" rx="3" fill="#60a5fa"/><text x="288" y="35" text-anchor="middle" font-size="10" fill="#475569">0.869</text><text x="288" y="130" text-anchor="middle" font-size="10" fill="#334155">RF</text>' +
+          '<rect x="355" y="28" width="46" height="87" rx="3" fill="' + school.color + '"/><text x="378" y="23" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + school.color + '">0.914</text><text x="378" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="' + school.color + '">本文模型</text>' +
+          '<text x="20" y="70" text-anchor="middle" font-size="10" fill="#64748b" transform="rotate(-90 20 70)">R² 精度</text>' +
+        '</svg>' +
+        '<div class="a4-caption" style="margin-top:4px;">图 4-1 四类预测模型验证集决定系数（R²）对比</div>' +
+      '</div>'
+    ) : '';
+
+    var formulaHtml = state.features.formula ? (
+      '<div class="formula-box">' +
+        '<span>RI = ∑<sub>i=1</sub><sup>n</sup> T<sub>r</sub><sup>i</sup> · ( C<sub>s</sub><sup>i</sup> / C<sub>n</sub><sup>i</sup> )</span>' +
+        '<span class="formula-num">(3-1)</span>' +
+      '</div>'
+    ) : '';
+
+    var refsHtml = state.features.refs ? (
+      '<div class="a4-h2">参考文献（节选 · GB/T 7714-2015）</div>' +
+      '<div class="refs-list">' +
+        '[1] 张明远, 李晓东, 王建国. 多源高光谱遥感反演农田土壤重金属含量研究进展[J]. 遥感学报, 2024, 28(3): 612-625.<br>' +
+        '[2] CHEN H, WANG Y, ZHOU L. Multi-source remote sensing fusion for regional soil ecological risk assessment[J]. Science of the Total Environment, 2023, 892: 164721.' +
+      '</div>'
+    ) : '';
+
+    var bodyHtml = '<div class="a4-paper">' +
+      '<div class="a4-h1">' + ch1 + '</div>' +
+      '<div class="a4-h2">' + (state.outline[0] ? state.outline[0].subs[0] : '1.1 研究背景与现实意义') + '</div>' +
+      '<p class="a4-p">随着区域工业化与高强度土地利用进程的加速，围绕「' + title + '」开展精细化定量评估已成为当前生态监测与数据科学领域的前沿议题' + sup1 + '。传统单点实验室采样虽具有较高的测量精度，但存在时空覆盖不足、采样成本高昂等瓶颈，难以支撑大尺度动态风险预警需求' + sup2 + '。</p>' +
+      formulaHtml +
+      '<div class="a4-h1" style="margin-top:20px;">' + ch4 + '</div>' +
+      '<p class="a4-p">为系统评估所提出融合框架的泛化性能，本研究在相同交叉验证划分下将本文方法与经典基线模型进行对比。实验结果表明，多源特征协同机制在决定系数 R² 与均方根误差 RMSE 上均取得显著提升，具体结果如表 4-1 及图 4-1 所示。</p>' +
+      tableHtml + chartHtml + refsHtml +
+    '</div>';
+
+    var out = '';
+    if (state.a4View === 'all' || state.a4View === 'cover') out += coverHtml;
+    if (state.a4View === 'all' || state.a4View === 'body') out += bodyHtml;
+    document.getElementById('a4Viewport').innerHTML = out;
+  }
+
+  function switchMode(mode) {
+    state.mode = mode;
+    document.getElementById('btnModeGuided').classList.toggle('active', mode === 'guided');
+    document.getElementById('btnModeExpert').classList.toggle('active', mode === 'expert');
+    document.getElementById('guidedContainer').style.display = mode === 'guided' ? 'flex' : 'none';
+    document.getElementById('expertContainer').style.display = mode === 'expert' ? 'flex' : 'none';
+    document.getElementById('topStepper').style.opacity = mode === 'guided' ? '1' : '0.4';
+    if (mode === 'expert') {
+      var title = state.title || '多源遥感影像在区域土壤重金属风险评估中的应用研究';
+      var school = getSchool();
+      document.getElementById('expertDocArea').innerHTML =
+        '<h1 style="text-align:center;font-size:21px;margin-bottom:6px;">' + title + '</h1>' +
+        '<p style="text-align:center;color:#64748b;font-size:13px;margin-bottom:22px;">模板规范：' + school.name + ' · ' + state.degree + ' | 默认字体：宋体小四 + Times New Roman</p>' +
+        state.outline.map(function(ch) {
+          return '<h2 style="font-size:16px;margin:16px 0 8px;">' + ch.title + '（建议 ' + formatNum(ch.wc) + ' 字）</h2>' +
+            '<p style="text-indent:2em;margin-bottom:10px;">本节围绕 ' + ch.subs.join('、') + ' 展开系统论述。点击任意位置即可像 Word 一样直接编辑正文内容。</p>';
+        }).join('');
+      showToast('已切换至专家编辑模式，正文支持直接改字与引文插入');
+    }
+  }
+
+  function execDocCmd(cmd) {
+    document.execCommand(cmd, false, null);
+  }
+
+  function insertCitation() {
+    var area = document.getElementById('expertDocArea');
+    area.focus();
+    document.execCommand('insertHTML', false, '<sup style="color:#2563eb;font-family:Times New Roman,serif;">[1]</sup>');
+    showToast('已插入 GB/T 7714 文献右上标 [1]');
+  }
+
+  function resetBlankDoc() {
+    state.title = '';
+    state.idea = '';
+    state.attachedFile = null;
+    document.getElementById('paperTitle').value = '';
+    document.getElementById('paperIdea').value = '';
+    onTitleChange('');
+    renderAttachedFile();
+    goToStep(1);
+    showToast('已新建空白写作任务');
+  }
+
+  function copyPlainPaper() {
+    var title = state.title || '多源遥感影像在区域土壤重金属风险评估中的应用研究';
+    var txt = title + '\n\n' + state.outline.map(function(c){ return c.title + ' (' + c.wc + '字)\n  ' + c.subs.join('\n  '); }).join('\n\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).catch(function(){});
+    }
+    showToast('已复制完整结构与正文示例到剪贴板');
+  }
+
+  function exportDocxSim() {
+    var school = getSchool();
+    var title = state.title || '多源遥感影像在区域土壤重金属风险评估中的应用研究';
+    showToast('正在导出《' + title.slice(0, 14) + '...》(' + school.short + '规范.docx) — 格式零错位！');
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById('toastEl');
+    document.getElementById('toastMsg').textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2800);
+  }
+
+  // Init
+  renderPopovers();
+  renderChapterPreview();
+</script>
+</body>
+</html>

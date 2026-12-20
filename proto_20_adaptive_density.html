@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>原型 20 · 可调密度智能工作台（Respal 研伴）</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --border: #e1e8f3;
+      --text: #172338;
+      --muted: #61718a;
+      --primary: #1f5fe0;
+      --primary-soft: #edf3ff;
+      --secondary: #edf2f8;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --serif: "Songti SC", "STSong", "SimSun", "Times New Roman", Georgia, serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: linear-gradient(180deg, #f3f6fc 0%, #eef3fa 100%);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      padding: 18px 20px;
+    }
+    .shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      padding: 10px 16px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(23, 35, 56, 0.04);
+    }
+    .top-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+    .brand-dot {
+      width: 26px; height: 26px; border-radius: 8px;
+      background: linear-gradient(135deg, #2463eb, #1a4cc4);
+      color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800;
+    }
+    .seg {
+      display: inline-flex; padding: 4px; border-radius: 999px;
+      background: var(--secondary); gap: 4px;
+    }
+    .seg button {
+      border: 0; background: transparent; color: #54647d;
+      font-size: 12.5px; font-weight: 600; padding: 6px 14px;
+      border-radius: 999px; cursor: pointer; transition: all 0.15s ease;
+    }
+    .seg button.active {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 2px 6px rgba(31, 95, 224, 0.25);
+    }
+    .seg.soft button.active {
+      background: #fff; color: var(--primary);
+      box-shadow: 0 2px 6px rgba(23, 35, 56, 0.08);
+    }
+    .hint { font-size: 12px; color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(350px, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 6px 22px rgba(23, 35, 56, 0.05);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .left-body { display: flex; flex-direction: column; gap: 15px; }
+    .field-label { font-size: 12.5px; font-weight: 700; color: #4a5b75; margin-bottom: 6px; }
+    .main-input {
+      width: 100%; height: 44px; padding: 0 14px;
+      border-radius: 12px; border: 1.5px solid #c9daf6;
+      background: #fafcff; font-size: 14px; font-weight: 550; color: var(--text);
+      outline: none; transition: all 0.15s ease;
+    }
+    .main-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(31, 95, 224, 0.12); }
+
+    .row { display: flex; align-items: flex-start; gap: 12px; }
+    @media (max-width: 640px) { .row { flex-direction: column; gap: 6px; } }
+    .row-lbl { width: 84px; flex-shrink: 0; font-size: 12.5px; font-weight: 650; color: var(--muted); padding-top: 7px; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 7px; flex: 1; }
+    .chip {
+      padding: 6px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 560;
+      border: 1px solid #dce4f0; background: #fff; color: #2b3b54;
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+    .chip.active {
+      border-color: var(--primary); background: var(--primary-soft);
+      color: #1649ba; font-weight: 680;
+    }
+    .adv-box {
+      padding-top: 14px; margin-top: 4px;
+      border-top: 1px dashed #d5dfef;
+      display: flex; flex-direction: column; gap: 13px;
+      animation: fadeSlide 0.18s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .sub-input {
+      flex: 1; height: 36px; padding: 0 12px; border-radius: 9px;
+      border: 1px solid #dce4f0; background: #fff; font-size: 12.5px;
+      color: var(--text); outline: none;
+    }
+    .sub-input:focus { border-color: var(--primary); }
+
+    .foot-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      padding-top: 16px; border-top: 1px solid #edf2f8;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 44px; padding: 0 24px; border: 0; border-radius: 12px;
+      background: linear-gradient(135deg, #2463eb, #184dc9);
+      color: #fff; font-size: 14px; font-weight: 650;
+      box-shadow: 0 6px 16px rgba(31, 95, 224, 0.26);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .link-btn {
+      border: 0; background: transparent; color: var(--primary);
+      font-size: 12.5px; font-weight: 650; cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    .prev-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .prev-title { font-size: 14.5px; font-weight: 700; }
+    .prev-pill {
+      font-size: 12px; font-weight: 650; padding: 4px 11px;
+      border-radius: 999px; background: var(--primary-soft); color: var(--primary);
+    }
+    .prev-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+    .prev-foot {
+      padding-top: 12px; border-top: 1px solid #edf2f8;
+      font-size: 12px; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .doc-box {
+      border: 1px solid #dfe7f3; border-radius: 14px; background: #fff;
+      padding: 20px; box-shadow: 0 6px 18px rgba(23, 35, 56, 0.05);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .bar-strip { display: flex; height: 7px; border-radius: 99px; overflow: hidden; gap: 2px; }
+    .ch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; font-size: 12.5px; color: #475569; }
+    .slide-card {
+      width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+      border: 1px solid #dce4f0; box-shadow: 0 8px 22px rgba(23, 35, 56, 0.08);
+      display: flex; background: #fff;
+    }
+    .draw-nodes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; font-size: 12px; }
+    .draw-node { padding: 12px 6px; border-radius: 10px; border: 1px solid #dce4f0; }
+
+    /* Step 2 modal */
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(15, 25, 45, 0.42);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px; z-index: 60; backdrop-filter: blur(3px);
+    }
+    .modal-mask.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 640px; background: #fff;
+      border-radius: 20px; padding: 24px;
+      box-shadow: 0 20px 50px rgba(15, 25, 45, 0.22);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; }
+    .modal-close {
+      border: 1px solid #dce4f0; background: #fff; border-radius: 9px;
+      padding: 5px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .step2-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; border-radius: 10px; background: #f6f9fe;
+      border: 1px solid #e3ebf7; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="top-group">
+        <div class="brand"><span class="brand-dot">R</span><span>Respal 研伴</span></div>
+        <div class="seg">
+          <button type="button" data-mod="writing" class="mod-tab active">论文写作</button>
+          <button type="button" data-mod="ppt" class="mod-tab">学术 PPT</button>
+          <button type="button" data-mod="drawing" class="mod-tab">科研绘图</button>
+        </div>
+        <span class="hint">原型 20 · 可调密度真交互原型</span>
+      </div>
+
+      <div class="top-group">
+        <span class="hint">界面密度：</span>
+        <div class="seg soft">
+          <button id="den-lite" type="button" class="active">精简 4 项（推荐）</button>
+          <button id="den-pro" type="button">展开精细控制</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div id="left-body" class="left-body"></div>
+        <div class="foot-bar">
+          <button id="cta-btn" type="button" class="btn-primary">
+            <span id="cta-text">下一步：生成论文目录</span>
+            <span>→</span>
+          </button>
+          <button id="toggle-adv-link" type="button" class="link-btn"></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="prev-head">
+          <span id="prev-title" class="prev-title">实时成稿预览</span>
+          <span id="prev-pill" class="prev-pill"></span>
+        </div>
+        <div id="prev-body" class="prev-body"></div>
+        <div id="prev-foot" class="prev-foot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-mask" class="modal-mask">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modal-title" style="font-size:16px;">第 2 步 · 已按当前配置生成工作方案</strong>
+        <button id="modal-close" type="button" class="modal-close">← 返回调整选项</button>
+      </div>
+      <div id="modal-content" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      mod: "writing",
+      density: "lite",
+      writing: {
+        title: "多源遥感影像在区域土壤重金属风险评估中的应用研究",
+        docType: "毕业论文",
+        school: "浙江大学 · 本科",
+        words: "12,000 字",
+        style: "数据分析 / 实验类",
+        idea: "融合 Sentinel-2 多光谱与 168 份实测样本构建随机森林反演模型",
+        toggles: ["真实参考文献", "自动配统计图", "规范三线表"],
+      },
+      ppt: {
+        title: "多尺度异构数据驱动的复杂系统建模与优化研究",
+        scene: "学位答辩",
+        scale: "15 分钟 · 12 页",
+        theme: "典雅紫",
+        density: "字少图大（推荐）",
+        presenter: "张明远 · 信息学院",
+        assists: ["每页演讲稿", "预测评委提问", "自动配学术插图"],
+      },
+      drawing: {
+        title: "大学生学习效率影响因素的问卷调研与回归分析技术路线图",
+        kind: "技术路线图",
+        palette: "经典学术蓝",
+        layout: "从左到右横排",
+        detail: "标准论文版",
+        lang: "中文标注",
+        caption: "图 1-1 本研究技术路线框架",
+      },
+    };
+
+    const THEME_MAP = {
+      "典雅紫": { main: "#432278", accent: "#C4B5FD" },
+      "沉稳绛红": { main: "#881D31", accent: "#FBCFE8" },
+      "典雅蓝金": { main: "#1A3668", accent: "#EAB308" },
+      "极简墨绿": { main: "#145343", accent: "#6EE7B7" },
+    };
+    const DRAW_COLORS = {
+      "经典学术蓝": "#245FD3",
+      "清新松石绿": "#0B7A55",
+      "优雅浅紫": "#6D28D9",
+      "黑白打印版": "#1E293B",
+    };
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function chipRow(label, options, activeVal, onPick, multi) {
+      const wrap = document.createElement("div");
+      wrap.className = "row";
+      const lbl = document.createElement("span");
+      lbl.className = "row-lbl";
+      lbl.textContent = label;
+      const body = document.createElement("div");
+      body.className = "chip-group";
+      options.forEach((opt) => {
+        const isOn = multi ? activeVal.indexOf(opt) !== -1 : activeVal === opt;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (isOn ? " active" : "");
+        b.textContent = isOn ? opt + " ✓" : opt;
+        b.addEventListener("click", () => { onPick(opt); render(); });
+        body.appendChild(b);
+      });
+      wrap.appendChild(lbl);
+      wrap.appendChild(body);
+      return wrap;
+    }
+
+    function render() {
+      document.querySelectorAll(".mod-tab").forEach((el) => {
+        el.classList.toggle("active", el.dataset.mod === state.mod);
+      });
+      const isPro = state.density === "pro";
+      document.getElementById("den-lite").classList.toggle("active", !isPro);
+      document.getElementById("den-pro").classList.toggle("active", isPro);
+      document.getElementById("toggle-adv-link").textContent = isPro
+        ? "收起进阶微调，回到精简 4 项 ▲"
+        : "想要更多控制？展开进阶微调（+3 项） ▾";
+
+      const left = document.getElementById("left-body");
+      left.innerHTML = "";
+
+      if (state.mod === "writing") {
+        const w = state.writing;
+        const top = document.createElement("div");
+        top.innerHTML = `<div class="field-label">① 论文题目（支持直接输入或拖入开题报告）</div><input id="in-title" class="main-input" value="${esc(w.title)}" />`;
+        top.querySelector("#in-title").addEventListener("input", (e) => { w.title = e.target.value; renderPreview(); });
+        left.appendChild(top);
+        left.appendChild(chipRow("② 文稿类型", ["毕业论文", "开题报告", "文献综述", "任务书"], w.docType, (v) => (w.docType = v), false));
+        left.appendChild(chipRow("③ 高校原版", ["浙江大学 · 本科", "清华大学 · 硕士", "北京大学 · 本科", "通用规范版"], w.school, (v) => (w.school = v), false));
+        left.appendChild(chipRow("④ 目标字数", ["6,000 字", "12,000 字", "20,000 字", "35,000 字"], w.words, (v) => (w.words = v), false));
+
+        if (isPro) {
+          const adv = document.createElement("div");
+          adv.className = "adv-box";
+          adv.appendChild(chipRow("研究类型", ["数据分析 / 实验类", "系统设计 / 开发类", "理论分析 / 综述类"], w.style, (v) => (w.style = v), false));
+          adv.appendChild(chipRow("图表文献", ["真实参考文献", "自动配统计图", "规范三线表", "含数学公式"], w.toggles, (v) => {
+            w.toggles = w.toggles.indexOf(v) !== -1 ? w.toggles.filter((x) => x !== v) : w.toggles.concat([v]);
+          }, true));
+          const ideaBox = document.createElement("div");
+          ideaBox.className = "row";
+          ideaBox.innerHTML = `<span class="row-lbl">核心思路</span><input id="in-idea" class="sub-input" value="${esc(w.idea)}" />`;
+          ideaBox.querySelector("#in-idea").addEventListener("input", (e) => { w.idea = e.target.value; renderPreview(); });
+          adv.appendChild(ideaBox);
+          left.appendChild(adv);
+        }
+        document.getElementById("cta-text").textContent = "下一步：生成论文目录";
+      } else if (state.mod === "ppt") {
+        const p = state.ppt;
+        const top = document.createElement("div");
+        top.innerHTML = `<div class="field-label">① 汇报题目或论文资料</div><input id="in-title" class="main-input" value="${esc(p.title)}" />`;
+        top.querySelector("#in-title").addEventListener("input", (e) => { p.title = e.target.value; renderPreview(); });
+        left.appendChild(top);
+        left.appendChild(chipRow("② 汇报场合", ["学位答辩", "组会汇报", "基金申报", "学术会议"], p.scene, (v) => (p.scene = v), false));
+        left.appendChild(chipRow("③ 时长页数", ["10 分钟 · 8 页", "15 分钟 · 12 页", "20 分钟 · 16 页"], p.scale, (v) => (p.scale = v), false));
+        left.appendChild(chipRow("④ 模板风格", ["典雅紫", "沉稳绛红", "典雅蓝金", "极简墨绿"], p.theme, (v) => (p.theme = v), false));
+
+        if (isPro) {
+          const adv = document.createElement("div");
+          adv.className = "adv-box";
+          adv.appendChild(chipRow("排版风格", ["字少图大（推荐）", "图文均衡", "内容详尽"], p.density, (v) => (p.density = v), false));
+          adv.appendChild(chipRow("答辩辅助", ["每页演讲稿", "预测评委提问", "自动配学术插图", "中英双语标题"], p.assists, (v) => {
+            p.assists = p.assists.indexOf(v) !== -1 ? p.assists.filter((x) => x !== v) : p.assists.concat([v]);
+          }, true));
+          const pres = document.createElement("div");
+          pres.className = "row";
+          pres.innerHTML = `<span class="row-lbl">封面署名</span><input id="in-pres" class="sub-input" value="${esc(p.presenter)}" />`;
+          pres.querySelector("#in-pres").addEventListener("input", (e) => { p.presenter = e.target.value; renderPreview(); });
+          adv.appendChild(pres);
+          left.appendChild(adv);
+        }
+        document.getElementById("cta-text").textContent = "下一步：解读资料并准备大纲";
+      } else {
+        const d = state.drawing;
+        const top = document.createElement("div");
+        top.innerHTML = `<div class="field-label">① 想画什么科研图</div><input id="in-title" class="main-input" value="${esc(d.title)}" />`;
+        top.querySelector("#in-title").addEventListener("input", (e) => { d.title = e.target.value; renderPreview(); });
+        left.appendChild(top);
+        left.appendChild(chipRow("② 图稿类型", ["技术路线图", "结构原理图", "数据统计图"], d.kind, (v) => (d.kind = v), false));
+        left.appendChild(chipRow("③ 配色风格", ["经典学术蓝", "清新松石绿", "优雅浅紫", "黑白打印版"], d.palette, (v) => (d.palette = v), false));
+        left.appendChild(chipRow("④ 排列布局", ["从左到右横排", "从上到下分层", "循环反馈图"], d.layout, (v) => (d.layout = v), false));
+
+        if (isPro) {
+          const adv = document.createElement("div");
+          adv.className = "adv-box";
+          adv.appendChild(chipRow("内容详略", ["简洁答辩版", "标准论文版", "详细申报书版"], d.detail, (v) => (d.detail = v), false));
+          adv.appendChild(chipRow("图中文字", ["中文标注", "英文标注", "中英双语"], d.lang, (v) => (d.lang = v), false));
+          const cap = document.createElement("div");
+          cap.className = "row";
+          cap.innerHTML = `<span class="row-lbl">图题标注</span><input id="in-cap" class="sub-input" value="${esc(d.caption)}" />`;
+          cap.querySelector("#in-cap").addEventListener("input", (e) => { d.caption = e.target.value; renderPreview(); });
+          adv.appendChild(cap);
+          left.appendChild(adv);
+        }
+        document.getElementById("cta-text").textContent = "下一步：生成高清科研图";
+      }
+      renderPreview();
+    }
+
+    function renderPreview() {
+      const body = document.getElementById("prev-body");
+      const pill = document.getElementById("prev-pill");
+      const foot = document.getElementById("prev-foot");
+      const densityTag = state.density === "pro" ? "进阶控制已展开（7 项）" : "精简 4 项模式";
+
+      if (state.mod === "writing") {
+        const w = state.writing;
+        pill.textContent = `${w.school} · ${w.words}`;
+        body.innerHTML = `
+          <div class="doc-box">
+            <div style="font-size:12px;font-weight:700;color:#1f5fe0;">${esc(w.school)} · ${esc(w.docType)}</div>
+            <div style="font-family:var(--serif);font-size:16.5px;font-weight:700;line-height:1.45;">${esc(w.title || "输入论文题目实时预览…")}</div>
+            <div class="bar-strip">
+              <div style="width:16%;background:#245FD3"></div>
+              <div style="width:20%;background:#3B82F6"></div>
+              <div style="width:26%;background:#0B7A55"></div>
+              <div style="width:26%;background:#10B981"></div>
+              <div style="width:12%;background:#6366F1"></div>
+            </div>
+            <div class="ch-grid">
+              <div>• 第 1 章 绪论</div><div>• 第 2 章 数据与背景</div>
+              <div>• 第 3 章 方法与模型</div><div>• 第 4 章 实证与讨论</div>
+              <div>• 第 5 章 结论与展望</div><div style="color:#0b7a55;font-weight:650;">✓ 原版封面保真</div>
+            </div>
+            <div style="padding-top:10px;border-top:1px dashed #e2e8f2;font-size:12px;color:#64748b;">
+              已开启：${esc(w.toggles.join(" · ") || "基础正文")}${state.density === "pro" && w.idea ? `<br/>思路：${esc(w.idea)}` : ""}
+            </div>
+          </div>
+        `;
+        foot.innerHTML = `<span>${esc(w.style)}</span><strong style="color:var(--text)">${densityTag}</strong>`;
+      } else if (state.mod === "ppt") {
+        const p = state.ppt;
+        const th = THEME_MAP[p.theme] || THEME_MAP["典雅紫"];
+        pill.textContent = `${p.scene} · ${p.scale}`;
+        body.innerHTML = `
+          <div class="slide-card">
+            <div style="width:28%;background:${th.main};padding:16px 14px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;">
+              <div style="width:20px;height:3px;border-radius:2px;background:${th.accent}"></div>
+              <div style="font-size:12px;font-weight:700;">${esc(p.scene)}</div>
+              <div style="font-size:10px;opacity:0.5;letter-spacing:0.12em;font-weight:700;">THESIS</div>
+            </div>
+            <div style="width:3px;background:${th.accent}"></div>
+            <div style="flex:1;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:10px;">
+              <div style="font-family:var(--serif);font-size:16px;font-weight:700;line-height:1.4;color:${th.main}">${esc(p.title || "输入汇报题目…")}</div>
+              <div style="font-size:12px;color:#64748b;">${esc(p.presenter)} · ${esc(p.scale)}</div>
+              <div style="font-size:11.5px;color:#3730a3;background:#eef2ff;padding:5px 10px;border-radius:8px;align-self:flex-start;">${esc(p.assists.join(" · ") || "纯演示文稿")}</div>
+            </div>
+          </div>
+        `;
+        foot.innerHTML = `<span>${esc(p.density)}</span><strong style="color:var(--text)">${densityTag}</strong>`;
+      } else {
+        const d = state.drawing;
+        const c = DRAW_COLORS[d.palette] || "#245FD3";
+        const isVert = d.layout === "从上到下分层";
+        const labels = d.lang === "英文标注"
+          ? ["Data Prep", "Feature Eng", "Model Eval", "Insights"]
+          : d.lang === "中英双语"
+          ? ["收集资料 Data", "特征处理 Feat", "模型验证 Eval", "结论对策 Result"]
+          : ["收集资料", "特征处理", "模型验证", "结论对策"];
+        pill.textContent = `${d.kind} · ${d.palette}`;
+        body.innerHTML = `
+          <div class="doc-box">
+            <div class="draw-nodes" style="grid-template-columns:${isVert ? "1fr" : "repeat(4, 1fr)"};">
+              ${labels.map((lb, idx) => `
+                <div class="draw-node" style="${idx === 3 ? `background:${c};color:#fff;border-color:${c};` : `border-color:${c}44;background:${idx === 1 ? c + "12" : "#fff"};`}">
+                  <div style="font-weight:700;color:${idx === 3 ? "#fff" : c};">0${idx + 1}</div>
+                  <div style="margin-top:3px;color:${idx === 3 ? "#fff" : "#475569"};">${lb}</div>
+                </div>
+              `).join("")}
+            </div>
+            <div style="text-align:center;font-size:12px;color:#64748b;font-weight:550;">${esc(d.caption || d.title)}</div>
+          </div>
+        `;
+        foot.innerHTML = `<span>${esc(d.layout)} · ${esc(d.lang)}</span><strong style="color:var(--text)">${densityTag}</strong>`;
+      }
+    }
+
+    document.querySelectorAll(".mod-tab").forEach((el) => {
+      el.addEventListener("click", () => { state.mod = el.dataset.mod; render(); });
+    });
+    document.getElementById("den-lite").addEventListener("click", () => { state.density = "lite"; render(); });
+    document.getElementById("den-pro").addEventListener("click", () => { state.density = "pro"; render(); });
+    document.getElementById("toggle-adv-link").addEventListener("click", () => {
+      state.density = state.density === "lite" ? "pro" : "lite";
+      render();
+    });
+    document.getElementById("cta-btn").addEventListener("click", () => {
+      const box = document.getElementById("modal-content");
+      const title = document.getElementById("modal-title");
+      if (state.mod === "writing") {
+        const w = state.writing;
+        title.textContent = `第 2 步 · 论文目录已就绪（${w.school}）`;
+        box.innerHTML = `
+          <div class="step2-row"><strong>题目</strong><span>${esc(w.title)}</span></div>
+          <div class="step2-row"><strong>规模与体例</strong><span>${esc(w.docType)} · ${esc(w.words)} · ${esc(w.style)}</span></div>
+          <div class="step2-row"><strong>已启用增强</strong><span>${esc(w.toggles.join(" / ") || "纯正文")}</span></div>
+          <div class="step2-row"><strong>目录骨架</strong><span>第 1~5 章自动按字数配比排布完成</span></div>
+        `;
+      } else if (state.mod === "ppt") {
+        const p = state.ppt;
+        title.textContent = `第 2 步 · PPT 逐页大纲已就绪（${p.theme}）`;
+        box.innerHTML = `
+          <div class="step2-row"><strong>汇报题目</strong><span>${esc(p.title)}</span></div>
+          <div class="step2-row"><strong>场合与规模</strong><span>${esc(p.scene)} · ${esc(p.scale)}</span></div>
+          <div class="step2-row"><strong>答辩辅助</strong><span>${esc(p.assists.join(" / ") || "仅正文页")}</span></div>
+          <div class="step2-row"><strong>封面署名</strong><span>${esc(p.presenter)}</span></div>
+        `;
+      } else {
+        const d = state.drawing;
+        title.textContent = `第 2 步 · 高清矢量科研图已就绪（300 DPI）`;
+        box.innerHTML = `
+          <div class="step2-row"><strong>图稿内容</strong><span>${esc(d.title)}</span></div>
+          <div class="step2-row"><strong>类型与风格</strong><span>${esc(d.kind)} · ${esc(d.palette)} · ${esc(d.layout)}</span></div>
+          <div class="step2-row"><strong>语言与详略</strong><span>${esc(d.lang)} · ${esc(d.detail)}</span></div>
+          <div class="step2-row"><strong>图题标注</strong><span>${esc(d.caption)}</span></div>
+        `;
+      }
+      document.getElementById("modal-mask").classList.add("open");
+    });
+    document.getElementById("modal-close").addEventListener("click", () => {
+      document.getElementById("modal-mask").classList.remove("open");
+    });
+    document.getElementById("modal-mask").addEventListener("click", (e) => {
+      if (e.target.id === "modal-mask") e.target.classList.remove("open");
+    });
+    render();
+  </script>
+</body>
+</html>

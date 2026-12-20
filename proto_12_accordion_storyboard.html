@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Respal 研伴 · 学术 PPT（三步分组卡 + 四连页实景故事板）</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
+    --bg-app: #f4f6fa;
+    --bg-sidebar: #f8fafc;
+    --border: #e5e7eb;
+    --border-subtle: #edf0f5;
+    --text-main: #111827;
+    --text-sec: #4b5563;
+    --text-muted: #9ca3af;
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+
+    /* Dynamic PPT Theme CSS Vars (Default: 典雅紫) */
+    --t-dark: #2e3766;
+    --t-accent: #3f4f94;
+    --t-mid: #6d82cc;
+    --t-light: #a5b8f3;
+    --t-soft: #edf1fc;
+    --t-pill-text: #2e3766;
+    --t-bar-base: #cbd5e1;
+  }
+  html, body {
+    width: 100%; height: 100%;
+    font-family: var(--font-ui);
+    background: var(--bg-app);
+    color: var(--text-main);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea, select { font-family: inherit; outline: none; }
+  button { cursor: pointer; }
+
+  .app-shell {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Left Slim Sidebar */
+  .sidebar {
+    width: 58px;
+    flex-shrink: 0;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 0 16px;
+    user-select: none;
+    z-index: 20;
+  }
+  .traffic-top {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ef6a62; }
+  .dot-y { background: #f2be4f; }
+  .dot-b { background: #6495ed; }
+
+  .brand-square {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #2b6ef6 0%, #1d4ed8 100%);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+    margin-bottom: 20px;
+    cursor: pointer;
+  }
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    align-items: center;
+  }
+  .nav-item {
+    width: 44px;
+    padding: 7px 0 6px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: #525c6b;
+    background: transparent;
+    border: none;
+    font-size: 11px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  .nav-item svg { width: 18px; height: 18px; stroke-width: 1.8; }
+  .nav-item:hover { background: #edf2f7; color: #111827; }
+  .nav-item.active { background: #e6f0ff; color: var(--primary); font-weight: 600; }
+
+  .sidebar-footer { margin-top: auto; }
+  .avatar-circle {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: #e9eef6;
+    border: 1px solid #d9e1ee;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Main Area */
+  .main-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Top Header */
+  .topbar {
+    height: 54px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 30;
+  }
+  .seg-switch {
+    display: inline-flex;
+    background: #f3f5f8;
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #64748b;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .seg-btn.active {
+    background: #ffffff;
+    color: #111827;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+
+  .stepper-5 {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: #6b7280;
+  }
+  .s5-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #6b7280;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .s5-btn:hover { color: var(--primary); background: #f3f6fc; }
+  .s5-btn.active {
+    background: #e8f0fe;
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .s5-btn.done { color: #059669; font-weight: 600; }
+  .s5-dot { color: #cbd5e1; }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .top-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid #d7dce4;
+    background: #ffffff;
+    color: #374151;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .top-btn:hover { background: #f8fafc; border-color: #b8c2d0; color: #111827; }
+
+  /* Split Workspace */
+  .split-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Left Column: Accordion Cards + Sticky CTA */
+  .left-pane {
+    width: 45.5%;
+    min-width: 420px;
+    max-width: 560px;
+    background: #fafbfd;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .left-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .step-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px 18px;
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+  .step-card.focused {
+    border: 1.5px solid #3b82f6;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 13px;
+  }
+  .card-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .circle-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1.6px solid #1e293b;
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-card.focused .circle-num {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .step-card.focused .card-title { color: #1d4ed8; }
+  .status-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #e8f0fe;
+    color: var(--primary);
+  }
+
+  /* Card 1 Inputs */
+  .topic-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid #d5dce6;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #111827;
+    background: #ffffff;
+    transition: all 0.15s;
+    margin-bottom: 12px;
+  }
+  .topic-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+  .upload-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .btn-dashed {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1.5px dashed #8bb3f8;
+    background: #f5f9ff;
+    color: #1d4ed8;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn-dashed:hover, .btn-dashed.dragover {
+    background: #e6f0ff;
+    border-color: var(--primary);
+  }
+  .btn-solid-light {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid #d7dce4;
+    background: #ffffff;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .btn-solid-light:hover { background: #f8fafc; border-color: #b8c2d0; color: #111827; }
+
+  .file-chip {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 11px;
+    border-radius: 9px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    font-size: 12px;
+    color: #047857;
+    font-weight: 500;
+  }
+  .file-chip button { border: none; background: transparent; color: #047857; font-size: 15px; padding: 0 4px; }
+
+  /* Card 2 Grid */
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+  }
+  .spec-label {
+    font-size: 12.5px;
+    color: #6b7280;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .spec-chip {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: #f1f4f8;
+    color: #4b5563;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: all 0.14s;
+  }
+  .spec-chip:hover { background: #e6ebf3; color: #111827; }
+  .spec-chip.active {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+
+  .spec-select {
+    width: 100%;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid #d5dce6;
+    background: #f5f7fa;
+    color: #111827;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .spec-select:focus { border-color: var(--primary); background: #fff; }
+
+  .style-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .style-btn {
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: #f1f4f8;
+    color: #4b5563;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .style-btn.active {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+
+  .auto-fig-btn {
+    width: 100%;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid #d5dce6;
+    background: #f3f5f8;
+    color: #4b5563;
+    font-size: 12.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .auto-fig-btn.active {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+
+  /* Card 3 Assist & Expandable Author */
+  .assist-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .mini-pill {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #f3f5f8;
+    color: #4b5563;
+    font-size: 12.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+  .mini-pill:hover { border-color: #cbd5e1; color: #111827; }
+  .mini-pill.active {
+    background: #e6f0ff;
+    border-color: #bfd7fe;
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+  .author-drawer {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #e2e8f0;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .author-drawer.open { display: grid; }
+  .author-field label {
+    display: block;
+    font-size: 11.5px;
+    color: #6b7280;
+    margin-bottom: 4px;
+  }
+  .author-field input {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid #d5dce6;
+    font-size: 12.5px;
+    color: #111827;
+  }
+  .author-field input:focus { border-color: var(--primary); }
+
+  /* Sticky Footer CTA */
+  .left-footer {
+    padding: 14px 20px;
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .cta-full {
+    width: 100%;
+    height: 44px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(180deg, #2b6ef6 0%, #2563eb 100%);
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.15s;
+  }
+  .cta-full:hover {
+    background: linear-gradient(180deg, #1d5ee6 0%, #1d4ed8 100%);
+    transform: translateY(-1px);
+  }
+
+  /* Right Column: Live 4-Slide Storyboard */
+  .right-pane {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg-app);
+    padding: 18px 22px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .preview-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .preview-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #111827;
+    padding-top: 4px;
+    white-space: nowrap;
+  }
+  .theme-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1;
+  }
+  .theme-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid #dbe1ea;
+    background: #ffffff;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .theme-pill:hover { border-color: #94a3b8; transform: translateY(-1px); }
+  .theme-pill.active {
+    background: var(--t-dark);
+    border-color: var(--t-dark);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .theme-pill.more-btn {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  /* All 10 Themes Popover */
+  .themes-popover {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 340px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+    padding: 14px;
+    display: none;
+    z-index: 60;
+  }
+  .themes-popover.show { display: block; }
+  .themes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .theme-card-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid #e5e9f2;
+    background: #fafbfd;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 500;
+    color: #1f2937;
+    transition: all 0.14s;
+  }
+  .theme-card-opt:hover { border-color: var(--primary); background: #eff6ff; }
+  .theme-card-opt.active { border-color: var(--primary); background: #dbeafe; color: #1d4ed8; font-weight: 600; }
+  .swatch-pair {
+    width: 22px; height: 22px; border-radius: 6px; overflow: hidden; display: flex; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.08);
+  }
+  .swatch-pair span { flex: 1; }
+
+  /* 2x2 Storyboard Grid */
+  .storyboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .slide-slot {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .slide-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #ffffff;
+    border-radius: 11px;
+    border: 1px solid #dce2ec;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .slide-frame:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.11);
+    border-color: var(--primary);
+  }
+  .slide-frame:hover .zoom-hint { opacity: 1; }
+  .zoom-hint {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    background: rgba(17, 24, 39, 0.78);
+    color: #ffffff;
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .slide-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #4b5563;
+    padding: 0 2px;
+  }
+  .slide-caption strong { color: #374151; font-weight: 600; }
+  .slide-caption span { color: #9ca3af; font-size: 11.5px; }
+
+  /* Slide 1: Cover */
+  .s1-wrap { display: flex; width: 100%; height: 100%; }
+  .s1-left {
+    width: 28%;
+    background: var(--t-dark);
+    color: #ffffff;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background 0.25s;
+  }
+  .s1-line { width: 18px; height: 2px; background: rgba(255,255,255,0.45); margin-bottom: 8px; }
+  .s1-en { font-size: 9px; letter-spacing: 0.8px; font-weight: 600; opacity: 0.9; line-height: 1.4; }
+  .s1-dept { font-size: 8.5px; opacity: 0.78; line-height: 1.5; }
+  .s1-right {
+    flex: 1;
+    padding: 18px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #ffffff;
+  }
+  .s1-tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--t-soft);
+    color: var(--t-pill-text);
+  }
+  .s1-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.45;
+    margin: 8px 0 auto;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .s1-footer {
+    border-top: 1px solid #edf0f5;
+    padding-top: 9px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    color: #6b7280;
+  }
+
+  /* Slide 2: Contents */
+  .s2-wrap {
+    width: 100%; height: 100%;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .s-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #f0f2f7;
+    padding-bottom: 8px;
+  }
+  .s-head-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .s-bar-accent {
+    width: 3.5px; height: 13px; border-radius: 2px; background: var(--t-dark);
+  }
+  .s-head-en { font-size: 8.5px; letter-spacing: 0.7px; color: #9ca3af; font-weight: 600; }
+  .s2-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .s2-box {
+    background: #f5f7fb;
+    border-radius: 7px;
+    border-left: 2.5px solid var(--t-mid);
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+  .s2-num { font-size: 9.5px; font-weight: 700; color: var(--t-accent); }
+  .s2-txt { font-size: 10.5px; font-weight: 600; color: #1f2937; }
+
+  /* Slide 3: Chart + Conclusion */
+  .s3-wrap {
+    width: 100%; height: 100%;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .s3-badge {
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2.5px 7px;
+    border-radius: 999px;
+    background: var(--t-soft);
+    color: var(--t-pill-text);
+  }
+  .s3-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 12px;
+    align-items: center;
+    transition: all 0.2s;
+  }
+  .s3-body.visual-focus {
+    grid-template-columns: 1.85fr 0.85fr;
+  }
+  .s3-chart-box {
+    height: 100%;
+    background: #f5f7fb;
+    border-radius: 8px;
+    padding: 8px 10px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .s3-bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 9.5px;
+    line-height: 1.5;
+    color: #374151;
+  }
+  .s3-bullet {
+    display: flex;
+    gap: 5px;
+    align-items: flex-start;
+  }
+  .s3-bullet::before {
+    content: "•";
+    color: var(--t-accent);
+    font-weight: 700;
+  }
+  .fig-ai-tag {
+    position: absolute;
+    top: 5px;
+    left: 6px;
+    font-size: 8px;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.9);
+    color: var(--t-accent);
+    border: 1px solid #e2e8f0;
+    font-weight: 600;
+  }
+
+  /* Slide 4: Closing Dark */
+  .s4-wrap {
+    width: 100%; height: 100%;
+    background: var(--t-dark);
+    color: #ffffff;
+    padding: 15px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+    transition: background 0.25s;
+  }
+  .s4-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5px;
+    opacity: 0.72;
+    letter-spacing: 0.6px;
+  }
+  .s4-center h3 { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .s4-center p { font-size: 9.5px; opacity: 0.8; }
+  .s4-bottom {
+    border-top: 1px solid rgba(255,255,255,0.16);
+    padding-top: 8px;
+    font-size: 8.5px;
+    opacity: 0.82;
+  }
+
+  /* Multi-step Overlay Views (Step 2-5 & My Decks) */
+  .full-view {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 26px;
+    background: var(--bg-app);
+  }
+  .full-view.active { display: flex; flex-direction: column; align-items: center; }
+  .full-card {
+    width: 100%;
+    max-width: 1120px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+  }
+  .full-card-head {
+    padding: 18px 24px;
+    border-bottom: 1px solid #eef1f6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fafcff;
+  }
+  .full-card-head h2 { font-size: 16px; font-weight: 700; }
+  .full-card-body { padding: 22px 24px; }
+  .full-card-foot {
+    padding: 15px 24px;
+    border-top: 1px solid #eef1f6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+  }
+
+  .extract-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .extract-item {
+    border: 1px solid #e5e9f2;
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: #fafbfd;
+  }
+  .extract-item h4 { font-size: 13px; color: var(--primary); margin-bottom: 6px; }
+  .extract-item p { font-size: 13px; color: #374151; line-height: 1.6; }
+
+  .outline-split {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+  }
+  .slide-list-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 390px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .outline-slide-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #e5e9f2;
+    background: #ffffff;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .outline-slide-row:hover { border-color: #93c5fd; }
+  .outline-slide-row.active { border-color: var(--primary); background: #eff6ff; }
+  .pg-tag {
+    font-size: 11px; font-weight: 700; color: var(--primary); background: #dbeafe; padding: 3px 7px; border-radius: 6px; min-width: 34px; text-align: center;
+  }
+  .outline-slide-row input {
+    flex: 1; border: none; background: transparent; font-size: 13px; font-weight: 600; color: #111827;
+  }
+
+  .script-editor-box {
+    border: 1px solid #e5e9f2;
+    border-radius: 12px;
+    padding: 16px;
+    background: #fafbfd;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .script-editor-box textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid #dbe1ea;
+    font-size: 13px;
+    line-height: 1.65;
+    resize: vertical;
+  }
+  .qa-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 9px;
+    padding: 11px 13px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #92400e;
+  }
+
+  /* Decks Grid (我的演示文稿) */
+  .decks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .deck-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: #fafbfd;
+    transition: all 0.15s;
+  }
+  .deck-item:hover { border-color: var(--primary); background: #ffffff; box-shadow: 0 4px 12px rgba(15,23,42,0.06); }
+  .deck-thumb {
+    width: 116px; height: 72px; border-radius: 8px; flex-shrink: 0; padding: 10px; color: #fff;
+    display: flex; flex-direction: column; justify-content: space-between; font-size: 10px; font-weight: 600;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 780px;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  }
+  .modal-head {
+    padding: 14px 20px;
+    border-bottom: 1px solid #eef1f6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-close {
+    border: none; background: transparent; font-size: 20px; color: #9ca3af; padding: 2px 7px; border-radius: 6px;
+  }
+  .modal-close:hover { background: #f3f4f6; color: #111827; }
+  .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; max-height: 78vh; overflow-y: auto; }
+  .modal-zoom-stage {
+    width: 100%;
+    aspect-ratio: 16 / 9.2;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #dce2ec;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+  .modal-zoom-stage .s1-title { font-size: 22px; }
+  .modal-zoom-stage .s1-en { font-size: 13px; }
+  .modal-zoom-stage .s1-dept, .modal-zoom-stage .s1-footer, .modal-zoom-stage .s1-tag { font-size: 13px; }
+  .modal-zoom-stage .s-head-title { font-size: 18px; }
+  .modal-zoom-stage .s2-num { font-size: 13px; }
+  .modal-zoom-stage .s2-txt { font-size: 15px; }
+  .modal-zoom-stage .s3-bullets { font-size: 14px; }
+  .modal-zoom-stage .s4-center h3 { font-size: 24px; }
+  .modal-zoom-stage .s4-center p, .modal-zoom-stage .s4-top, .modal-zoom-stage .s4-bottom { font-size: 13px; }
+
+  .project-file-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border: 1px solid #e5e9f2;
+    border-radius: 10px;
+    background: #fafbfd;
+  }
+  .project-file-row:hover { border-color: #93c5fd; background: #eff6ff; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 76px;
+    bottom: 20px;
+    background: #1e293b;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1080px) {
+    .split-body { flex-direction: column; overflow-y: auto; }
+    .left-pane { width: 100%; max-width: none; min-width: 0; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .stepper-5 { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Slim Left Rail -->
+  <aside class="sidebar">
+    <div class="traffic-top">
+      <span class="dot dot-r"></span>
+      <span class="dot dot-y"></span>
+      <span class="dot dot-b"></span>
+    </div>
+    <div class="brand-square" title="Respal 研伴" onclick="showToast('Respal 研伴 · 学术演示文稿工作台')">研</div>
+    <nav class="nav-list">
+      <button class="nav-item" onclick="showToast('当前原型聚焦「学术 PPT」模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V9.5z"/></svg>
+        <span>主页</span>
+      </button>
+      <button class="nav-item" onclick="showToast('文献阅读模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15a1.5 1.5 0 0 0-1.5-1.5h-6A2.5 2.5 0 0 0 2 21V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 1 22 21V5.5z"/></svg>
+        <span>阅读</span>
+      </button>
+      <button class="nav-item active" onclick="switchTopTab('create')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="14" rx="2"/><polygon points="10,8 15,11 10,14" fill="currentColor" stroke="none"/></svg>
+        <span>PPT</span>
+      </button>
+      <button class="nav-item" onclick="showToast('论文写作模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h12M4 10h8M4 14h6"/><path d="M16.5 12.5l3 3-6.5 6.5H10v-3l6.5-6.5z"/></svg>
+        <span>写作</span>
+      </button>
+      <button class="nav-item" onclick="showToast('基金申报模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 3l9 7H3l9-7z"/></svg>
+        <span>基金</span>
+      </button>
+      <button class="nav-item" onclick="showToast('科研绘图模块')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18.5 3.5a2.12 2.12 0 0 1 3 3L11 17l-4 1 1-4L18.5 3.5z"/><path d="M6 20c-1.5 0-2.5-.8-2.5-2 0-1.2 1-2 2.5-2"/></svg>
+        <span>绘图</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar-circle" title="林知行">林</div>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="main-wrap">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="seg-switch">
+        <button class="seg-btn active" id="tabCreate" onclick="switchTopTab('create')">新建制作</button>
+        <button class="seg-btn" id="tabMyDecks" onclick="switchTopTab('decks')">我的演示文稿 (4)</button>
+      </div>
+
+      <div class="stepper-5" id="topStepper5">
+        <button class="s5-btn active" id="s5_1" onclick="goStep(1)">1 选资料与模板</button>
+        <span class="s5-dot">·</span>
+        <button class="s5-btn" id="s5_2" onclick="goStep(2)">2 读资料</button>
+        <span class="s5-dot">·</span>
+        <button class="s5-btn" id="s5_3" onclick="goStep(3)">3 确认大纲</button>
+        <span class="s5-dot">·</span>
+        <button class="s5-btn" id="s5_4" onclick="goStep(4)">4 确认模板</button>
+        <span class="s5-dot">·</span>
+        <button class="s5-btn" id="s5_5" onclick="goStep(5)">5 生成</button>
+      </div>
+
+      <div class="topbar-right">
+        <button class="top-btn" onclick="openPptxModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 17v-5M9.5 14.5L12 12l2.5 2.5"/></svg>
+          <span>上传学校 .pptx</span>
+        </button>
+        <button class="top-btn" onclick="openProjectFilesModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>项目文件</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- STEP 1: Split Accordion + 4-Slide Storyboard -->
+    <div class="split-body" id="viewStep1">
+      <!-- Left Accordion Column -->
+      <section class="left-pane">
+        <div class="left-scroll">
+          <!-- Card 1 -->
+          <div class="step-card focused" id="card1" onclick="focusCard(1)">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="circle-num">1</span>
+                <span class="card-title">主题与论文资料</span>
+              </div>
+              <span class="status-pill">当前步骤</span>
+            </div>
+            <input type="text" class="topic-input" id="topicInput"
+              placeholder="输入答辩题目..."
+              oninput="onTopicInput(this.value)">
+            <div class="upload-btn-row">
+              <button class="btn-dashed" id="paperUploadBtn" onclick="openPaperUploadModal()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                <span>上传论文 Word / PDF</span>
+              </button>
+              <button class="btn-solid-light" onclick="openProjectFilesModal()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <span>从项目文件选</span>
+              </button>
+            </div>
+            <div id="attachedPaperSlot"></div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="step-card" id="card2" onclick="focusCard(2)">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="circle-num">2</span>
+                <span class="card-title">汇报规格（4 项核心）</span>
+              </div>
+            </div>
+            <div class="spec-grid">
+              <div>
+                <div class="spec-label">汇报场合</div>
+                <div class="chip-wrap" id="occasionChips">
+                  <button class="spec-chip active" data-occ="defense" onclick="setOccasion('defense')">学位答辩</button>
+                  <button class="spec-chip" data-occ="group" onclick="setOccasion('group')">组会</button>
+                  <button class="spec-chip" data-occ="grant" onclick="setOccasion('grant')">基金</button>
+                  <button class="spec-chip" data-occ="conf" onclick="setOccasion('conf')">会议</button>
+                </div>
+              </div>
+              <div>
+                <div class="spec-label">时长与页数</div>
+                <select class="spec-select" id="durationSelect" onchange="setDuration(this.value)">
+                  <option value="8">10 分钟 · 8 页</option>
+                  <option value="12" selected>15 分钟 · 12 页</option>
+                  <option value="16">20 分钟 · 16 页</option>
+                  <option value="20">30 分钟 · 20 页</option>
+                </select>
+              </div>
+              <div>
+                <div class="spec-label">排版风格</div>
+                <div class="style-pair">
+                  <button class="style-btn" id="styleVisual" onclick="setLayoutStyle('visual')">字少图大</button>
+                  <button class="style-btn active" id="styleBalanced" onclick="setLayoutStyle('balanced')">图文均衡</button>
+                </div>
+              </div>
+              <div>
+                <div class="spec-label">智能配图</div>
+                <button class="auto-fig-btn active" id="btnAutoFig" onclick="toggleAutoFig()">
+                  <span id="autoFigText">自动配学术插图 ✓</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="step-card" id="card3" onclick="focusCard(3)">
+            <div class="card-head" style="margin-bottom:10px;">
+              <div class="card-title-wrap">
+                <span class="circle-num">3</span>
+                <span class="card-title">封面署名与答辩辅助</span>
+              </div>
+            </div>
+            <div class="assist-pills">
+              <button class="mini-pill active" id="pillNotes" onclick="toggleAssist('notes', this)">每页演讲稿 ✓</button>
+              <button class="mini-pill active" id="pillQA" onclick="toggleAssist('qa', this)">预测评委提问 ✓</button>
+              <button class="mini-pill" id="pillAuthorToggle" onclick="toggleAuthorDrawer(event)">填写汇报人/导师 ▾</button>
+            </div>
+            <div class="author-drawer" id="authorDrawer">
+              <div class="author-field">
+                <label>汇报人</label>
+                <input type="text" id="inPresenter" value="林知行" oninput="state.presenter=this.value; renderSlides();">
+              </div>
+              <div class="author-field">
+                <label>指导教师</label>
+                <input type="text" id="inAdvisor" value="张教授" oninput="state.advisor=this.value; renderSlides();">
+              </div>
+              <div class="author-field">
+                <label>届别与专业</label>
+                <input type="text" id="inDept" value="2025 届硕士 · 计算机科学与技术" oninput="state.dept=this.value; renderSlides();">
+              </div>
+              <div class="author-field">
+                <label>汇报日期</label>
+                <input type="text" id="inDate" value="2025年5月" oninput="state.date=this.value; renderSlides();">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="left-footer">
+          <button class="cta-full" onclick="goStep(2)">
+            <span>下一步：解读资料并准备大纲</span>
+            <span>→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Storyboard Column -->
+      <section class="right-pane">
+        <div class="preview-top">
+          <div class="preview-heading">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="12" cy="11" r="2.5"/></svg>
+            <span>实时 4 页成品样片预览</span>
+          </div>
+          <div class="theme-bar" id="themeBar"></div>
+
+          <!-- All 10 Themes Popover -->
+          <div class="themes-popover" id="allThemesPop">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:13px;">全部 10 套学术答辩主题</strong>
+              <span style="font-size:11.5px; color:#6b7280;">点击即时预览 4 连页</span>
+            </div>
+            <div class="themes-grid" id="allThemesGrid"></div>
+          </div>
+        </div>
+
+        <!-- 2x2 Storyboard -->
+        <div class="storyboard-grid">
+          <!-- P1 Cover -->
+          <div class="slide-slot">
+            <div class="slide-frame" id="slideP1" onclick="openSlideZoom(0)"></div>
+            <div class="slide-caption">
+              <strong>P1 封面页</strong>
+              <span id="capP1">16:9 · 典雅紫</span>
+            </div>
+          </div>
+          <!-- P2 Contents -->
+          <div class="slide-slot">
+            <div class="slide-frame" id="slideP2" onclick="openSlideZoom(1)"></div>
+            <div class="slide-caption">
+              <strong>P2 目录与背景</strong>
+              <span>结构化四栏</span>
+            </div>
+          </div>
+          <!-- P6 Chart -->
+          <div class="slide-slot">
+            <div class="slide-frame" id="slideP6" onclick="openSlideZoom(2)"></div>
+            <div class="slide-caption">
+              <strong id="labelP6">P6 核心数据图表页</strong>
+              <span id="capP6">图表 + 结论</span>
+            </div>
+          </div>
+          <!-- P12 Closing -->
+          <div class="slide-slot">
+            <div class="slide-frame" id="slideP12" onclick="openSlideZoom(3)"></div>
+            <div class="slide-caption">
+              <strong id="labelP12">P12 结论与致谢页</strong>
+              <span>深色收尾</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- STEP 2-5 Interactive Views -->
+    <div class="full-view" id="viewStep2">
+      <div class="full-card">
+        <div class="full-card-head">
+          <div>
+            <h2>步骤 2：论文资料核心要点已解读</h2>
+            <p style="font-size:12.5px; color:#6b7280; margin-top:3px;" id="step2SummaryText">已围绕答辩题目自动提炼 4 大汇报核心模块，确认后即可生成逐页大纲</p>
+          </div>
+          <span class="status-pill">解析完成 · 准确率校验通过</span>
+        </div>
+        <div class="full-card-body">
+          <div class="extract-grid" id="extractCards"></div>
+        </div>
+        <div class="full-card-foot">
+          <button class="top-btn" onclick="goStep(1)">← 返回上一步修改配置</button>
+          <button class="cta-full" style="width:auto; padding:0 24px;" onclick="goStep(3)">下一步：进入逐页大纲与演讲稿 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="full-view" id="viewStep3">
+      <div class="full-card">
+        <div class="full-card-head">
+          <div>
+            <h2 id="step3Title">步骤 3：确认逐页大纲、演讲稿与评委提问</h2>
+            <p style="font-size:12.5px; color:#6b7280; margin-top:3px;">点击左侧任意页码即可直接修改页标题与配套演讲稿</p>
+          </div>
+          <span class="status-pill" id="step3Badge">12 页 · 预计演讲 15 分钟</span>
+        </div>
+        <div class="full-card-body">
+          <div class="outline-split">
+            <div class="slide-list-nav" id="deckOutlineList"></div>
+            <div class="script-editor-box">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:13.5px; color:#111827;" id="editingSlideLabel">P1 封面页 · 演讲稿</strong>
+                <span style="font-size:11.5px; color:#6b7280;">约 120 字 · 建议语速 45 秒</span>
+              </div>
+              <textarea id="editingScriptArea" oninput="saveActiveScript(this.value)"></textarea>
+              <div class="qa-box" id="editingQaBox"></div>
+            </div>
+          </div>
+        </div>
+        <div class="full-card-foot">
+          <button class="top-btn" onclick="goStep(2)">← 返回资料解读</button>
+          <div style="display:flex; gap:10px;">
+            <button class="top-btn" onclick="goStep(1)">返回换主题配色</button>
+            <button class="cta-full" style="width:auto; padding:0 24px;" onclick="goStep(5)">一键生成完整可编辑 PPTX →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="full-view" id="viewStep5">
+      <div class="full-card">
+        <div class="full-card-head">
+          <div>
+            <h2 id="step5Title">演示文稿已生成完毕</h2>
+            <p style="font-size:12.5px; color:#6b7280; margin-top:3px;" id="step5Meta">16:9 宽屏矢量排版 · 支持 PowerPoint / WPS 原生改字与图表编辑</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="top-btn" onclick="openSlideZoom(0)">全屏预览放映</button>
+            <button class="cta-full" style="width:auto; height:36px; padding:0 18px; font-size:13px;" onclick="exportPptx()">下载 .pptx 演示文稿</button>
+          </div>
+        </div>
+        <div class="full-card-body">
+          <div class="storyboard-grid" id="finalPreviewGrid"></div>
+        </div>
+        <div class="full-card-foot">
+          <button class="top-btn" onclick="goStep(3)">← 返回微调大纲</button>
+          <button class="top-btn" onclick="goStep(1)">回到第 1 步新建/修改</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY DECKS TAB -->
+    <div class="full-view" id="viewMyDecks">
+      <div class="full-card">
+        <div class="full-card-head">
+          <div>
+            <h2>我的演示文稿 (4)</h2>
+            <p style="font-size:12.5px; color:#6b7280; margin-top:3px;">点击任意历史文稿即可载入主题、署名与配色到实时故事板</p>
+          </div>
+          <button class="cta-full" style="width:auto; height:36px; padding:0 16px; font-size:13px;" onclick="switchTopTab('create')">+ 新建制作</button>
+        </div>
+        <div class="full-card-body">
+          <div class="decks-grid" id="savedDecksGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide Zoom Modal -->
+<div class="modal-backdrop" id="zoomModal" onclick="if(event.target===this) closeModals()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <strong style="font-size:15px;" id="zoomSlideTitle">P1 封面页</strong>
+        <span class="status-pill" id="zoomThemeTag">16:9 · 典雅紫</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="top-btn" style="padding:4px 10px;" onclick="navZoom(-1)">← 上一页</button>
+        <button class="top-btn" style="padding:4px 10px;" onclick="navZoom(1)">下一页 →</button>
+        <button class="modal-close" onclick="closeModals()">×</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-zoom-stage" id="zoomSlideStage"></div>
+      <div id="zoomNotesSection" style="background:#f8fafc; border:1px solid #e5e9f2; border-radius:10px; padding:12px 14px;">
+        <div style="font-size:12px; font-weight:700; color:#2563eb; margin-bottom:5px;">本页演讲稿（可直接修改）</div>
+        <textarea id="zoomNotesInput" style="width:100%; border:none; background:transparent; font-size:13px; line-height:1.6; color:#374151; min-height:58px; resize:none;" oninput="updateZoomNote(this.value)"></textarea>
+      </div>
+      <div class="qa-box" id="zoomQaSection"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Paper Upload / School PPTX / Project Files Modal -->
+<div class="modal-backdrop" id="fileModal" onclick="if(event.target===this) closeModals()">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="modal-head">
+      <strong style="font-size:15px;" id="fileModalTitle">选择论文文件</strong>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body" id="fileModalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl">
+  <span style="color:#60a5fa;">●</span>
+  <span id="toastMsg">操作完成</span>
+</div>
+
+<script>
+  const THEMES = [
+    { id: 'purple', name: '典雅紫', dark: '#2e3766', accent: '#3f4f94', mid: '#6d82cc', light: '#a5b8f3', soft: '#edf1fc', pill: '#2e3766' },
+    { id: 'crimson', name: '沉稳绛红', dark: '#731c2c', accent: '#99263b', mid: '#c45b6e', light: '#e5a4b0', soft: '#fdf0f2', pill: '#731c2c' },
+    { id: 'bluegold', name: '典雅蓝金', dark: '#17325c', accent: '#b78b2a', mid: '#3b6cb0', light: '#9cbbe6', soft: '#eef3fb', pill: '#17325c' },
+    { id: 'forest', name: '极简墨绿', dark: '#183f31', accent: '#276749', mid: '#489371', light: '#9bd1b7', soft: '#ebf7f1', pill: '#183f31' },
+    { id: 'morandi', name: '莫兰迪雾蓝', dark: '#46627a', accent: '#5a7d9a', mid: '#82a2bd', light: '#b8cde0', soft: '#eff4f8', pill: '#3b5469' },
+    { id: 'zju', name: '浙大求是蓝', dark: '#003f88', accent: '#1d5bbf', mid: '#4e88de', light: '#a3c4f3', soft: '#e9f2ff', pill: '#003f88' },
+    { id: 'thu', name: '清华紫韵', dark: '#5c146b', accent: '#832996', mid: '#ab63ba', light: '#d6ade0', soft: '#f7eef9', pill: '#5c146b' },
+    { id: 'pku', name: '北大燕园红', dark: '#8b0012', accent: '#b01c2e', mid: '#d15a68', light: '#ebb0b7', soft: '#fdeff1', pill: '#8b0012' },
+    { id: 'slate', name: '学术极简灰', dark: '#27303f', accent: '#475569', mid: '#64748b', light: '#cbd5e1', soft: '#f1f5f9', pill: '#27303f' },
+    { id: 'ocean', name: '深海科研蓝', dark: '#0f2f4f', accent: '#0284c7', mid: '#38bdf8', light: '#bae6fd', soft: '#ecfeff', pill: '#0f2f4f' }
+  ];
+
+  const OCCASIONS = {
+    defense: {
+      label: '硕士学位论文答辩', en: 'THESIS\nDEFENSE',
+      toc: ['研究背景与意义', '核心建模方法', '实验验证与对比', '结论与未来展望'],
+      closing: '感谢各位老师聆听 · 敬请批评指正',
+      footer: '✓ 核心指标达成  ·  欢迎提问交流'
+    },
+    group: {
+      label: '课题组学术周报', en: 'LAB GROUP\nSEMINAR',
+      toc: ['本周研究进展', '消融实验结果', '遇到的问题与定位', '下周迭代计划'],
+      closing: '本周进展汇报完毕 · 请各位老师同学指正',
+      footer: '✓ 阶段实验复现  ·  欢迎讨论建议'
+    },
+    grant: {
+      label: '科研基金项目申报', en: 'GRANT\nPROPOSAL',
+      toc: ['立项依据与科学问题', '研究内容与技术路线', '特色创新与工作基础', '预期成果与经费预算'],
+      closing: '感谢评审专家审阅 · 恳请批评指导',
+      footer: '✓ 目标清晰可行  ·  期待各位专家垂询'
+    },
+    conf: {
+      label: '学术会议口头报告', en: 'CONFERENCE\nORAL TALK',
+      toc: ['Motivation & Gap', 'Proposed Framework', 'Benchmarks & Ablation', 'Takeaways & Impact'],
+      closing: 'Thank You for Listening · Q&A Session',
+      footer: '✓ Code & Data Reproducible  ·  Questions Welcome'
+    }
+  };
+
+  const PROJECT_FILES = [
+    { name: '多尺度异构数据驱动的复杂系统建模与优化研究.docx', pages: '68 页 · 3.2 MB', topic: '多尺度异构数据驱动的复杂系统建模与优化研究', metric: '准确率提升 18.4%' },
+    { name: '多源遥感影像在区域土壤重金属风险评估中的应用.pdf', pages: '52 页 · 4.8 MB', topic: '多源遥感影像在区域土壤重金属风险评估中的应用研究', metric: 'R² 提升至 0.914' },
+    { name: '基于图神经网络的城市交通流时空预测模型研究.docx', pages: '61 页 · 2.7 MB', topic: '基于图神经网络的城市交通流时空预测模型研究', metric: 'MAE 降低 21.6%' }
+  ];
+
+  const SAVED_DECKS = [
+    { title: '多尺度异构数据驱动的复杂系统建模与优化研究', occ: 'defense', pages: 12, theme: 'purple', date: '2025-05-12', presenter: '林知行', advisor: '张教授' },
+    { title: '多源遥感土壤重金属反演中期检查汇报', occ: 'group', pages: 12, theme: 'forest', date: '2025-04-28', presenter: '林知行', advisor: '陈教授' },
+    { title: '国家自然科学基金青年项目：跨模态遥感机理建模', occ: 'grant', pages: 16, theme: 'crimson', date: '2025-03-19', presenter: '林知行', advisor: '张教授' },
+    { title: 'IEEE ICDE Oral: Spatio-Temporal Graph Optimization', occ: 'conf', pages: 8, theme: 'bluegold', date: '2025-02-06', presenter: '林知行', advisor: '张教授' }
+  ];
+
+  const state = {
+    topTab: 'create',
+    step: 1,
+    topic: '',
+    defaultTopic: '多尺度异构数据驱动的复杂系统建模与优化研究',
+    attachedPaper: null,
+    occasion: 'defense',
+    pages: 12,
+    layoutStyle: 'balanced',
+    autoFig: true,
+    notes: true,
+    qa: true,
+    presenter: '林知行',
+    advisor: '张教授',
+    dept: '2025 届硕士 · 计算机科学与技术',
+    date: '2025年5月',
+    themeId: 'purple',
+    metricBadge: '准确率提升 18.4%',
+    zoomIndex: 0,
+    activeOutlineIdx: 0,
+    customThemes: [],
+    slideNotes: [
+      '各位评审老师上午好！我是来自计算机科学与技术专业的林知行，今天我汇报的题目是《多尺度异构数据驱动的复杂系统建模与优化研究》，指导教师是张教授。下面我将从研究背景、建模方法、实验对比与结论四个部分展开汇报。',
+      '本次汇报共分为四个核心章节：首先梳理复杂系统多源异构建模的现实瓶颈；其次介绍本文提出的跨尺度特征融合架构；第三部分展示多组消融与基线对比实验；最后总结主要贡献与未来工作。',
+      '在核心消融实验中可以看到，引入跨尺度注意力和异构对齐模块后，本文方法（Ours）相比 Base 基线模型准确率提升了 18.4%，同时在边缘设备上的推理延迟稳定控制在 12.3 毫秒以内，兼顾了精度与效率。',
+      '以上就是我今天的全部汇报内容，核心性能指标均已达成并完成了可复现验证。衷心感谢各位评审老师的耐心聆听，恳请各位老师批评指正！'
+    ],
+    slideQAs: [
+      '评委可能追问：你的研究题目聚焦“多尺度异构数据”，在具体实验场景中，不同尺度数据的采样频率差异是如何统一对齐的？',
+      '评委可能追问：相比现有文献中的双流融合结构，本文方法在计算复杂度上是否有明显增加？',
+      '评委可能追问：图中的 18.4% 提升是在单个公开数据集上的表现吗？在噪声干扰或小样本场景下模型是否依然稳健？',
+      '评委可能追问：如果将这套建模优化框架迁移到真实工业在线监测场景，目前最大的落地瓶颈是什么？'
+    ],
+    outlineSlides: []
+  };
+
+  function getTheme() {
+    var all = THEMES.concat(state.customThemes);
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].id === state.themeId) return all[i];
+    }
+    return THEMES[0];
+  }
+
+  function applyThemeVars() {
+    var t = getTheme();
+    var root = document.documentElement;
+    root.style.setProperty('--t-dark', t.dark);
+    root.style.setProperty('--t-accent', t.accent);
+    root.style.setProperty('--t-mid', t.mid);
+    root.style.setProperty('--t-light', t.light);
+    root.style.setProperty('--t-soft', t.soft);
+    root.style.setProperty('--t-pill-text', t.pill);
+  }
+
+  function renderThemeBar() {
+    var topFive = THEMES.slice(0, 5).concat(state.customThemes);
+    var html = topFive.map(function(t) {
+      var active = t.id === state.themeId;
+      return '<button class="theme-pill' + (active ? ' active' : '') + '" onclick="selectTheme(\'' + t.id + '\')">' +
+        t.name + (active ? ' ✓' : '') +
+      '</button>';
+    }).join('');
+    html += '<button class="theme-pill more-btn" onclick="toggleAllThemes(event)">全部 10 套</button>';
+    document.getElementById('themeBar').innerHTML = html;
+
+    var all = THEMES.concat(state.customThemes);
+    document.getElementById('allThemesGrid').innerHTML = all.map(function(t) {
+      var active = t.id === state.themeId ? ' active' : '';
+      return '<button class="theme-card-opt' + active + '" onclick="selectTheme(\'' + t.id + '\');closeAllThemesPop();">' +
+        '<span class="swatch-pair"><span style="background:' + t.dark + '"></span><span style="background:' + t.mid + '"></span></span>' +
+        '<span>' + t.name + '</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function toggleAllThemes(e) {
+    e.stopPropagation();
+    document.getElementById('allThemesPop').classList.toggle('show');
+  }
+  function closeAllThemesPop() {
+    document.getElementById('allThemesPop').classList.remove('show');
+  }
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('#allThemesPop') && !e.target.closest('.more-btn')) closeAllThemesPop();
+  });
+
+  function selectTheme(id) {
+    state.themeId = id;
+    applyThemeVars();
+    renderThemeBar();
+    renderSlides();
+    showToast('已切换全部样片主题为「' + getTheme().name + '」');
+  }
+
+  function buildSlideHTML(idx) {
+    var title = state.topic.trim() || state.defaultTopic;
+    var occ = OCCASIONS[state.occasion];
+    var t = getTheme();
+    var pMid = Math.max(4, Math.round(state.pages / 2));
+
+    if (idx === 0) {
+      return '<div class="s1-wrap">' +
+        '<div class="s1-left">' +
+          '<div><div class="s1-line"></div><div class="s1-en">' + occ.en.replace('\n', '<br>') + '</div></div>' +
+          '<div class="s1-dept">' + state.dept.replace('·', '<br>') + '</div>' +
+        '</div>' +
+        '<div class="s1-right">' +
+          '<span class="s1-tag">' + occ.label + '</span>' +
+          '<div class="s1-title">' + title + '</div>' +
+          '<div class="s1-footer"><span>汇报人：' + state.presenter + '</span><span>导师：' + state.advisor + '</span></div>' +
+        '</div>' +
+      '</div><span class="zoom-hint">点击放大 & 查看演讲稿</span>';
+    }
+    if (idx === 1) {
+      var boxes = occ.toc.map(function(txt, i) {
+        return '<div class="s2-box"><span class="s2-num">0' + (i + 1) + '</span><span class="s2-txt">' + txt + '</span></div>';
+      }).join('');
+      return '<div class="s2-wrap">' +
+        '<div class="s-head-row">' +
+          '<div class="s-head-title"><span class="s-bar-accent"></span><span>目录与研究背景</span></div>' +
+          '<span class="s-head-en">CONTENTS</span>' +
+        '</div>' +
+        '<div class="s2-grid">' + boxes + '</div>' +
+      '</div><span class="zoom-hint">点击放大 & 查看演讲稿</span>';
+    }
+    if (idx === 2) {
+      var visualCls = state.layoutStyle === 'visual' ? ' visual-focus' : '';
+      var figTag = state.autoFig ? '<span class="fig-ai-tag">智能矢量图表</span>' : '';
+      var bullets = state.layoutStyle === 'visual'
+        ? '<div class="s3-bullet"><span>跨尺度融合精度 +18.4%</span></div><div class="s3-bullet"><span>延迟 12.3ms</span></div>'
+        : '<div class="s3-bullet"><span>跨尺度特征融合显著降低长尾误差</span></div><div class="s3-bullet"><span>推理延迟控制在 12.3ms 以内</span></div>';
+      return '<div class="s3-wrap">' +
+        '<div class="s-head-row">' +
+          '<div class="s-head-title"><span class="s-bar-accent"></span><span>多模型消融实验对比</span></div>' +
+          '<span class="s3-badge">' + state.metricBadge + '</span>' +
+        '</div>' +
+        '<div class="s3-body' + visualCls + '">' +
+          '<div class="s3-chart-box">' + figTag +
+            '<svg width="100%" height="100%" viewBox="0 0 180 105">' +
+              '<rect x="14" y="54" width="28" height="32" rx="4" fill="#cbd5e1"/>' +
+              '<rect x="54" y="40" width="28" height="46" rx="4" fill="' + t.light + '"/>' +
+              '<rect x="94" y="28" width="28" height="58" rx="4" fill="' + t.mid + '"/>' +
+              '<rect x="134" y="14" width="28" height="72" rx="4" fill="' + t.dark + '"/>' +
+              '<text x="28" y="99" text-anchor="middle" font-size="9" fill="#64748b">Base</text>' +
+              '<text x="68" y="99" text-anchor="middle" font-size="9" fill="#64748b">M1</text>' +
+              '<text x="108" y="99" text-anchor="middle" font-size="9" fill="#64748b">M2</text>' +
+              '<text x="148" y="99" text-anchor="middle" font-size="9" font-weight="700" fill="' + t.dark + '">Ours</text>' +
+            '</svg>' +
+          '</div>' +
+          '<div class="s3-bullets">' + bullets + '</div>' +
+        '</div>' +
+      '</div><span class="zoom-hint">点击放大 & 查看演讲稿</span>';
+    }
+    return '<div class="s4-wrap">' +
+      '<div class="s4-top"><span>CONCLUSION &amp; Q&amp;A</span><span>P' + state.pages + ' / ' + state.pages + '</span></div>' +
+      '<div class="s4-center"><h3>' + occ.closing + '</h3><p>汇报人：' + state.presenter + ' · ' + state.date + '</p></div>' +
+      '<div class="s4-bottom">' + occ.footer + '</div>' +
+    '</div><span class="zoom-hint">点击放大 & 查看演讲稿</span>';
+  }
+
+  function renderSlides() {
+    var t = getTheme();
+    var pMid = Math.max(4, Math.round(state.pages / 2));
+    document.getElementById('slideP1').innerHTML = buildSlideHTML(0);
+    document.getElementById('slideP2').innerHTML = buildSlideHTML(1);
+    document.getElementById('slideP6').innerHTML = buildSlideHTML(2);
+    document.getElementById('slideP12').innerHTML = buildSlideHTML(3);
+    document.getElementById('capP1').textContent = '16:9 · ' + t.name;
+    document.getElementById('labelP6').textContent = 'P' + pMid + ' 核心数据图表页';
+    document.getElementById('capP6').textContent = state.layoutStyle === 'visual' ? '大图聚焦版' : '图表 + 结论';
+    document.getElementById('labelP12').textContent = 'P' + state.pages + ' 结论与致谢页';
+  }
+
+  function focusCard(num) {
+    for (var i = 1; i <= 3; i++) {
+      document.getElementById('card' + i).classList.toggle('focused', i === num);
+    }
+  }
+
+  function onTopicInput(val) {
+    state.topic = val;
+    renderSlides();
+  }
+
+  function setOccasion(occ) {
+    state.occasion = occ;
+    var chips = document.querySelectorAll('#occasionChips .spec-chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('active', chips[i].getAttribute('data-occ') === occ);
+    }
+    renderSlides();
+    showToast('已切换汇报场合为「' + OCCASIONS[occ].label + '」，样片结构已同步');
+  }
+
+  function setDuration(val) {
+    state.pages = parseInt(val, 10);
+    renderSlides();
+    showToast('汇报规模已调整为 ' + state.pages + ' 页，页码已同步更新');
+  }
+
+  function setLayoutStyle(st) {
+    state.layoutStyle = st;
+    document.getElementById('styleVisual').classList.toggle('active', st === 'visual');
+    document.getElementById('styleBalanced').classList.toggle('active', st === 'balanced');
+    renderSlides();
+    showToast('排版风格已切换为「' + (st === 'visual' ? '字少图大' : '图文均衡') + '」');
+  }
+
+  function toggleAutoFig() {
+    state.autoFig = !state.autoFig;
+    var btn = document.getElementById('btnAutoFig');
+    btn.classList.toggle('active', state.autoFig);
+    document.getElementById('autoFigText').textContent = state.autoFig ? '自动配学术插图 ✓' : '纯文字图表模式';
+    renderSlides();
+    showToast(state.autoFig ? '已开启智能学术插图配图' : '已关闭自动配图');
+  }
+
+  function toggleAssist(key, el) {
+    state[key] = !state[key];
+    el.classList.toggle('active', state[key]);
+    if (key === 'notes') el.textContent = state.notes ? '每页演讲稿 ✓' : '每页演讲稿';
+    if (key === 'qa') el.textContent = state.qa ? '预测评委提问 ✓' : '预测评委提问';
+    showToast((state[key] ? '已开启' : '已关闭') + (key === 'notes' ? '每页逐字演讲稿' : '评委高频提问预测'));
+  }
+
+  function toggleAuthorDrawer(e) {
+    e.stopPropagation();
+    var dr = document.getElementById('authorDrawer');
+    var isOpen = dr.classList.toggle('open');
+    document.getElementById('pillAuthorToggle').textContent = isOpen ? '收起汇报人/导师 ▴' : '填写汇报人/导师 ▾';
+    document.getElementById('pillAuthorToggle').classList.toggle('active', isOpen);
+  }
+
+  /* Slide Zoom Modal */
+  function openSlideZoom(idx) {
+    state.zoomIndex = idx;
+    renderZoomModal();
+    document.getElementById('zoomModal').classList.add('show');
+  }
+
+  function navZoom(delta) {
+    state.zoomIndex = (state.zoomIndex + delta + 4) % 4;
+    renderZoomModal();
+  }
+
+  function renderZoomModal() {
+    var pMid = Math.max(4, Math.round(state.pages / 2));
+    var names = ['P1 封面页', 'P2 目录与背景', 'P' + pMid + ' 核心数据图表页', 'P' + state.pages + ' 结论与致谢页'];
+    document.getElementById('zoomSlideTitle').textContent = names[state.zoomIndex];
+    document.getElementById('zoomThemeTag').textContent = '16:9 · ' + getTheme().name;
+    document.getElementById('zoomSlideStage').innerHTML = buildSlideHTML(state.zoomIndex);
+    var notesSec = document.getElementById('zoomNotesSection');
+    notesSec.style.display = state.notes ? 'block' : 'none';
+    document.getElementById('zoomNotesInput').value = state.slideNotes[state.zoomIndex];
+    var qaSec = document.getElementById('zoomQaSection');
+    qaSec.style.display = state.qa ? 'block' : 'none';
+    qaSec.innerHTML = '<strong>答辩辅助 · 预测评委高频提问：</strong><br>' + state.slideQAs[state.zoomIndex];
+  }
+
+  function updateZoomNote(val) {
+    state.slideNotes[state.zoomIndex] = val;
+  }
+
+  /* Modals for Upload / Project Files / School PPTX */
+  function openPaperUploadModal() {
+    document.getElementById('fileModalTitle').textContent = '上传论文 Word / PDF 提取汇报内容';
+    document.getElementById('fileModalBody').innerHTML =
+      '<div style="border:2px dashed #93c5fd; border-radius:12px; padding:26px; text-align:center; background:#f5f9ff; cursor:pointer;" onclick="document.getElementById(\'realPaperFile\').click()">' +
+        '<div style="font-size:14px; font-weight:600; color:#1d4ed8;">点击选择本地 Word / PDF 论文文件</div>' +
+        '<div style="font-size:12px; color:#6b7280; margin-top:5px;">自动抽取标题、章节逻辑、关键实验表格与核心结论</div>' +
+        '<input type="file" id="realPaperFile" style="display:none" accept=".doc,.docx,.pdf" onchange="handleRealPaper(this)">' +
+      '</div>' +
+      '<div class="project-file-row">' +
+        '<div><div style="font-size:13px;font-weight:600;">快速体验：一键导入示例硕士论文.docx</div><div style="font-size:11.5px;color:#6b7280;">多尺度异构数据驱动的复杂系统建模与优化研究.docx</div></div>' +
+        '<button class="top-btn" style="background:#2563eb;color:#fff;border-color:#2563eb;" onclick="attachPaper(0)">导入示例</button>' +
+      '</div>';
+    document.getElementById('fileModal').classList.add('show');
+  }
+
+  function handleRealPaper(input) {
+    if (!input.files || !input.files[0]) return;
+    var fname = input.files[0].name;
+    var titleGuess = fname.replace(/\.[^.]+$/, '');
+    state.attachedPaper = fname;
+    state.topic = titleGuess;
+    document.getElementById('topicInput').value = titleGuess;
+    renderAttachedPaper();
+    renderSlides();
+    closeModals();
+    showToast('已解析论文《' + fname + '》并更新故事板');
+  }
+
+  function openProjectFilesModal() {
+    document.getElementById('fileModalTitle').textContent = '从 Respal 项目文件选择论文';
+    document.getElementById('fileModalBody').innerHTML = PROJECT_FILES.map(function(f, idx) {
+      return '<div class="project-file-row">' +
+        '<div><div style="font-size:13px;font-weight:600;color:#111827;">' + f.name + '</div><div style="font-size:11.5px;color:#6b7280;">' + f.pages + ' · 核心亮点：' + f.metric + '</div></div>' +
+        '<button class="top-btn" style="background:#eff6ff;color:#2563eb;border-color:#bfdbfe;" onclick="attachPaper(' + idx + ')">选用此文件</button>' +
+      '</div>';
+    }).join('');
+    document.getElementById('fileModal').classList.add('show');
+  }
+
+  function attachPaper(idx) {
+    var f = PROJECT_FILES[idx];
+    state.attachedPaper = f.name;
+    state.topic = f.topic;
+    state.metricBadge = f.metric;
+    document.getElementById('topicInput').value = f.topic;
+    renderAttachedPaper();
+    renderSlides();
+    closeModals();
+    showToast('已关联论文「' + f.name + '」，4 页样片内容已同步更新');
+  }
+
+  function renderAttachedPaper() {
+    var slot = document.getElementById('attachedPaperSlot');
+    if (!state.attachedPaper) { slot.innerHTML = ''; return; }
+    slot.innerHTML = '<div class="file-chip"><span>✓ 已关联论文：' + state.attachedPaper + '</span><button onclick="state.attachedPaper=null;renderAttachedPaper();">×</button></div>';
+  }
+
+  function openPptxModal() {
+    document.getElementById('fileModalTitle').textContent = '上传学校官方答辩 .pptx 母版';
+    document.getElementById('fileModalBody').innerHTML =
+      '<div style="border:2px dashed #cbd5e1; border-radius:12px; padding:24px; text-align:center; background:#fafbfd; cursor:pointer;" onclick="simulateSchoolPptx()">' +
+        '<div style="font-size:14px; font-weight:600; color:#111827;">点击模拟导入《浙江大学2025官方答辩母版.pptx》</div>' +
+        '<div style="font-size:12px; color:#6b7280; margin-top:5px;">系统将自动解析校徽、主题色与版式占位符，生成专属配色主题</div>' +
+      '</div>';
+    document.getElementById('fileModal').classList.add('show');
+  }
+
+  function simulateSchoolPptx() {
+    if (!state.customThemes.length) {
+      state.customThemes.push({
+        id: 'school_custom', name: '本校母版', dark: '#003f88', accent: '#1d4ed8', mid: '#3b82f6', light: '#93c5fd', soft: '#e8f1ff', pill: '#003f88'
+      });
+    }
+    state.themeId = 'school_custom';
+    applyThemeVars();
+    renderThemeBar();
+    renderSlides();
+    closeModals();
+    showToast('已提取学校 .pptx 母版色板并应用至实时样片！');
+  }
+
+  function closeModals() {
+    document.getElementById('zoomModal').classList.remove('show');
+    document.getElementById('fileModal').classList.remove('show');
+  }
+
+  /* Multi-step Flow */
+  function switchTopTab(tab) {
+    state.topTab = tab;
+    document.getElementById('tabCreate').classList.toggle('active', tab === 'create');
+    document.getElementById('tabMyDecks').classList.toggle('active', tab === 'decks');
+    document.getElementById('topStepper5').style.opacity = tab === 'create' ? '1' : '0.35';
+    if (tab === 'decks') {
+      hideAllViews();
+      document.getElementById('viewMyDecks').classList.add('active');
+      renderSavedDecks();
+    } else {
+      goStep(state.step);
+    }
+  }
+
+  function hideAllViews() {
+    document.getElementById('viewStep1').style.display = 'none';
+    document.getElementById('viewStep2').classList.remove('active');
+    document.getElementById('viewStep3').classList.remove('active');
+    document.getElementById('viewStep5').classList.remove('active');
+    document.getElementById('viewMyDecks').classList.remove('active');
+  }
+
+  function goStep(step) {
+    if (state.topTab !== 'create') {
+      state.topTab = 'create';
+      document.getElementById('tabCreate').classList.add('active');
+      document.getElementById('tabMyDecks').classList.remove('active');
+      document.getElementById('topStepper5').style.opacity = '1';
+    }
+    if (step === 4) {
+      step = 1;
+      showToast('已定位至主题样片区，可点击右上角切换全部 10 套模板');
+    }
+    state.step = step;
+    for (var i = 1; i <= 5; i++) {
+      var b = document.getElementById('s5_' + i);
+      b.classList.remove('active', 'done');
+      if (i < step) b.classList.add('done');
+      if (i === step) b.classList.add('active');
+    }
+    hideAllViews();
+    if (step === 1) {
+      document.getElementById('viewStep1').style.display = 'flex';
+    } else if (step === 2) {
+      renderStep2();
+      document.getElementById('viewStep2').classList.add('active');
+    } else if (step === 3) {
+      renderStep3();
+      document.getElementById('viewStep3').classList.add('active');
+    } else if (step === 5) {
+      renderStep5();
+      document.getElementById('viewStep5').classList.add('active');
+    }
+  }
+
+  function renderStep2() {
+    var title = state.topic.trim() || state.defaultTopic;
+    var occ = OCCASIONS[state.occasion];
+    document.getElementById('step2SummaryText').textContent = '主题：《' + title + '》 · 场合：' + occ.label + ' · 规划页数：' + state.pages + ' 页';
+    var cards = [
+      { h: '1. 研究痛点与核心问题', p: '针对传统单尺度模型难以处理多源异构数据对齐的局限，提出面向「' + title + '」的统一建模范式。' },
+      { h: '2. 核心方法与技术架构', p: '构建跨尺度特征融合与动态权重优化模块，配套生成结构化原理示意图（自动配图已' + (state.autoFig ? '开启' : '关闭') + '）。' },
+      { h: '3. 关键实验与性能数据', p: '在 4 组基线对比与消融实验中，核心指标达到「' + state.metricBadge + '」，单次推理延迟 12.3ms，显著优于对比方法。' },
+      { h: '4. 汇报结构与答辩辅助', p: '已按 ' + state.pages + ' 页黄金节奏分配时长，' + (state.notes ? '附带每页逐字演讲稿，' : '') + (state.qa ? '并预设 6 道高频评委提问与应答要点。' : '聚焦核心内容展示。') }
+    ];
+    document.getElementById('extractCards').innerHTML = cards.map(function(c) {
+      return '<div class="extract-item"><h4>' + c.h + '</h4><p>' + c.p + '</p></div>';
+    }).join('');
+  }
+
+  function buildOutlineSlides() {
+    var occ = OCCASIONS[state.occasion];
+    var arr = [
+      { p: 'P1', title: '封面页：' + (state.topic.trim() || state.defaultTopic), script: state.slideNotes[0], qa: state.slideQAs[0] },
+      { p: 'P2', title: '目录导航与汇报脉络', script: state.slideNotes[1], qa: state.slideQAs[1] },
+      { p: 'P3', title: '01 ' + occ.toc[0] + '：现实背景与核心瓶颈', script: '这一页重点阐述研究切入点：现有方法在处理多源异构采样时存在明显长尾误差，因此亟需建立统一的多尺度表征框架。', qa: '评委提问：该问题在工业或科研实践中的真实痛点规模有多大？' },
+      { p: 'P4', title: '02 ' + occ.toc[1] + '：总体架构与创新设计', script: '如图所示，我们的核心架构分为异构对齐层、跨尺度融合层与轻量化决策头三部分，保证端到端可微优化。', qa: '评委提问：跨尺度融合模块的超参数对最终收敛是否敏感？' },
+      { p: 'P5', title: '核心算法推导与关键约束机制', script: '为控制推理时延，我们引入了稀疏注意力剪枝策略，将计算复杂度由平方级降低至近似线性级。', qa: '评委提问：剪枝阈值是如何通过交叉验证确定的？' },
+      { p: 'P6', title: '03 ' + occ.toc[2] + '：多模型消融实验对比', script: state.slideNotes[2], qa: state.slideQAs[2] },
+      { p: 'P' + state.pages, title: '04 ' + occ.toc[3] + '：结论总结与致谢 Q&A', script: state.slideNotes[3], qa: state.slideQAs[3] }
+    ];
+    state.outlineSlides = arr;
+  }
+
+  function renderStep3() {
+    buildOutlineSlides();
+    document.getElementById('step3Badge').textContent = state.pages + ' 页 · 主题：' + getTheme().name;
+    renderOutlineList();
+    selectOutlineRow(0);
+  }
+
+  function renderOutlineList() {
+    document.getElementById('deckOutlineList').innerHTML = state.outlineSlides.map(function(s, i) {
+      var active = i === state.activeOutlineIdx ? ' active' : '';
+      return '<div class="outline-slide-row' + active + '" onclick="selectOutlineRow(' + i + ')">' +
+        '<span class="pg-tag">' + s.p + '</span>' +
+        '<input value="' + s.title.replace(/"/g, '&quot;') + '" onclick="event.stopPropagation();selectOutlineRow(' + i + ');" oninput="state.outlineSlides[' + i + '].title=this.value">' +
+      '</div>';
+    }).join('');
+  }
+
+  function selectOutlineRow(idx) {
+    state.activeOutlineIdx = idx;
+    var rows = document.querySelectorAll('.outline-slide-row');
+    for (var i = 0; i < rows.length; i++) rows[i].classList.toggle('active', i === idx);
+    var s = state.outlineSlides[idx];
+    document.getElementById('editingSlideLabel').textContent = s.p + ' · 配套逐字演讲稿';
+    document.getElementById('editingScriptArea').value = s.script;
+    document.getElementById('editingQaBox').innerHTML = '<strong>答辩辅助 · 预测评委提问：</strong><br>' + s.qa;
+  }
+
+  function saveActiveScript(val) {
+    if (state.outlineSlides[state.activeOutlineIdx]) {
+      state.outlineSlides[state.activeOutlineIdx].script = val;
+    }
+  }
+
+  function renderStep5() {
+    var title = state.topic.trim() || state.defaultTopic;
+    document.getElementById('step5Title').textContent = '《' + title + '》已生成完毕';
+    document.getElementById('step5Meta').textContent = '共 ' + state.pages + ' 页 · 主题：' + getTheme().name + ' · 包含每页演讲稿与原生可编辑矢量图表';
+    var labels = ['P1 封面页', 'P2 目录与背景', 'P' + Math.round(state.pages / 2) + ' 核心数据图表页', 'P' + state.pages + ' 结论与致谢页'];
+    document.getElementById('finalPreviewGrid').innerHTML = [0, 1, 2, 3].map(function(i) {
+      return '<div class="slide-slot">' +
+        '<div class="slide-frame" onclick="openSlideZoom(' + i + ')">' + buildSlideHTML(i) + '</div>' +
+        '<div class="slide-caption"><strong>' + labels[i] + '</strong><span>点击全屏预览</span></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderSavedDecks() {
+    document.getElementById('savedDecksGrid').innerHTML = SAVED_DECKS.map(function(d, idx) {
+      var th = THEMES.filter(function(x){ return x.id === d.theme; })[0] || THEMES[0];
+      return '<div class="deck-item">' +
+        '<div class="deck-thumb" style="background:' + th.dark + ';">' +
+          '<span style="opacity:0.75;font-size:9px;">' + OCCASIONS[d.occ].label + '</span>' +
+          '<span>' + d.pages + ' 页 · ' + th.name + '</span>' +
+        '</div>' +
+        '<div style="flex:1; min-width:0;">' +
+          '<div style="font-size:14px;font-weight:700;color:#111827;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + d.title + '</div>' +
+          '<div style="font-size:12px;color:#6b7280;margin-bottom:10px;">更新于 ' + d.date + ' · 汇报人：' + d.presenter + '</div>' +
+          '<button class="top-btn" style="background:#eff6ff;color:#2563eb;border-color:#bfdbfe;padding:5px 12px;" onclick="loadSavedDeck(' + idx + ')">载入到故事板编辑 →</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function loadSavedDeck(idx) {
+    var d = SAVED_DECKS[idx];
+    state.topic = d.title;
+    state.occasion = d.occ;
+    state.pages = d.pages;
+    state.themeId = d.theme;
+    state.presenter = d.presenter;
+    state.advisor = d.advisor;
+    document.getElementById('topicInput').value = d.title;
+    document.getElementById('durationSelect').value = String(d.pages);
+    document.getElementById('inPresenter').value = d.presenter;
+    document.getElementById('inAdvisor').value = d.advisor;
+    var chips = document.querySelectorAll('#occasionChips .spec-chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('active', chips[i].getAttribute('data-occ') === d.occ);
+    }
+    applyThemeVars();
+    renderThemeBar();
+    renderSlides();
+    switchTopTab('create');
+    goStep(1);
+    showToast('已载入演示文稿《' + d.title.slice(0, 14) + '...》');
+  }
+
+  function exportPptx() {
+    var title = state.topic.trim() || state.defaultTopic;
+    showToast('正在导出《' + title.slice(0, 14) + '...》(' + state.pages + '页_' + getTheme().name + '.pptx)');
+  }
+
+  // Drag-drop on upload button
+  var upBtn = document.getElementById('paperUploadBtn');
+  upBtn.addEventListener('dragover', function(e){ e.preventDefault(); upBtn.classList.add('dragover'); });
+  upBtn.addEventListener('dragleave', function(){ upBtn.classList.remove('dragover'); });
+  upBtn.addEventListener('drop', function(e){
+    e.preventDefault();
+    upBtn.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      var fn = e.dataTransfer.files[0].name;
+      state.attachedPaper = fn;
+      state.topic = fn.replace(/\.[^.]+$/, '');
+      document.getElementById('topicInput').value = state.topic;
+      renderAttachedPaper();
+      renderSlides();
+      showToast('已拖入论文《' + fn + '》并更新实时样片');
+    } else {
+      attachPaper(0);
+    }
+  });
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById('toastEl');
+    document.getElementById('toastMsg').textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+  }
+
+  // Init
+  applyThemeVars();
+  renderThemeBar();
+  renderSlides();
+</script>
+</body>
+</html>
