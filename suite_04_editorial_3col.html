@@ -1,0 +1,2646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Respal 研伴 — 方案 04 · 三栏编辑部工作台</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --primary-soft: #E0EBFF;
+      --primary-tint: #EEF4FF;
+      --accent-bar: #003F88;
+      --bg-app: #FFFFFF;
+      --bg-rail: #F7F9FC;
+      --bg-drawer: #FAFBFE;
+      --bg-shelf: #F6F8FC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border: #E5EAF2;
+      --border-strong: #D5DCE8;
+      --text-main: #0F172A;
+      --text-body: #334155;
+      --text-muted: #64748B;
+      --text-faint: #94A3B8;
+      --green: #0F7B55;
+      --green-soft: #E8F7F0;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --serif: "Songti SC", "STSong", "SimSun", "Times New Roman", Georgia, serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--sans);
+      color: var(--text-main);
+      background: var(--bg-app);
+      -webkit-font-smoothing: antialiased;
+      font-size: 13px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Slim Left Icon Rail (64px) */
+    .left-rail {
+      width: 64px;
+      flex-shrink: 0;
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0 14px;
+      user-select: none;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #3B82F6, #2563EB);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+      margin-bottom: 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .brand-mark:hover { transform: scale(1.04); }
+
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      align-items: center;
+      flex: 1;
+    }
+
+    .rail-item {
+      width: 46px;
+      padding: 7px 0;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+    }
+    .rail-item:hover { background: #ECF1F9; color: #1E293B; }
+    .rail-item.active {
+      background: #E4EEFF;
+      color: var(--primary);
+      font-weight: 650;
+    }
+    .rail-item.muted-item { color: #94A3B8; }
+    .rail-item svg { width: 18px; height: 18px; stroke-width: 1.8; }
+    .rail-item span { font-size: 10.5px; line-height: 1.2; }
+
+    .rail-divider {
+      width: 24px;
+      height: 1px;
+      background: #E2E8F0;
+      margin: 4px 0;
+    }
+
+    .rail-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #E8EEF7;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid #DCE4F0;
+      transition: background 0.15s;
+    }
+    .rail-avatar:hover { background: #DCE6F5; }
+
+    /* Main Right Container */
+    .main-container {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Uniform 52px Top Header — Zero height jump */
+    .top-bar {
+      height: 52px;
+      min-height: 52px;
+      max-height: 52px;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .win-dots { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .win-dot { width: 11px; height: 11px; border-radius: 50%; }
+    .win-dot.r { background: #EE6A5F; }
+    .win-dot.y { background: #F4BE50; }
+    .win-dot.b { background: #648AD8; }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #F1F5F9;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 13px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .mode-btn.active {
+      background: #FFFFFF;
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .mode-btn:hover:not(.active) { color: var(--text-main); }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text-body);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-outline:hover { background: #F8FAFC; border-color: #BCC7DA; color: var(--text-main); }
+    .btn-outline svg { width: 14px; height: 14px; color: #64748B; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-0.5px); }
+
+    /* Unified 3-Column Workspace */
+    .workspace-3col {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Column 1: Left Parameter Drawer (236px) */
+    .col-drawer {
+      width: 236px;
+      flex-shrink: 0;
+      background: var(--bg-drawer);
+      border-right: 1px solid var(--border);
+      padding: 18px 15px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .param-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .param-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .param-label {
+      font-size: 12px;
+      font-weight: 650;
+      color: #334155;
+    }
+    .param-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .choice-btn {
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .choice-btn:hover { border-color: #93B4F5; color: var(--primary); }
+    .choice-btn.active {
+      background: #DBEAFE;
+      border-color: #93C5FD;
+      color: #1D4ED8;
+      font-weight: 650;
+    }
+
+    .drawer-select, .drawer-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.14s ease;
+    }
+    .drawer-select:focus, .drawer-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .slider-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .range-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill-chk {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 550;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .pill-chk:hover { border-color: #93C5FD; color: var(--primary); }
+    .pill-chk.active {
+      background: #DBEAFE;
+      border-color: #93C5FD;
+      color: #1D4ED8;
+      font-weight: 650;
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .pal-card {
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .pal-card:hover { border-color: #93C5FD; }
+    .pal-card.active { border-color: var(--primary); background: var(--primary-tint); }
+    .pal-dots { display: flex; gap: 4px; }
+    .pal-dots span { width: 12px; height: 12px; border-radius: 3px; }
+    .pal-name { font-size: 11px; font-weight: 600; color: var(--text-body); }
+
+    /* Column 2: Center Airy Creation Canvas (flex-1) */
+    .col-canvas {
+      flex: 1;
+      min-width: 0;
+      background: #FFFFFF;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 28px 40px 36px;
+    }
+    .canvas-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .eyebrow {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .big-title-input {
+      width: 100%;
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 4px 6px;
+      margin-left: -6px;
+      font-size: 23px;
+      font-weight: 750;
+      line-height: 1.38;
+      color: var(--text-main);
+      font-family: inherit;
+      background: transparent;
+      resize: none;
+      outline: none;
+      overflow: hidden;
+      transition: all 0.15s ease;
+    }
+    .big-title-input:hover { background: #F8FAFC; }
+    .big-title-input:focus {
+      background: #FFFFFF;
+      border-color: #BFDBFE;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+    }
+
+    /* Editorial Idea Card */
+    .idea-panel {
+      background: #F9FBFE;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .idea-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .idea-head strong { font-size: 13.5px; font-weight: 700; color: var(--text-main); }
+    .idea-head span { font-size: 11.5px; color: var(--text-faint); }
+
+    .idea-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFFFFF;
+      border: 1px solid #E8EDF5;
+      border-radius: 10px;
+      padding: 9px 13px;
+      transition: border-color 0.14s ease;
+    }
+    .idea-row:focus-within { border-color: #93C5FD; }
+    .idea-key {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      width: 58px;
+      flex-shrink: 0;
+    }
+    .idea-val {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      font-size: 12.5px;
+      color: var(--text-body);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .idea-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .soft-action-pill {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid #DCE5F2;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 560;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+    .soft-action-pill.highlight {
+      background: #EEF4FF;
+      border-color: #CFE0FC;
+      color: #1D4ED8;
+      font-weight: 650;
+    }
+    .soft-action-pill:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Real-time Outline Skeleton */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #EEF2F7;
+    }
+    .section-head strong { font-size: 13.5px; font-weight: 700; color: var(--text-main); }
+    .section-head span { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+    .skeleton-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .skel-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #EEF2F7;
+      background: #FFFFFF;
+      transition: all 0.14s ease;
+    }
+    .skel-row:hover { border-color: #D5E2F6; background: #FAFBFD; }
+    .skel-bar {
+      width: 4px;
+      height: 16px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+    .skel-input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      font-family: inherit;
+      outline: none;
+    }
+    .skel-wc {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* PPT Live 16:9 Stage */
+    .ppt-stage-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      background: #FFFFFF;
+    }
+    .ppt-slide-aspect {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+    .ppt-stage-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #F8FAFC;
+      border-top: 1px solid var(--border);
+    }
+    .stage-tab-group { display: inline-flex; gap: 5px; }
+    .stage-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .stage-tab.active { background: #FFFFFF; border-color: var(--border-strong); color: var(--primary); }
+
+    /* Funding KPI + Chart */
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .kpi-tile {
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FAFBFE;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-tile .k-l { font-size: 11.5px; color: var(--text-muted); }
+    .kpi-tile .k-v { font-size: 19px; font-weight: 750; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .kpi-tile .k-s { font-size: 11px; color: var(--green); font-weight: 600; }
+
+    .trend-panel {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Drawing Step Chips + Grid Canvas */
+    .step-editor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .step-chip-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #FAFBFE;
+    }
+    .step-chip-box span {
+      font-size: 10.5px;
+      font-weight: 750;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .step-chip-box input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .vector-canvas-wrap {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background-color: #FFFFFF;
+      background-image: radial-gradient(#DCE4F0 1px, transparent 1px);
+      background-size: 14px 14px;
+      padding: 18px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Column 3: Right Resource/Template Shelf (274px) */
+    .col-shelf {
+      width: 274px;
+      flex-shrink: 0;
+      background: var(--bg-shelf);
+      border-left: 1px solid var(--border);
+      padding: 14px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow-y: auto;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      width: 14px;
+      height: 14px;
+      color: var(--text-faint);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px 0 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      font-size: 12px;
+      color: var(--text-main);
+      font-family: inherit;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+
+    .shelf-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .shelf-filter-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 550;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .shelf-filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* School Card (faithful to proto_14_editorial_3col.png) */
+    .school-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .school-card:hover { border-color: #B4C8EE; transform: translateY(-1px); }
+    .school-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+    }
+
+    .mini-a4 {
+      width: 48px;
+      height: 62px;
+      border-radius: 6px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 5px 5px;
+      gap: 4px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .mini-a4-top { width: 100%; height: 5px; border-radius: 2px; }
+    .mini-a4-crest { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; margin-top: 2px; }
+    .mini-a4-line { height: 2.5px; border-radius: 2px; background: #CBD5E1; }
+
+    .school-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .school-name-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .school-name { font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .selected-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .school-sub { font-size: 11px; color: var(--text-muted); }
+    .school-desc { font-size: 10.5px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* PPT 16:9 Template Shelf Card */
+    .tpl-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .tpl-card:hover { border-color: #B4C8EE; }
+    .tpl-card.active { border-color: var(--primary); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12); }
+    .tpl-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      display: flex;
+    }
+
+    /* Funding Health + Hot Cross Card */
+    .health-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .health-bar-row { display: flex; flex-direction: column; gap: 3px; }
+    .health-bar-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--text-body); }
+    .health-track { height: 5px; border-radius: 99px; background: #EAF0F8; overflow: hidden; }
+    .health-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+
+    .hot-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+    .hot-card:hover { border-color: #93C5FD; }
+    .hot-card.active { border-color: var(--primary); background: var(--primary-tint); }
+
+    /* Step 2 Full Editorial Overlay View */
+    .step2-overlay {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      background: #F8FAFD;
+      padding: 22px 32px 32px;
+    }
+    .step2-overlay.active { display: block; }
+    .step2-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .step2-banner {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .step2-cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(350px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .s2-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prog-box {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #EEF4FF;
+      border: 1px solid #CFE0FC;
+    }
+    .prog-box.show { display: flex; }
+    .prog-track { height: 6px; border-radius: 99px; background: #D6E4FC; overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: var(--primary); border-radius: 99px; transition: width 0.25s ease; }
+
+    .toast {
+      position: fixed;
+      left: 80px;
+      bottom: 18px;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.24);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1120px) {
+      .col-shelf { width: 236px; }
+      .col-canvas { padding: 22px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Slim Left Respal Icon Rail (64px) -->
+    <aside class="left-rail" aria-label="Respal 模块导航">
+      <div class="brand-mark" id="brand-mark" title="Respal 研伴 · 三栏编辑部工作台">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+        </svg>
+      </div>
+
+      <nav class="rail-nav">
+        <button type="button" class="rail-item muted-item" id="rail-home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>主页</span>
+        </button>
+
+        <button type="button" class="rail-item muted-item" id="rail-read">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>阅读</span>
+        </button>
+
+        <div class="rail-divider"></div>
+
+        <button type="button" class="rail-item" data-mod="ppt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <polygon points="10 7 15 10 10 13 10 7" fill="currentColor" stroke="none"></polygon>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+          </svg>
+          <span>PPT</span>
+        </button>
+
+        <button type="button" class="rail-item active" data-mod="writing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span>写作</span>
+        </button>
+
+        <button type="button" class="rail-item" data-mod="funding">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"></path>
+            <path d="M5 21V7l7-4 7 4v14"></path>
+            <path d="M9 21v-6h6v6"></path>
+          </svg>
+          <span>基金</span>
+        </button>
+
+        <button type="button" class="rail-item" data-mod="drawing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+            <circle cx="11" cy="11" r="2"></circle>
+          </svg>
+          <span>绘图</span>
+        </button>
+      </nav>
+
+      <div class="rail-avatar" id="rail-avatar" title="林清远 · Respal 研伴专业版">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </div>
+    </aside>
+
+    <!-- Right Main Workspace Container -->
+    <div class="main-container">
+      <!-- Uniform 52px Top Header -->
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="win-dots" aria-hidden="true">
+            <span class="win-dot r"></span>
+            <span class="win-dot y"></span>
+            <span class="win-dot b"></span>
+          </div>
+          <span class="brand-title">Respal 研伴</span>
+          <div class="mode-switch" id="submode-switch"></div>
+        </div>
+
+        <div class="top-right">
+          <button type="button" class="btn-outline" id="top-util-1"></button>
+          <button type="button" class="btn-outline" id="top-util-2"></button>
+          <button type="button" class="btn-primary" id="top-cta">
+            <span id="top-cta-text">下一步：生成论文目录</span>
+            <span>→</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Step 1: Unified 3-Column Editorial Layout -->
+      <div id="workspace-3col" class="workspace-3col">
+        <aside id="col-drawer" class="col-drawer"></aside>
+        <main id="col-canvas" class="col-canvas"></main>
+        <aside id="col-shelf" class="col-shelf"></aside>
+      </div>
+
+      <!-- Step 2: Interactive Full-Width Confirmation / Export View -->
+      <section id="step2-overlay" class="step2-overlay"></section>
+    </div>
+  </div>
+
+  <input type="file" id="hidden-file" style="display:none;" accept=".doc,.docx,.pdf,.txt,.md" />
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var state = {
+        mod: "writing", // writing | ppt | funding | drawing
+        step: 1,        // 1 | 2
+        subMode: {
+          writing: "guided",  // guided | expert
+          ppt: "build",       // build | rehearse
+          funding: "compass", // compass | audit
+          drawing: "arrange"  // arrange | vector
+        },
+        writing: {
+          title: "多源遥感影像在区域土壤重金属风险评估中的应用研究",
+          docType: "毕业论文",
+          major: "本科 · 环境工程",
+          words: 12000,
+          method: "数据分析 / 实验类",
+          extras: ["真实文献", "统计图表", "三线表"],
+          ideaObj: "长三角典型农田区表层土壤重金属空间分布",
+          ideaMethod: "Sentinel-2 多光谱与高分影像融合 + 随机森林反演模型",
+          ideaResult: "构建高精度区域生态风险等级区划，反演 R² 提升至 0.84",
+          schoolId: "zju",
+          schoolQuery: "",
+          schoolFilter: "全部",
+          ideaPresetIdx: 0,
+          chapters: [
+            { title: "第一章 绪论", ratio: 0.158 },
+            { title: "第二章 文献综述与理论基础", ratio: 0.200 },
+            { title: "第三章 研究方法与数据获取", ratio: 0.267 },
+            { title: "第四章 实证分析与结果讨论", ratio: 0.258 },
+            { title: "第五章 结论展望", ratio: 0.117 }
+          ]
+        },
+        ppt: {
+          title: "多尺度异构数据驱动的复杂系统建模与优化研究",
+          scene: "学位答辩",
+          pages: 12,
+          layoutStyle: "字少图大（答辩推荐）",
+          assists: ["每页演讲稿", "预测评委提问", "自动配学术插图"],
+          presenter: "林清远",
+          org: "浙江大学 · 信息学院",
+          advisor: "周明 教授",
+          templateId: "qiushi",
+          tplQuery: "",
+          tplFilter: "全部",
+          previewTab: "cover", // cover | outline | data
+          activeSlideIdx: 0,
+          stages: [
+            { tag: "01", name: "研究背景与科学痛点", note: "阐明多源异构数据尺度失配问题与现实需求" },
+            { tag: "02", name: "核心方法与模型架构", note: "展示跨模态注意力融合与机理约束创新点" },
+            { tag: "03", name: "实验对比与消融验证", note: "主实验 R² 达 0.86，跨区迁移误差下降 18%" },
+            { tag: "04", name: "研究总结与致谢展望", note: "学术产出汇总、局限分析与后续研究计划" }
+          ],
+          slides: []
+        },
+        funding: {
+          title: "多模态遥感大模型与区域生态环境风险动态反演",
+          painPoint: "传统反演模型跨区域泛化衰减显著，云雾遮挡与小样本条件下缺乏机理-数据协同的动态风险量化范式。",
+          mode: "热点交叉",
+          fundType: "国家自然科学基金 · 面上项目",
+          dept: "D 地球科学部",
+          years: "近 5 年",
+          foundations: ["已发一区论文", "已有预实验数据", "跨学科合作团队"],
+          hotQuery: "",
+          activeHotId: "h1",
+          selectedRecIdx: 0,
+          recTitles: []
+        },
+        drawing: {
+          title: "多源遥感影像重金属反演技术路线框架",
+          kind: "技术路线图",
+          palette: "经典学术蓝",
+          layout: "横排",
+          lang: "中文标注",
+          ratio: "16:9 宽屏",
+          steps: ["多源遥感预处理", "光谱特征提取", "随机森林反演", "生态风险区划"],
+          caption: "图 1-1 多源遥感土壤重金属生态风险评估技术路线框架",
+          templateId: "t1",
+          tplQuery: "",
+          zoom: 100,
+          exportDpi: "300 DPI",
+          exportFmt: "SVG 矢量",
+          exportCol: "双栏通图 (17.5cm)"
+        }
+      };
+
+      var SCHOOLS = [
+        { id: "zju", name: "浙江大学", color: "#003F88", group: "蓝系", sub: "求是蓝 · 本科毕业论文", desc: "含官方封面、声明页与页眉页脚" },
+        { id: "tsinghua", name: "清华大学", color: "#660874", group: "红紫系", sub: "清华紫 · 综合论文训练", desc: "官方 LaTeX / Word 双栏规范" },
+        { id: "pku", name: "北京大学", color: "#8B0012", group: "红紫系", sub: "北大红 · 本科生毕业论文", desc: "符合教务部最新排版标准" },
+        { id: "fudan", name: "复旦大学", color: "#15479E", group: "蓝系", sub: "复旦蓝 · 本科学位论文", desc: "含中英文摘要与目录自动域" },
+        { id: "sjtu", name: "上海交通大学", color: "#A71930", group: "红紫系", sub: "交大红 · 硕士学位论文", desc: "三线表与 GB/T 7714 自动预置" },
+        { id: "whu", name: "武汉大学", color: "#115740", group: "蓝系", sub: "珞珈绿 · 学位论文原版", desc: "含盲审封面与原创性声明页" },
+        { id: "tongji", name: "同济大学", color: "#005BAC", group: "蓝系", sub: "同济青 · 工学学位论文", desc: "严格对标研究生院最新规范" }
+      ];
+
+      var IDEA_PRESETS = [
+        {
+          obj: "长三角典型农田区表层土壤重金属空间分布",
+          method: "Sentinel-2 多光谱与高分影像融合 + 随机森林反演模型",
+          result: "构建高精度区域生态风险等级区划，反演 R² 提升至 0.84"
+        },
+        {
+          obj: "长江中下游湿地沉积物 Cd/Pb 复合污染迁移特征",
+          method: "高光谱一阶微分变换 + 物理约束梯度提升回归树",
+          result: "揭示水文季节性扰动规律，跨区迁移 RMSE 降低 21.3%"
+        },
+        {
+          obj: "工业遗留场地表层土壤多元素协同溯源与风险分级",
+          method: "无人机高光谱影像 + 图注意力空间插值网络",
+          result: "形成米级分辨率生态风险底图，实地复核一致率 92.6%"
+        }
+      ];
+
+      var PPT_TEMPLATES = [
+        { id: "qiushi", name: "求是深蓝 · 学位答辩", cat: "答辩", tone: "浅色", main: "#163B70", accent: "#EAB308", bg: "#FFFFFF", dark: false },
+        { id: "tsinghua", name: "清华雅紫 · 学术答辩", cat: "答辩", tone: "浅色", main: "#5B2182", accent: "#C4B5FD", bg: "#FFFFFF", dark: false },
+        { id: "pku", name: "北大绛红 · 经典校徽", cat: "答辩", tone: "浅色", main: "#8B1D31", accent: "#FDA4AF", bg: "#FFFFFF", dark: false },
+        { id: "emerald", name: "极简墨绿 · 科研组会", cat: "汇报", tone: "浅色", main: "#145343", accent: "#6EE7B7", bg: "#FFFFFF", dark: false },
+        { id: "nightgold", name: "深空蓝金 · 国际会议", cat: "汇报", tone: "深色", main: "#0F1E3A", accent: "#F59E0B", bg: "#0B1528", dark: true },
+        { id: "slate", name: "青石学术 · 基金汇报", cat: "答辩", tone: "浅色", main: "#245FD3", accent: "#38BDF8", bg: "#FFFFFF", dark: false },
+        { id: "sand", name: "暖砂社科 · 人文答辩", cat: "答辩", tone: "浅色", main: "#7C4A2D", accent: "#F59E0B", bg: "#FFFDF9", dark: false },
+        { id: "obsidian", name: "极客暗夜 · 算法演示", cat: "汇报", tone: "深色", main: "#1E1B4B", accent: "#818CF8", bg: "#111827", dark: true }
+      ];
+
+      var HOT_DIRECTIONS = [
+        { id: "h1", title: "遥感大模型 × 碳汇核查", code: "D0107", growth: "+42%", kw: "多模态遥感大模型 碳汇核查 区域生态风险动态反演", pain: "传统碳汇与污染监测时空分辨率失配，亟需遥感大模型与机理耦合的高精度动态反演方法。" },
+        { id: "h2", title: "物理引导神经网络 × 污染迁移", code: "E0804", growth: "+36%", kw: "物理引导神经网络 土壤重金属 污染迁移耦合预测", pain: "纯数据驱动模型在极端气候与跨流域外推中违背守恒约束，缺乏物理引导的迁移预测范式。" },
+        { id: "h3", title: "多源时序融合 × 生态韧性评估", code: "F0302", growth: "+29%", kw: "多源时序融合 生态韧性评估 复杂区域预警", pain: "多传感器观测频率与噪声异质性高，难以形成长时序连续一致的生态韧性演化指标。" },
+        { id: "h4", title: "图神经网络 × 流域重金属溯源", code: "D0711", growth: "+31%", kw: "时空图神经网络 流域重金属 污染溯源解析", pain: "流域水网拓扑耦合关系复杂，传统统计源解析方法无法动态刻画非点源扩散路径。" },
+        { id: "h5", title: "可解释 AI × 农田健康诊断", code: "C1504", growth: "+27%", kw: "可解释人工智能 农田健康诊断 精准修复决策", pain: "深度模型黑箱属性制约农田精准修复决策，需要特征归因透明且可实地验证的诊断框架。" }
+      ];
+
+      var DRAW_PALETTES = {
+        "经典学术蓝": { main: "#2563EB", fill: "#EEF4FF", accent: "#0EA5E9", stroke: "#1E40AF", muted: "#93C5FD", dots: ["#2563EB", "#0EA5E9", "#93C5FD", "#1E3A8A"] },
+        "清新松石绿": { main: "#0F7B55", fill: "#EAF8F2", accent: "#14B8A6", stroke: "#0B5E40", muted: "#86D9BC", dots: ["#0F7B55", "#14B8A6", "#86D9BC", "#064E3B"] },
+        "优雅浅紫": { main: "#6D28D9", fill: "#F4F0FF", accent: "#A855F7", stroke: "#4C1D95", muted: "#C4B5FD", dots: ["#6D28D9", "#A855F7", "#C4B5FD", "#4C1D95"] },
+        "黑白打印版": { main: "#1E293B", fill: "#F8FAFC", accent: "#64748B", stroke: "#0F172A", muted: "#CBD5E1", dots: ["#0F172A", "#475569", "#94A3B8", "#E2E8F0"] }
+      };
+
+      var DRAW_TEMPLATES = [
+        { id: "t1", name: "多源数据反演路线", tag: "技术路线图 · 横排", kind: "技术路线图", layout: "横排", palette: "经典学术蓝", title: "多源遥感影像重金属反演技术路线框架", steps: ["多源遥感预处理", "光谱特征提取", "随机森林反演", "生态风险区划"], caption: "图 1-1 多源遥感土壤重金属生态风险评估技术路线框架" },
+        { id: "t2", name: "实证问卷回归闭环", tag: "技术路线图 · 循环", kind: "技术路线图", layout: "循环", palette: "清新松石绿", title: "高校科研效率影响因素实证调研与反馈框架", steps: ["问卷指标设计", "分层抽样调研", "结构方程回归", "策略迭代优化"], caption: "图 2-1 实证调研与模型迭代反馈闭环路径" },
+        { id: "t3", name: "双流注意力融合网络", tag: "结构原理图 · 分层", kind: "结构原理图", layout: "分层", palette: "优雅浅紫", title: "双流跨模态注意力特征融合网络原理图", steps: ["多光谱编码分支", "跨模态注意力门", "残差特征解码", "风险预测输出"], caption: "图 3-1 双流跨模态注意力融合网络架构" },
+        { id: "t4", name: "端到端系统工程架构", tag: "结构原理图 · 横排", kind: "结构原理图", layout: "横排", palette: "经典学术蓝", title: "区域生态风险实时预警平台总体架构", steps: ["边缘传感接入", "流式计算引擎", "模型推理服务", "可视预警终端"], caption: "图 3-2 端到端科研监测系统总体架构图" },
+        { id: "t5", name: "多模型消融实验对比", tag: "数据统计图 · 误差线", kind: "数据统计图", layout: "横排", palette: "经典学术蓝", title: "不同特征组合与模型结构的消融实验精度对比", steps: ["Baseline (0.71)", "+光谱指数 (0.76)", "+注意力 (0.82)", "本文完整 (0.86)"], caption: "图 4-1 不同特征组合与消融模块的 R² 精度对比" },
+        { id: "t6", name: "黑白期刊印刷对比图", tag: "数据统计图 · 黑白打印", kind: "数据统计图", layout: "横排", palette: "黑白打印版", title: "跨区域迁移测试精度敏感性分析（黑白印刷版）", steps: ["传统回归 (0.68)", "随机森林 (0.75)", "XGBoost (0.80)", "本文框架 (0.86)"], caption: "Fig. 4-2 Cross-region transfer accuracy comparison (** p < 0.01)" }
+      ];
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2500);
+      }
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function getSchool() {
+        for (var i = 0; i < SCHOOLS.length; i++) {
+          if (SCHOOLS[i].id === state.writing.schoolId) return SCHOOLS[i];
+        }
+        return SCHOOLS[0];
+      }
+
+      function getPptTpl() {
+        for (var i = 0; i < PPT_TEMPLATES.length; i++) {
+          if (PPT_TEMPLATES[i].id === state.ppt.templateId) return PPT_TEMPLATES[i];
+        }
+        return PPT_TEMPLATES[0];
+      }
+
+      function computeFundingData() {
+        var f = state.funding;
+        var baseMap = {
+          "D 地球科学部": { count: 342, cagr: 22.4, grant: "52 万元", code: "D010703" },
+          "F 信息科学部": { count: 492, cagr: 25.1, grant: "54 万元", code: "F010402" },
+          "C 生命科学部": { count: 416, cagr: 19.8, grant: "50 万元", code: "C030901" },
+          "E 工程与材料学部": { count: 388, cagr: 23.0, grant: "53 万元", code: "E080402" },
+          "H 医学科学部": { count: 534, cagr: 26.5, grant: "49 万元", code: "H181201" }
+        };
+        var b = baseMap[f.dept] || baseMap["D 地球科学部"];
+        var fundM = f.fundType.indexOf("青年") !== -1 ? { m: 1.15, grant: "30 万元" }
+          : (f.fundType.indexOf("地区") !== -1 ? { m: 0.58, grant: "33 万元" }
+          : (f.fundType.indexOf("社科") !== -1 ? { m: 0.64, grant: "20 万元" } : { m: 1.0, grant: b.grant }));
+        var modeBoost = { "自由探索": 0, "热点交叉": 6.5, "续报深化": 3.1, "转化应用": 4.4 }[f.mode] || 0;
+        var yrM = f.years === "近 3 年" ? 0.68 : (f.years === "近 10 年" ? 1.72 : 1.0);
+        var total = Math.round(b.count * fundM.m * yrM);
+        var cagr = (b.cagr + modeBoost).toFixed(1);
+        var start = Math.round(total * 0.13);
+        var counts = [start, Math.round(start * 1.19), Math.round(start * 1.45), Math.round(start * 1.79), Math.round(start * 2.18)];
+        var heat = [52, 61, 72, 84, Math.min(97, Math.round(86 + modeBoost))];
+
+        var fScore = Math.min(96, 72 + f.foundations.length * 6);
+        var iScore = Math.min(96, Math.round(81 + modeBoost * 2.1));
+        var pScore = (f.painPoint && f.painPoint.trim().length > 15) ? 92 : 76;
+
+        return {
+          total: total,
+          cagr: "+" + cagr + "%",
+          grant: fundM.grant,
+          code: b.code,
+          counts: counts,
+          heat: heat,
+          health: [
+            { name: "前沿创新性", score: iScore, color: "#2563EB" },
+            { name: "学部代码匹配", score: 93, color: "#0F7B55" },
+            { name: "前期研究基础", score: fScore, color: "#6D28D9" },
+            { name: "科学问题闭环", score: pScore, color: "#D97706" }
+          ]
+        };
+      }
+
+      function buildFundingRecs() {
+        var f = state.funding;
+        var m = computeFundingData();
+        var raw = (f.title || "多模态遥感 生态风险评估").trim().split(/[\s与和及、,，]+/).filter(Boolean);
+        var k1 = raw[0] || "多模态遥感大模型";
+        var k2 = raw[1] || "区域生态环境风险";
+        state.funding.recTitles = [
+          {
+            title: "机理-数据双驱动的" + k1 + "与" + k2 + "动态反演方法研究",
+            code: m.code,
+            score: 95,
+            badge: "强推 · " + f.mode,
+            reasons: ["高度契合 " + f.dept + " 近三年资助趋势", "精准回应云雾干扰与跨区迁移精度瓶颈", "具备高水平方法论论文与工程示范双产出潜力"]
+          },
+          {
+            title: "多尺度异构感知下" + k2 + "时空耦合机制及智能预警框架",
+            code: m.code.slice(0, 5) + "08",
+            score: 91,
+            badge: "机理导向 · 高创新",
+            reasons: ["突出科学机理耦合而非纯工程堆叠", "研究边界清晰，适合周期内逐层验证", "评审专家易识别核心假说与技术贡献"]
+          },
+          {
+            title: "小样本复杂场景下面向" + k2 + "的可解释" + k1 + "建模研究",
+            code: m.code.slice(0, 5) + "14",
+            score: 89,
+            badge: "稳妥型 · 可解释强",
+            reasons: ["聚焦可解释性与不确定性量化热点切口", "预实验可快速复现，基础支撑充分", "申请代码竞争度适中，命中率更优"]
+          }
+        ];
+      }
+
+      function buildPptSlides() {
+        var p = state.ppt;
+        var base = [
+          { tag: "封面", title: p.title, bullets: [p.scene + " · 汇报人：" + p.presenter, p.org + " · 导师：" + p.advisor], script: "各位评委老师好，我是" + p.presenter + "，今天汇报的题目是《" + p.title + "》。" },
+          { tag: "目录", title: "汇报目录与核心框架", bullets: ["01 研究背景与问题提出", "02 方法体系与核心创新", "03 实验对比与消融验证", "04 总结展望与学术成果"], script: "本次汇报共分为四个部分，时长控制在 " + Math.round(p.pages * 1.25) + " 分钟左右。" },
+          { tag: "背景", title: "研究背景与关键科学痛点", bullets: ["单源观测时空覆盖不足，难以支撑动态评估", "跨区域迁移存在明显精度衰减", "现有黑箱方法缺乏机理先验约束"], script: "首先说明研究动机：当前行业普遍面临多源异构数据融合难与跨区泛化弱的瓶颈。" },
+          { tag: "方法", title: "总体技术路线与方法体系", bullets: ["多源异构数据预处理与特征对齐", "跨模态注意力融合与机理约束建模", "高精度空间区划与不确定性评估"], script: "围绕上述痛点，我们提出了三阶段协同建模框架。" },
+          { tag: "创新", title: "核心算法设计与主要创新点", bullets: ["创新一：提出双流跨模态注意力特征交互机制", "创新二：构造物理先验正则损失项", "效率优势：推理耗时较基线降低 23%"], script: "这是本研究最核心的创新模块，既保证了高精度又显著提升了跨区稳健性。" },
+          { tag: "实验", title: "主实验结果与主流基线对比", bullets: ["决定系数 R² 达到 0.86，超越最优基线 6.2%", "RMSE 降低 18.4%，跨区迁移稳定在 0.81 以上", "消融实验充分验证各子模块增益"], script: "从量化对比来看，本文方法在四项核心指标上均稳定领先。" },
+          { tag: "案例", title: "典型区域落地验证与可视化", bullets: ["输出 10 米分辨率动态生态风险等级图", "精准定位 3 处高风险聚集区，复核一致率 91.5%", "已形成可复用的自动化分析脚本"], script: "进一步在典型区域实地验证，模型输出与野外采样结果高度一致。" },
+          { tag: "致谢", title: "研究结论、展望与致谢", bullets: ["完成多尺度融合方法构建与跨区实证验证", "后续拓展至更广域实时在线监测", "敬请各位评委老师批评指正"], script: "感谢各位评委老师的耐心聆听，请各位老师批评指正！" }
+        ];
+        var out = [];
+        for (var i = 0; i < p.pages; i++) {
+          var src = base[i % base.length];
+          out.push({
+            idx: i + 1,
+            tag: i === 0 ? "封面" : (i === p.pages - 1 ? "致谢" : src.tag),
+            title: i < base.length ? src.title : ("专题扩展 P" + (i + 1) + " · " + src.title),
+            bullets: src.bullets.slice(),
+            script: src.script
+          });
+        }
+        p.slides = out;
+        if (p.activeSlideIdx >= out.length) p.activeSlideIdx = 0;
+      }
+
+      function renderTopBar() {
+        var subSwitch = document.getElementById("submode-switch");
+        var u1 = document.getElementById("top-util-1");
+        var u2 = document.getElementById("top-util-2");
+        var ctaText = document.getElementById("top-cta-text");
+
+        var cfg = {
+          writing: {
+            modes: [{ id: "guided", label: "引导写作" }, { id: "expert", label: "专家编辑" }],
+            u1: { icon: "upload", label: "导入 Word" },
+            u2: { icon: "doc", label: "审稿回复" },
+            cta: "下一步：生成论文目录"
+          },
+          ppt: {
+            modes: [{ id: "build", label: "智能构建" }, { id: "rehearse", label: "演讲排练" }],
+            u1: { icon: "upload", label: "导入论文" },
+            u2: { icon: "spark", label: "预测提问" },
+            cta: "下一步：生成逐页大纲"
+          },
+          funding: {
+            modes: [{ id: "compass", label: "选题罗盘" }, { id: "audit", label: "创新体检" }],
+            u1: { icon: "doc", label: "历年立项库" },
+            u2: { icon: "spark", label: "智能润色痛点" },
+            cta: "下一步：推荐 3 个申报选题"
+          },
+          drawing: {
+            modes: [{ id: "arrange", label: "智能编排" }, { id: "vector", label: "矢量微调" }],
+            u1: { icon: "doc", label: "期刊图规范" },
+            u2: { icon: "upload", label: "导入数据表" },
+            cta: "下一步：矢量导出与精修"
+          }
+        }[state.mod];
+
+        subSwitch.innerHTML = cfg.modes.map(function (m) {
+          var act = state.subMode[state.mod] === m.id ? " active" : "";
+          return '<button type="button" class="mode-btn' + act + '" data-sub="' + m.id + '">' + esc(m.label) + '</button>';
+        }).join("");
+        subSwitch.querySelectorAll("[data-sub]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.subMode[state.mod] = btn.getAttribute("data-sub");
+            showToast("已切换视图：" + btn.textContent);
+            renderAll();
+          });
+        });
+
+        function utilSvg(kind) {
+          if (kind === "upload") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+          if (kind === "spark") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>';
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>';
+        }
+
+        u1.innerHTML = utilSvg(cfg.u1.icon) + '<span>' + esc(cfg.u1.label) + '</span>';
+        u2.innerHTML = utilSvg(cfg.u2.icon) + '<span>' + esc(cfg.u2.label) + '</span>';
+        ctaText.textContent = state.step === 2 ? "返回三栏编辑" : cfg.cta;
+      }
+
+      function renderDrawingSvg(d, large) {
+        var pal = DRAW_PALETTES[d.palette] || DRAW_PALETTES["经典学术蓝"];
+        var enMap = ["Data Preprocessing", "Feature Extraction", "Model Inversion", "Risk Assessment"];
+        var nodes = [];
+        for (var i = 0; i < 4; i++) {
+          var zh = (d.steps[i] || ("步骤 " + (i + 1))).trim();
+          if (d.lang === "英文标注") nodes.push(enMap[i]);
+          else if (d.lang === "中英双语") nodes.push(zh.slice(0, 6) + " / " + enMap[i].split(" ")[0]);
+          else nodes.push(zh);
+        }
+        var w = large ? 620 : 540;
+        var h = d.ratio === "4:3 论文单栏" ? (large ? 320 : 255) : (large ? 280 : 225);
+
+        if (d.kind === "数据统计图") {
+          var vals = [0.71, 0.76, 0.82, 0.86];
+          var errs = [0.032, 0.026, 0.020, 0.014];
+          var baseY = h - 38;
+          var maxH = h - 76;
+          var startX = 72;
+          var gap = (w - 108) / 4;
+          var bars = "";
+          for (var bi = 0; bi < 4; bi++) {
+            var bh = Math.round(((vals[bi] - 0.5) / 0.44) * maxH);
+            var bx = startX + bi * gap + 12;
+            var by = baseY - bh;
+            var bw = Math.min(54, gap - 26);
+            var col = bi === 3 ? pal.main : (bi === 2 ? pal.accent : pal.muted);
+            var ep = Math.round(errs[bi] * 260);
+            bars +=
+              '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="4" fill="' + col + '"/>' +
+              '<line x1="' + (bx + bw / 2) + '" y1="' + (by - ep) + '" x2="' + (bx + bw / 2) + '" y2="' + (by + ep) + '" stroke="' + pal.stroke + '" stroke-width="1.5"/>' +
+              '<line x1="' + (bx + bw / 2 - 6) + '" y1="' + (by - ep) + '" x2="' + (bx + bw / 2 + 6) + '" y2="' + (by - ep) + '" stroke="' + pal.stroke + '" stroke-width="1.5"/>' +
+              '<text x="' + (bx + bw / 2) + '" y="' + (by - ep - 6) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + pal.stroke + '">' + vals[bi].toFixed(2) + (bi === 3 ? " **" : "") + '</text>' +
+              '<text x="' + (bx + bw / 2) + '" y="' + (baseY + 17) + '" text-anchor="middle" font-size="10.5" fill="#475569">' + esc(nodes[bi].slice(0, 11)) + '</text>';
+          }
+          return (
+            '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="display:block;max-height:' + (large ? 320 : 250) + 'px;">' +
+              '<line x1="56" y1="24" x2="56" y2="' + baseY + '" stroke="#334155" stroke-width="1.5"/>' +
+              '<line x1="56" y1="' + baseY + '" x2="' + (w - 20) + '" y2="' + baseY + '" stroke="#334155" stroke-width="1.5"/>' +
+              '<line x1="56" y1="' + (baseY - maxH * 0.36) + '" x2="' + (w - 24) + '" y2="' + (baseY - maxH * 0.36) + '" stroke="#E2E8F0" stroke-dasharray="3 3"/>' +
+              '<line x1="56" y1="' + (baseY - maxH * 0.74) + '" x2="' + (w - 24) + '" y2="' + (baseY - maxH * 0.74) + '" stroke="#E2E8F0" stroke-dasharray="3 3"/>' +
+              '<text x="49" y="' + (baseY - maxH * 0.74 + 4) + '" text-anchor="end" font-size="10" fill="#64748B">0.85</text>' +
+              '<text x="49" y="' + (baseY - maxH * 0.36 + 4) + '" text-anchor="end" font-size="10" fill="#64748B">0.70</text>' +
+              '<text x="49" y="' + (baseY + 3) + '" text-anchor="end" font-size="10" fill="#64748B">0.50</text>' +
+              '<text x="20" y="' + (h / 2) + '" transform="rotate(-90 20 ' + (h / 2) + ')" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Model Accuracy (R²)</text>' +
+              bars +
+              '<text x="' + (w - 22) + '" y="22" text-anchor="end" font-size="10" font-weight="600" fill="' + pal.main + '">** p &lt; 0.01 · 300 DPI Vector</text>' +
+            '</svg>'
+          );
+        }
+
+        if (d.kind === "结构原理图") {
+          return (
+            '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="display:block;max-height:' + (large ? 320 : 250) + 'px;">' +
+              '<defs><marker id="arr-s4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="' + pal.main + '"/></marker></defs>' +
+              '<rect x="14" y="16" width="' + (w - 28) + '" height="' + (h - 32) + '" rx="12" fill="none" stroke="' + pal.muted + '" stroke-dasharray="5 4" stroke-width="1.2"/>' +
+              '<text x="28" y="35" font-size="10.5" font-weight="700" fill="' + pal.main + '">' + esc(d.lang === "英文标注" ? "System / Neural Architecture (300 DPI)" : "双流特征编码与融合结构原理图 · 300 DPI") + '</text>' +
+              '<rect x="28" y="56" width="112" height="46" rx="8" fill="' + pal.fill + '" stroke="' + pal.main + '" stroke-width="1.5"/>' +
+              '<text x="84" y="77" text-anchor="middle" font-size="11" font-weight="700" fill="' + pal.stroke + '">' + esc(nodes[0].slice(0, 10)) + '</text>' +
+              '<text x="84" y="92" text-anchor="middle" font-size="9.2" fill="#64748B">Input Stream A</text>' +
+              '<rect x="28" y="122" width="112" height="46" rx="8" fill="' + pal.fill + '" stroke="' + pal.accent + '" stroke-width="1.5"/>' +
+              '<text x="84" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="' + pal.stroke + '">' + esc(nodes[1].slice(0, 10)) + '</text>' +
+              '<text x="84" y="158" text-anchor="middle" font-size="9.2" fill="#64748B">Prior / Aux Stream B</text>' +
+              '<line x1="140" y1="79" x2="188" y2="104" stroke="' + pal.main + '" stroke-width="1.6" marker-end="url(#arr-s4)"/>' +
+              '<line x1="140" y1="145" x2="188" y2="120" stroke="' + pal.main + '" stroke-width="1.6" marker-end="url(#arr-s4)"/>' +
+              '<rect x="194" y="68" width="144" height="86" rx="10" fill="' + pal.main + '"/>' +
+              '<text x="266" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">' + esc(nodes[2].slice(0, 11)) + '</text>' +
+              '<text x="266" y="121" text-anchor="middle" font-size="9.5" fill="#DBEAFE">Cross-Attention Gate</text>' +
+              '<text x="266" y="137" text-anchor="middle" font-size="9" fill="#BFDBFE">Norm + Residual FFN</text>' +
+              '<path d="M 84 56 C 84 36, 428 36, 428 68" fill="none" stroke="' + pal.accent + '" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-s4)"/>' +
+              '<line x1="338" y1="111" x2="372" y2="111" stroke="' + pal.main + '" stroke-width="1.7" marker-end="url(#arr-s4)"/>' +
+              '<rect x="378" y="72" width="' + (w - 406) + '" height="78" rx="10" fill="' + pal.fill + '" stroke="' + pal.main + '" stroke-width="1.5"/>' +
+              '<text x="' + (378 + (w - 406) / 2) + '" y="106" text-anchor="middle" font-size="11.2" font-weight="700" fill="' + pal.stroke + '">' + esc(nodes[3].slice(0, 10)) + '</text>' +
+              '<text x="' + (378 + (w - 406) / 2) + '" y="125" text-anchor="middle" font-size="9.5" fill="#475569">Output Prediction</text>' +
+            '</svg>'
+          );
+        }
+
+        if (d.layout === "分层") {
+          var rH = (h - 24) / 4;
+          var layers = "";
+          for (var li = 0; li < 4; li++) {
+            var y = 12 + li * rH;
+            layers +=
+              '<rect x="52" y="' + y + '" width="' + (w - 104) + '" height="' + (rH - 12) + '" rx="8" fill="' + (li === 2 ? pal.main : pal.fill) + '" stroke="' + pal.main + '" stroke-width="1.4"/>' +
+              '<text x="72" y="' + (y + (rH - 12) / 2 + 4) + '" font-size="10" font-weight="700" fill="' + (li === 2 ? "#DBEAFE" : pal.main) + '">LAYER 0' + (li + 1) + '</text>' +
+              '<text x="' + (w / 2 + 12) + '" y="' + (y + (rH - 12) / 2 + 4) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + (li === 2 ? "#FFFFFF" : pal.stroke) + '">' + esc(nodes[li]) + '</text>';
+            if (li < 3) layers += '<line x1="' + (w / 2) + '" y1="' + (y + rH - 12) + '" x2="' + (w / 2) + '" y2="' + (y + rH - 2) + '" stroke="' + pal.main + '" stroke-width="1.6" marker-end="url(#arr-l4)"/>';
+          }
+          return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="display:block;max-height:' + (large ? 320 : 250) + 'px;"><defs><marker id="arr-l4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="' + pal.main + '"/></marker></defs>' + layers + '</svg>';
+        }
+
+        if (d.layout === "循环") {
+          var cx = w / 2, cy = h / 2;
+          var pos = [
+            { x: cx - 154, y: 24 },
+            { x: cx + 28, y: 24 },
+            { x: cx + 28, y: h - 78 },
+            { x: cx - 154, y: h - 78 }
+          ];
+          var cSvg = "";
+          for (var ci = 0; ci < 4; ci++) {
+            cSvg +=
+              '<rect x="' + pos[ci].x + '" y="' + pos[ci].y + '" width="128" height="52" rx="10" fill="' + (ci === 0 ? pal.main : pal.fill) + '" stroke="' + pal.main + '" stroke-width="1.5"/>' +
+              '<text x="' + (pos[ci].x + 64) + '" y="' + (pos[ci].y + 21) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + (ci === 0 ? "#DBEAFE" : pal.main) + '">PHASE 0' + (ci + 1) + '</text>' +
+              '<text x="' + (pos[ci].x + 64) + '" y="' + (pos[ci].y + 39) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + (ci === 0 ? "#FFFFFF" : pal.stroke) + '">' + esc(nodes[ci].slice(0, 10)) + '</text>';
+          }
+          return (
+            '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="display:block;max-height:' + (large ? 320 : 250) + 'px;">' +
+              '<defs><marker id="arr-c4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="' + pal.main + '"/></marker></defs>' +
+              '<circle cx="' + cx + '" cy="' + cy + '" r="30" fill="' + pal.fill + '" stroke="' + pal.muted + '" stroke-dasharray="3 3"/>' +
+              '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + pal.main + '">闭环反馈</text>' +
+              '<line x1="' + (pos[0].x + 128) + '" y1="50" x2="' + (pos[1].x - 4) + '" y2="50" stroke="' + pal.main + '" stroke-width="1.7" marker-end="url(#arr-c4)"/>' +
+              '<line x1="' + (pos[1].x + 64) + '" y1="76" x2="' + (pos[2].x + 64) + '" y2="' + (pos[2].y - 4) + '" stroke="' + pal.main + '" stroke-width="1.7" marker-end="url(#arr-c4)"/>' +
+              '<line x1="' + pos[2].x + '" y1="' + (pos[2].y + 26) + '" x2="' + (pos[3].x + 132) + '" y2="' + (pos[3].y + 26) + '" stroke="' + pal.main + '" stroke-width="1.7" marker-end="url(#arr-c4)"/>' +
+              '<line x1="' + (pos[3].x + 64) + '" y1="' + pos[3].y + '" x2="' + (pos[0].x + 64) + '" y2="80" stroke="' + pal.accent + '" stroke-width="1.7" stroke-dasharray="4 3" marker-end="url(#arr-c4)"/>' +
+              cSvg +
+            '</svg>'
+          );
+        }
+
+        // Default Horizontal Flowchart
+        var bw = Math.floor((w - 82) / 4);
+        var hBoxes = "";
+        for (var hi = 0; hi < 4; hi++) {
+          var hx = 16 + hi * (bw + 16);
+          var isKey = hi === 2;
+          hBoxes +=
+            '<rect x="' + hx + '" y="62" width="' + bw + '" height="94" rx="10" fill="' + (isKey ? pal.main : pal.fill) + '" stroke="' + pal.main + '" stroke-width="1.5"/>' +
+            '<text x="' + (hx + bw / 2) + '" y="86" text-anchor="middle" font-size="10" font-weight="700" fill="' + (isKey ? "#DBEAFE" : pal.main) + '">STEP 0' + (hi + 1) + '</text>' +
+            '<text x="' + (hx + bw / 2) + '" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + (isKey ? "#FFFFFF" : pal.stroke) + '">' + esc(nodes[hi].slice(0, 9)) + '</text>' +
+            '<text x="' + (hx + bw / 2) + '" y="135" text-anchor="middle" font-size="9" fill="' + (isKey ? "#BFDBFE" : "#64748B") + '">Vector Node</text>';
+          if (hi < 3) {
+            hBoxes += '<line x1="' + (hx + bw) + '" y1="109" x2="' + (hx + bw + 13) + '" y2="109" stroke="' + pal.main + '" stroke-width="1.8" marker-end="url(#arr-h4)"/>';
+          }
+        }
+        return (
+          '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="display:block;max-height:' + (large ? 320 : 250) + 'px;">' +
+            '<defs><marker id="arr-h4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="' + pal.main + '"/></marker></defs>' +
+            '<rect x="10" y="30" width="' + (w - 20) + '" height="154" rx="12" fill="none" stroke="' + pal.muted + '" stroke-dasharray="4 4"/>' +
+            '<text x="24" y="49" font-size="10" font-weight="700" fill="' + pal.main + '">' + esc(d.ratio + " · 300 DPI 期刊矢量画布") + '</text>' +
+            hBoxes +
+          '</svg>'
+        );
+      }
+
+      /* ===================== COLUMN 1: LEFT PARAMETER DRAWER ===================== */
+      function renderDrawer() {
+        var el = document.getElementById("col-drawer");
+        el.innerHTML = "";
+
+        if (state.mod === "writing") {
+          var w = state.writing;
+          el.innerHTML =
+            '<div class="param-group">' +
+              '<span class="param-label">文稿类型</span>' +
+              '<div class="grid-2x2">' +
+                ["毕业论文", "开题报告", "文献综述", "任务书"].map(function (t) {
+                  return '<button type="button" class="choice-btn' + (w.docType === t ? " active" : "") + '" data-w-type="' + t + '">' + t + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">学历与专业</span>' +
+              '<select id="dr-w-major" class="drawer-select">' +
+                ["本科 · 环境工程", "硕士 · 地理信息科学", "硕士 · 计算机科学", "博士 · 材料科学与工程", "本科 · 应用经济学"].map(function (m) {
+                  return '<option value="' + esc(m) + '"' + (w.major === m ? " selected" : "") + '>' + esc(m) + '</option>';
+                }).join("") +
+              '</select>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<div class="param-label-row"><span class="param-label">目标字数</span><span class="param-badge" id="dr-w-wc">' + w.words.toLocaleString() + ' 字</span></div>' +
+              '<div class="slider-wrap">' +
+                '<input type="range" id="dr-w-slider" class="range-slider" min="5000" max="30000" step="1000" value="' + w.words + '" />' +
+                '<div class="slider-ticks"><span>5,000</span><span>15,000</span><span>30,000</span></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">研究方法</span>' +
+              '<select id="dr-w-method" class="drawer-select">' +
+                ["数据分析 / 实验类", "系统设计 / 开发类", "理论分析 / 综述类", "问卷调研 / 实证类"].map(function (m) {
+                  return '<option value="' + esc(m) + '"' + (w.method === m ? " selected" : "") + '>' + esc(m) + '</option>';
+                }).join("") +
+              '</select>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">增强选项</span>' +
+              '<div class="pill-checks">' +
+                ["真实文献", "统计图表", "三线表", "含公式"].map(function (opt) {
+                  var on = w.extras.indexOf(opt) !== -1;
+                  return '<button type="button" class="pill-chk' + (on ? " active" : "") + '" data-w-extra="' + opt + '">' + (on ? "✓ " : "") + opt + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>';
+
+          el.querySelectorAll("[data-w-type]").forEach(function (b) {
+            b.addEventListener("click", function () { w.docType = b.getAttribute("data-w-type"); renderAll(); });
+          });
+          el.querySelector("#dr-w-major").addEventListener("change", function (e) { w.major = e.target.value; renderCanvas(); });
+          el.querySelector("#dr-w-slider").addEventListener("input", function (e) {
+            w.words = parseInt(e.target.value, 10);
+            el.querySelector("#dr-w-wc").textContent = w.words.toLocaleString() + " 字";
+            renderCanvas();
+          });
+          el.querySelector("#dr-w-method").addEventListener("change", function (e) { w.method = e.target.value; renderCanvas(); });
+          el.querySelectorAll("[data-w-extra]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var v = b.getAttribute("data-w-extra");
+              w.extras = w.extras.indexOf(v) !== -1 ? w.extras.filter(function (x) { return x !== v; }) : w.extras.concat([v]);
+              renderAll();
+            });
+          });
+        } else if (state.mod === "ppt") {
+          var p = state.ppt;
+          var mins = Math.round(p.pages * 1.25);
+          el.innerHTML =
+            '<div class="param-group">' +
+              '<span class="param-label">汇报场合</span>' +
+              '<div class="grid-2x2">' +
+                ["学位答辩", "组会汇报", "基金申报", "学术会议"].map(function (sc) {
+                  return '<button type="button" class="choice-btn' + (p.scene === sc ? " active" : "") + '" data-p-scene="' + sc + '">' + sc + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<div class="param-label-row"><span class="param-label">时长与页数</span><span class="param-badge" id="dr-p-pg">' + p.pages + ' 页 · ' + mins + ' 分钟</span></div>' +
+              '<div class="slider-wrap">' +
+                '<input type="range" id="dr-p-slider" class="range-slider" min="8" max="24" step="2" value="' + p.pages + '" />' +
+                '<div class="slider-ticks"><span>8页</span><span>16页</span><span>24页</span></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">排版风格</span>' +
+              '<select id="dr-p-layout" class="drawer-select">' +
+                ["字少图大（答辩推荐）", "图文均衡", "数据看板风", "学术详尽版"].map(function (l) {
+                  return '<option value="' + esc(l) + '"' + (p.layoutStyle === l ? " selected" : "") + '>' + esc(l) + '</option>';
+                }).join("") +
+              '</select>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">答辩辅助</span>' +
+              '<div class="pill-checks">' +
+                ["每页演讲稿", "预测评委提问", "自动配学术插图", "中英双语标题"].map(function (a) {
+                  var on = p.assists.indexOf(a) !== -1;
+                  return '<button type="button" class="pill-chk' + (on ? " active" : "") + '" data-p-assist="' + a + '">' + (on ? "✓ " : "") + a + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">封面署名</span>' +
+              '<input id="dr-p-pres" class="drawer-input" value="' + esc(p.presenter) + '" placeholder="汇报人" />' +
+              '<input id="dr-p-org" class="drawer-input" value="' + esc(p.org) + '" placeholder="学校与学院" />' +
+              '<input id="dr-p-adv" class="drawer-input" value="' + esc(p.advisor) + '" placeholder="指导教师" />' +
+            '</div>';
+
+          el.querySelectorAll("[data-p-scene]").forEach(function (b) {
+            b.addEventListener("click", function () { p.scene = b.getAttribute("data-p-scene"); renderAll(); });
+          });
+          el.querySelector("#dr-p-slider").addEventListener("input", function (e) {
+            p.pages = parseInt(e.target.value, 10);
+            el.querySelector("#dr-p-pg").textContent = p.pages + " 页 · " + Math.round(p.pages * 1.25) + " 分钟";
+            renderCanvas();
+          });
+          el.querySelector("#dr-p-layout").addEventListener("change", function (e) { p.layoutStyle = e.target.value; renderCanvas(); });
+          el.querySelectorAll("[data-p-assist]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var v = b.getAttribute("data-p-assist");
+              p.assists = p.assists.indexOf(v) !== -1 ? p.assists.filter(function (x) { return x !== v; }) : p.assists.concat([v]);
+              renderAll();
+            });
+          });
+          el.querySelector("#dr-p-pres").addEventListener("input", function (e) { p.presenter = e.target.value; renderCanvas(); });
+          el.querySelector("#dr-p-org").addEventListener("input", function (e) { p.org = e.target.value; renderCanvas(); });
+          el.querySelector("#dr-p-adv").addEventListener("input", function (e) { p.advisor = e.target.value; renderCanvas(); });
+        } else if (state.mod === "funding") {
+          var f = state.funding;
+          el.innerHTML =
+            '<div class="param-group">' +
+              '<span class="param-label">申报模式</span>' +
+              '<div class="grid-2x2">' +
+                ["自由探索", "热点交叉", "续报深化", "转化应用"].map(function (m) {
+                  return '<button type="button" class="choice-btn' + (f.mode === m ? " active" : "") + '" data-f-mode="' + m + '">' + m + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">基金与项目类别</span>' +
+              '<select id="dr-f-type" class="drawer-select">' +
+                ["国家自然科学基金 · 面上项目", "国家自然科学基金 · 青年基金", "国家自然科学基金 · 地区基金", "国家社科基金 · 一般项目"].map(function (t) {
+                  return '<option value="' + esc(t) + '"' + (f.fundType === t ? " selected" : "") + '>' + esc(t) + '</option>';
+                }).join("") +
+              '</select>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">所属科学部</span>' +
+              '<select id="dr-f-dept" class="drawer-select">' +
+                ["D 地球科学部", "F 信息科学部", "C 生命科学部", "E 工程与材料学部", "H 医学科学部"].map(function (d) {
+                  return '<option value="' + esc(d) + '"' + (f.dept === d ? " selected" : "") + '>' + esc(d) + '</option>';
+                }).join("") +
+              '</select>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">检索年限</span>' +
+              '<div class="grid-3">' +
+                ["近 3 年", "近 5 年", "近 10 年"].map(function (y) {
+                  return '<button type="button" class="choice-btn' + (f.years === y ? " active" : "") + '" data-f-yr="' + y + '">' + y + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">前期研究基础</span>' +
+              '<div class="pill-checks">' +
+                ["已发一区论文", "已有预实验数据", "前期省部级课题", "跨学科合作团队"].map(function (fd) {
+                  var on = f.foundations.indexOf(fd) !== -1;
+                  return '<button type="button" class="pill-chk' + (on ? " active" : "") + '" data-f-fd="' + fd + '">' + (on ? "✓ " : "") + fd + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>';
+
+          el.querySelectorAll("[data-f-mode]").forEach(function (b) {
+            b.addEventListener("click", function () { f.mode = b.getAttribute("data-f-mode"); renderAll(); });
+          });
+          el.querySelector("#dr-f-type").addEventListener("change", function (e) { f.fundType = e.target.value; renderAll(); });
+          el.querySelector("#dr-f-dept").addEventListener("change", function (e) { f.dept = e.target.value; renderAll(); });
+          el.querySelectorAll("[data-f-yr]").forEach(function (b) {
+            b.addEventListener("click", function () { f.years = b.getAttribute("data-f-yr"); renderAll(); });
+          });
+          el.querySelectorAll("[data-f-fd]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var v = b.getAttribute("data-f-fd");
+              f.foundations = f.foundations.indexOf(v) !== -1 ? f.foundations.filter(function (x) { return x !== v; }) : f.foundations.concat([v]);
+              renderAll();
+            });
+          });
+        } else {
+          var d = state.drawing;
+          var palHtml = Object.keys(DRAW_PALETTES).map(function (k) {
+            var pObj = DRAW_PALETTES[k];
+            return (
+              '<button type="button" class="pal-card' + (d.palette === k ? " active" : "") + '" data-d-pal="' + k + '">' +
+                '<div class="pal-dots">' + pObj.dots.map(function (c) { return '<span style="background:' + c + ';"></span>'; }).join("") + '</div>' +
+                '<span class="pal-name">' + k + '</span>' +
+              '</button>'
+            );
+          }).join("");
+
+          el.innerHTML =
+            '<div class="param-group">' +
+              '<span class="param-label">图稿类型</span>' +
+              '<div style="display:flex;flex-direction:column;gap:6px;">' +
+                ["技术路线图", "结构原理图", "数据统计图"].map(function (k) {
+                  return '<button type="button" class="choice-btn' + (d.kind === k ? " active" : "") + '" data-d-kind="' + k + '">' + k + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">学术配色色盘</span>' +
+              '<div class="palette-grid">' + palHtml + '</div>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">排列布局</span>' +
+              '<div class="grid-3">' +
+                ["横排", "分层", "循环"].map(function (l) {
+                  return '<button type="button" class="choice-btn' + (d.layout === l ? " active" : "") + '" data-d-lay="' + l + '">' + l + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">图中语言</span>' +
+              '<div class="pill-checks">' +
+                ["中文标注", "英文标注", "中英双语"].map(function (lg) {
+                  return '<button type="button" class="pill-chk' + (d.lang === lg ? " active" : "") + '" data-d-lang="' + lg + '">' + lg + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="param-group">' +
+              '<span class="param-label">画面比例</span>' +
+              '<div class="pill-checks">' +
+                ["16:9 宽屏", "4:3 论文单栏", "3:2 双栏通图"].map(function (r) {
+                  return '<button type="button" class="pill-chk' + (d.ratio === r ? " active" : "") + '" data-d-ratio="' + r + '">' + r + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>';
+
+          el.querySelectorAll("[data-d-kind]").forEach(function (b) {
+            b.addEventListener("click", function () { d.kind = b.getAttribute("data-d-kind"); renderAll(); });
+          });
+          el.querySelectorAll("[data-d-pal]").forEach(function (b) {
+            b.addEventListener("click", function () { d.palette = b.getAttribute("data-d-pal"); renderAll(); });
+          });
+          el.querySelectorAll("[data-d-lay]").forEach(function (b) {
+            b.addEventListener("click", function () { d.layout = b.getAttribute("data-d-lay"); renderAll(); });
+          });
+          el.querySelectorAll("[data-d-lang]").forEach(function (b) {
+            b.addEventListener("click", function () { d.lang = b.getAttribute("data-d-lang"); renderAll(); });
+          });
+          el.querySelectorAll("[data-d-ratio]").forEach(function (b) {
+            b.addEventListener("click", function () { d.ratio = b.getAttribute("data-d-ratio"); renderAll(); });
+          });
+        }
+      }
+
+      /* ===================== COLUMN 2: CENTER EDITORIAL CANVAS ===================== */
+      function renderCanvas() {
+        var el = document.getElementById("col-canvas");
+        el.innerHTML = "";
+        var inner = document.createElement("div");
+        inner.className = "canvas-inner";
+        el.appendChild(inner);
+
+        if (state.mod === "writing") {
+          var w = state.writing;
+          var sch = getSchool();
+          var isExpert = state.subMode.writing === "expert";
+          var barColors = [sch.color, "#3B82F6", "#2563EB", "#EA580C", "#475569"];
+
+          var skelHtml = w.chapters.map(function (ch, idx) {
+            var wc = Math.round((w.words * ch.ratio) / 100) * 100;
+            return (
+              '<div class="skel-row">' +
+                '<span class="skel-bar" style="background:' + barColors[idx % barColors.length] + ';"></span>' +
+                '<input type="text" class="skel-input" data-ch-edit="' + idx + '" value="' + esc(ch.title) + '" />' +
+                '<span class="skel-wc">' + wc.toLocaleString() + ' 字</span>' +
+              '</div>'
+            );
+          }).join("");
+
+          inner.innerHTML =
+            '<div>' +
+              '<div class="eyebrow"><span>论文题目</span><span style="color:' + sch.color + ';font-weight:650;">' + esc(sch.name + " · " + w.docType + " · " + w.major) + '</span></div>' +
+              '<textarea id="cv-w-title" class="big-title-input" rows="2">' + esc(w.title) + '</textarea>' +
+            '</div>' +
+            '<div class="idea-panel">' +
+              '<div class="idea-head"><strong>核心思路与 3 个要点</strong><span>选填 · 引导精准展开</span></div>' +
+              '<div class="idea-row"><span class="idea-key">研究对象</span><input id="cv-w-obj" class="idea-val" value="' + esc(w.ideaObj) + '" /></div>' +
+              '<div class="idea-row"><span class="idea-key">采用方法</span><input id="cv-w-mth" class="idea-val" value="' + esc(w.ideaMethod) + '" /></div>' +
+              '<div class="idea-row"><span class="idea-key">预期结论</span><input id="cv-w-res" class="idea-val" value="' + esc(w.ideaResult) + '" /></div>' +
+              '<div class="idea-actions">' +
+                '<button type="button" class="soft-action-pill highlight" id="btn-ai-idea">✨ 帮我想思路</button>' +
+                '<button type="button" class="soft-action-pill" id="btn-upload-prop">📄 传开题报告</button>' +
+                '<button type="button" class="soft-action-pill" id="btn-paste-mentor">📋 贴导师提纲</button>' +
+              '</div>' +
+            '</div>' +
+            (isExpert ? (
+              '<div style="padding:12px 15px;border-radius:11px;background:#F0F6FF;border:1px solid #CFE0FC;font-size:12px;color:#1E40AF;display:flex;justify-content:space-between;align-items:center;">' +
+                '<span><strong>专家编辑模式已激活：</strong>正文宋体小四 / 西文 Times New Roman · GB/T 7714 尾注 · 已启用 ' + esc(w.extras.join("、") || "基础规范") + '</span>' +
+                '<button type="button" class="soft-action-pill" id="btn-add-ch-inline">+ 加一章</button>' +
+              '</div>'
+            ) : '') +
+            '<div style="display:flex;flex-direction:column;gap:12px;">' +
+              '<div class="section-head"><strong>实时大纲骨架预览</strong><span>共 ' + w.chapters.length + ' 章 · ' + w.words.toLocaleString() + ' 字（点击章节名可直接编辑）</span></div>' +
+              '<div class="skeleton-list">' + skelHtml + '</div>' +
+            '</div>';
+
+          inner.querySelector("#cv-w-title").addEventListener("input", function (e) { w.title = e.target.value; });
+          inner.querySelector("#cv-w-obj").addEventListener("input", function (e) { w.ideaObj = e.target.value; });
+          inner.querySelector("#cv-w-mth").addEventListener("input", function (e) { w.ideaMethod = e.target.value; });
+          inner.querySelector("#cv-w-res").addEventListener("input", function (e) { w.ideaResult = e.target.value; });
+          inner.querySelectorAll("[data-ch-edit]").forEach(function (inp) {
+            inp.addEventListener("input", function (e) {
+              w.chapters[parseInt(inp.getAttribute("data-ch-edit"), 10)].title = e.target.value;
+            });
+          });
+          inner.querySelector("#btn-ai-idea").addEventListener("click", function () {
+            w.ideaPresetIdx = (w.ideaPresetIdx + 1) % IDEA_PRESETS.length;
+            var pr = IDEA_PRESETS[w.ideaPresetIdx];
+            w.ideaObj = pr.obj;
+            w.ideaMethod = pr.method;
+            w.ideaResult = pr.result;
+            showToast("已生成一组新的三要点研究思路");
+            renderCanvas();
+          });
+          inner.querySelector("#btn-upload-prop").addEventListener("click", function () {
+            w.ideaObj = "已解析开题报告：长三角农田表层土壤 168 份实测样本与多光谱时序";
+            w.ideaMethod = "Sentinel-2 红边指数 + 随机森林 / 梯度提升集成反演";
+            showToast("已模拟载入《开题报告_土壤重金属评估.docx》并同步三要点");
+            renderCanvas();
+          });
+          inner.querySelector("#btn-paste-mentor").addEventListener("click", function () {
+            w.chapters[2].title = "第三章 多源遥感预处理与特征波段优选";
+            w.chapters[3].title = "第四章 随机森林反演精度验证与风险区划";
+            showToast("已填入导师修订版章节骨架");
+            renderCanvas();
+          });
+          if (isExpert) {
+            inner.querySelector("#btn-add-ch-inline").addEventListener("click", function () {
+              w.chapters.push({ title: "第" + (w.chapters.length + 1) + "章 工程应用与政策建议", ratio: 0.10 });
+              renderCanvas();
+              showToast("已新增章节");
+            });
+          }
+        } else if (state.mod === "ppt") {
+          var p = state.ppt;
+          var tpl = getPptTpl();
+          var mins = Math.round(p.pages * 1.25);
+          var p1 = Math.max(2, Math.round(p.pages * 0.25));
+          var p2 = Math.max(3, Math.round(p.pages * 0.33));
+          var p3 = Math.max(2, Math.round(p.pages * 0.25));
+          var p4 = Math.max(1, p.pages - p1 - p2 - p3);
+          var ranges = ["P1–P" + p1, "P" + (p1 + 1) + "–P" + (p1 + p2), "P" + (p1 + p2 + 1) + "–P" + (p.pages - p4), "P" + (p.pages - p4 + 1) + "–P" + p.pages];
+
+          var stageVisual = "";
+          if (p.previewTab === "cover") {
+            stageVisual =
+              '<div class="ppt-slide-aspect" style="background:' + tpl.bg + ';">' +
+                '<div style="width:28%;background:' + tpl.main + ';color:#fff;padding:22px 18px;display:flex;flex-direction:column;justify-content:space-between;">' +
+                  '<div style="font-size:11px;font-weight:750;letter-spacing:0.08em;opacity:0.9;">RESPAL DECK</div>' +
+                  '<div>' +
+                    '<div style="width:32px;height:3px;border-radius:99px;background:' + tpl.accent + ';margin-bottom:10px;"></div>' +
+                    '<div style="font-size:13px;font-weight:700;">' + esc(p.scene) + '</div>' +
+                    '<div style="font-size:10.5px;opacity:0.8;margin-top:4px;">' + esc(tpl.name.split("·")[0].trim()) + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div style="flex:1;padding:24px 28px;display:flex;flex-direction:column;justify-content:space-between;color:' + (tpl.dark ? "#F8FAFC" : "#0F172A") + ';">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                    '<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:' + (tpl.dark ? "rgba(255,255,255,0.12)" : "#EEF4FF") + ';color:' + (tpl.dark ? tpl.accent : tpl.main) + ';">' + esc(p.layoutStyle) + '</span>' +
+                    '<span style="font-size:11px;opacity:0.65;">16:9 · ' + p.pages + ' 页 / ' + mins + ' 分钟</span>' +
+                  '</div>' +
+                  '<div style="font-size:20px;font-weight:750;line-height:1.4;">' + esc(p.title) + '</div>' +
+                  '<div style="font-size:12px;opacity:0.78;border-top:1px solid ' + (tpl.dark ? "rgba(255,255,255,0.14)" : "#E5EAF2") + ';padding-top:10px;">汇报人：' + esc(p.presenter) + ' &nbsp;|&nbsp; ' + esc(p.org) + ' &nbsp;|&nbsp; 导师：' + esc(p.advisor) + '</div>' +
+                '</div>' +
+              '</div>';
+          } else if (p.previewTab === "outline") {
+            stageVisual =
+              '<div class="ppt-slide-aspect" style="background:' + tpl.bg + ';flex-direction:column;padding:22px 26px;justify-content:space-between;color:' + (tpl.dark ? "#F8FAFC" : "#0F172A") + ';">' +
+                '<div style="display:flex;align-items:center;gap:10px;"><span style="width:6px;height:20px;border-radius:99px;background:' + tpl.main + ';"></span><strong style="font-size:16px;">汇报目录 · CONTENTS</strong></div>' +
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
+                  p.stages.map(function (st, idx) {
+                    return '<div style="padding:12px 14px;border-radius:10px;border:1px solid ' + (tpl.dark ? "rgba(255,255,255,0.14)" : "#E2E8F0") + ';background:' + (tpl.dark ? "rgba(255,255,255,0.05)" : "#F8FAFC") + ';"><div style="font-size:11px;font-weight:750;color:' + (tpl.dark ? tpl.accent : tpl.main) + ';">' + st.tag + ' · ' + ranges[idx] + '</div><div style="font-size:13px;font-weight:700;margin-top:3px;">' + esc(st.name) + '</div></div>';
+                  }).join("") +
+                '</div>' +
+                '<div style="font-size:11px;opacity:0.65;">' + esc(p.org + " · " + p.scene) + '</div>' +
+              '</div>';
+          } else {
+            stageVisual =
+              '<div class="ppt-slide-aspect" style="background:' + tpl.bg + ';flex-direction:column;padding:20px 26px;justify-content:space-between;color:' + (tpl.dark ? "#F8FAFC" : "#0F172A") + ';">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:15px;">核心实验对比（主指标 R² 提升 6.2%）</strong><span style="font-size:11px;color:' + (tpl.dark ? tpl.accent : tpl.main) + ';font-weight:700;">P' + (p1 + p2 + 1) + ' / ' + p.pages + '</span></div>' +
+                '<div style="display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:center;">' +
+                  '<svg viewBox="0 0 260 120" width="100%"><rect x="20" y="56" width="36" height="46" rx="4" fill="#94A3B8"/><rect x="76" y="42" width="36" height="60" rx="4" fill="#64748B"/><rect x="132" y="28" width="36" height="74" rx="4" fill="' + tpl.accent + '"/><rect x="188" y="14" width="36" height="88" rx="4" fill="' + tpl.main + '"/><text x="206" y="10" text-anchor="middle" font-size="10" font-weight="700" fill="' + (tpl.dark ? "#fff" : tpl.main) + '">0.86</text></svg>' +
+                  '<div style="font-size:12px;line-height:1.7;opacity:0.9;"><div>• 本文融合框架在跨区域测试中保持稳健</div><div>• RMSE 较基线降低 18.4%</div><div>• 同步自动嵌入三线表与误差线标注</div></div>' +
+                '</div>' +
+                '<div style="font-size:11px;opacity:0.65;">演讲提示：此处重点强调消融实验对机理先验约束的验证</div>' +
+              '</div>';
+          }
+
+          inner.innerHTML =
+            '<div>' +
+              '<div class="eyebrow"><span>答辩与汇报题目</span><span>' + esc(p.scene + " · " + p.pages + " 页 · " + mins + " 分钟") + '</span></div>' +
+              '<textarea id="cv-p-title" class="big-title-input" rows="2">' + esc(p.title) + '</textarea>' +
+            '</div>' +
+            '<div class="ppt-stage-card">' +
+              stageVisual +
+              '<div class="ppt-stage-tabs">' +
+                '<div class="stage-tab-group">' +
+                  '<button type="button" class="stage-tab' + (p.previewTab === "cover" ? " active" : "") + '" data-ptab="cover">封面页</button>' +
+                  '<button type="button" class="stage-tab' + (p.previewTab === "outline" ? " active" : "") + '" data-ptab="outline">目录页</button>' +
+                  '<button type="button" class="stage-tab' + (p.previewTab === "data" ? " active" : "") + '" data-ptab="data">数据实证页</button>' +
+                '</div>' +
+                '<span style="font-size:11.5px;color:#64748B;">模板：' + esc(tpl.name) + '</span>' +
+              '</div>' +
+            '</div>' +
+            (state.subMode.ppt === "rehearse" ? '<div style="padding:12px 15px;border-radius:11px;background:#FFFBEB;border:1px solid #FDE68A;font-size:12px;color:#92400E;"><strong>演讲排练模式：</strong>建议语速 190 字/分钟，重点将 35% 时长分配给「02 方法体系」与「03 实验验证」；已开启：' + esc(p.assists.join("、") || "基础模式") + '</div>' : '') +
+            '<div style="display:flex;flex-direction:column;gap:10px;">' +
+              '<div class="section-head"><strong>4 阶段演示结构（实时同步页码分配）</strong><span>可点击修改阶段要点</span></div>' +
+              '<div class="skeleton-list">' +
+                p.stages.map(function (st, idx) {
+                  return (
+                    '<div class="skel-row">' +
+                      '<span class="skel-bar" style="background:' + tpl.main + ';"></span>' +
+                      '<span style="font-size:11.5px;font-weight:750;color:' + tpl.main + ';width:46px;flex-shrink:0;">' + ranges[idx] + '</span>' +
+                      '<input type="text" class="skel-input" data-pst-idx="' + idx + '" value="' + esc(st.name + " — " + st.note) + '" />' +
+                    '</div>'
+                  );
+                }).join("") +
+              '</div>' +
+            '</div>';
+
+          inner.querySelector("#cv-p-title").addEventListener("input", function (e) { p.title = e.target.value; renderCanvasPreviewTitleOnly(); });
+          inner.querySelectorAll("[data-ptab]").forEach(function (b) {
+            b.addEventListener("click", function () { p.previewTab = b.getAttribute("data-ptab"); renderCanvas(); });
+          });
+          inner.querySelectorAll("[data-pst-idx]").forEach(function (inp) {
+            inp.addEventListener("input", function (e) {
+              var parts = e.target.value.split("—");
+              var i = parseInt(inp.getAttribute("data-pst-idx"), 10);
+              p.stages[i].name = (parts[0] || "").trim();
+              p.stages[i].note = (parts[1] || "").trim();
+            });
+          });
+        } else if (state.mod === "funding") {
+          var f = state.funding;
+          var m = computeFundingData();
+          var yrs = ["2021", "2022", "2023", "2024", "2025"];
+          var maxC = Math.max.apply(null, m.counts) * 1.16;
+          var p1 = [], p2 = [], dots = "";
+          for (var i = 0; i < 5; i++) {
+            var x = 52 + i * 114;
+            var y1 = 152 - Math.round((m.counts[i] / maxC) * 114);
+            var y2 = 152 - Math.round((m.heat[i] / 100) * 114);
+            p1.push(x + "," + y1);
+            p2.push(x + "," + y2);
+            dots +=
+              '<circle cx="' + x + '" cy="' + y1 + '" r="4.5" fill="#2563EB" stroke="#fff" stroke-width="2"><title>' + yrs[i] + '年立项：' + m.counts[i] + ' 项</title></circle>' +
+              '<circle cx="' + x + '" cy="' + y2 + '" r="3.8" fill="#0F7B55" stroke="#fff" stroke-width="1.8"><title>' + yrs[i] + '年交叉热度指数：' + m.heat[i] + '</title></circle>' +
+              '<text x="' + x + '" y="172" text-anchor="middle" font-size="11" fill="#64748B">' + yrs[i] + '</text>' +
+              '<text x="' + x + '" y="' + (y1 - 10) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563EB">' + m.counts[i] + '项</text>';
+          }
+          var area = "52,152 " + p1.join(" ") + " 508,152";
+
+          inner.innerHTML =
+            '<div>' +
+              '<div class="eyebrow"><span>研究方向关键词</span><span>' + esc(f.fundType + " · " + f.dept + " · 推荐代码 " + m.code) + '</span></div>' +
+              '<textarea id="cv-f-title" class="big-title-input" rows="2">' + esc(f.title) + '</textarea>' +
+            '</div>' +
+            '<div class="idea-panel">' +
+              '<div class="idea-head"><strong>核心科学痛点与立项切口</strong><span>直接影响右侧 4 维体检与推荐选题质量</span></div>' +
+              '<div class="idea-row"><span class="idea-key">瓶颈痛点</span><input id="cv-f-pain" class="idea-val" value="' + esc(f.painPoint) + '" /></div>' +
+            '</div>' +
+            '<div class="kpi-grid-3">' +
+              '<div class="kpi-tile"><span class="k-l">同类立项总数（' + esc(f.years) + '）</span><span class="k-v">' + m.total + ' 项</span><span class="k-s">申请代码 ' + m.code + '</span></div>' +
+              '<div class="kpi-tile"><span class="k-l">年均复合增速</span><span class="k-v" style="color:#0F7B55;">' + m.cagr + '</span><span class="k-s">高成长交叉赛道</span></div>' +
+              '<div class="kpi-tile"><span class="k-l">参考资助强度</span><span class="k-v">' + m.grant + '</span><span class="k-s">' + esc(f.mode) + '模式</span></div>' +
+            '</div>' +
+            '<div class="trend-panel">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                '<strong style="font-size:13.5px;">2021–2025 历年立项热度双曲线</strong>' +
+                '<span style="font-size:11.5px;color:#64748B;"><span style="color:#2563EB;font-weight:700;">● 立项项目数</span> &nbsp; <span style="color:#0F7B55;font-weight:700;">-- 学科交叉热度</span></span>' +
+              '</div>' +
+              '<svg viewBox="0 0 560 184" width="100%" style="display:block;">' +
+                '<defs><linearGradient id="fArea4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563EB" stop-opacity="0.16"/><stop offset="100%" stop-color="#2563EB" stop-opacity="0.01"/></linearGradient></defs>' +
+                '<line x1="30" y1="152" x2="532" y2="152" stroke="#E2E8F0"/>' +
+                '<line x1="30" y1="96" x2="532" y2="96" stroke="#F1F5F9" stroke-dasharray="3 3"/>' +
+                '<line x1="30" y1="40" x2="532" y2="40" stroke="#F1F5F9" stroke-dasharray="3 3"/>' +
+                '<polygon points="' + area + '" fill="url(#fArea4)"/>' +
+                '<polyline points="' + p1.join(" ") + '" fill="none" stroke="#2563EB" stroke-width="2.6" stroke-linejoin="round"/>' +
+                '<polyline points="' + p2.join(" ") + '" fill="none" stroke="#0F7B55" stroke-width="2.2" stroke-dasharray="6 4" stroke-linejoin="round"/>' +
+                dots +
+              '</svg>' +
+            '</div>';
+
+          inner.querySelector("#cv-f-title").addEventListener("input", function (e) { f.title = e.target.value; });
+          inner.querySelector("#cv-f-pain").addEventListener("input", function (e) { f.painPoint = e.target.value; renderShelf(); });
+        } else {
+          var d = state.drawing;
+          inner.innerHTML =
+            '<div>' +
+              '<div class="eyebrow"><span>科研图标题与步骤编排</span><span>' + esc(d.kind + " · " + d.palette + " · " + d.layout) + '</span></div>' +
+              '<textarea id="cv-d-title" class="big-title-input" rows="1">' + esc(d.title) + '</textarea>' +
+            '</div>' +
+            '<div class="step-editor-grid">' +
+              d.steps.map(function (st, idx) {
+                return '<div class="step-chip-box"><span>0' + (idx + 1) + '</span><input type="text" data-d-step="' + idx + '" value="' + esc(st) + '" /></div>';
+              }).join("") +
+            '</div>' +
+            '<div class="vector-canvas-wrap">' +
+              '<div style="width:100%;display:flex;justify-content:space-between;align-items:center;">' +
+                '<span style="font-size:11.5px;font-weight:700;color:#2563EB;background:#EEF4FF;padding:3px 9px;border-radius:99px;">✓ 300 DPI 实时 SVG 矢量画布</span>' +
+                '<div style="display:inline-flex;gap:6px;">' +
+                  '<button type="button" class="stage-tab' + (d.zoom === 100 ? " active" : "") + '" data-dz="100">100%</button>' +
+                  '<button type="button" class="stage-tab' + (d.zoom === 115 ? " active" : "") + '" data-dz="115">放大 115%</button>' +
+                '</div>' +
+              '</div>' +
+              '<div id="cv-d-svg-box" style="width:100%;transform:scale(' + (d.zoom / 100) + ');transform-origin:center top;transition:transform 0.16s ease;">' +
+                renderDrawingSvg(d, false) +
+              '</div>' +
+              '<input id="cv-d-cap" value="' + esc(d.caption) + '" style="width:100%;border:0;border-top:1px dashed #E2E8F0;padding-top:9px;text-align:center;font-family:var(--serif);font-size:12.5px;color:#334155;background:transparent;outline:none;" />' +
+            '</div>';
+
+          inner.querySelector("#cv-d-title").addEventListener("input", function (e) { d.title = e.target.value; });
+          inner.querySelectorAll("[data-d-step]").forEach(function (inp) {
+            inp.addEventListener("input", function (e) {
+              d.steps[parseInt(inp.getAttribute("data-d-step"), 10)] = e.target.value;
+              inner.querySelector("#cv-d-svg-box").innerHTML = renderDrawingSvg(d, false);
+            });
+          });
+          inner.querySelectorAll("[data-dz]").forEach(function (b) {
+            b.addEventListener("click", function () { d.zoom = parseInt(b.getAttribute("data-dz"), 10); renderCanvas(); });
+          });
+          inner.querySelector("#cv-d-cap").addEventListener("input", function (e) { d.caption = e.target.value; });
+        }
+      }
+
+      function renderCanvasPreviewTitleOnly() {
+        var stage = document.querySelector(".ppt-slide-aspect");
+        if (stage && state.ppt.previewTab === "cover") {
+          var tNode = stage.querySelector("div:nth-child(2) div:nth-child(2)");
+          if (tNode) tNode.textContent = state.ppt.title;
+        }
+      }
+
+      /* ===================== COLUMN 3: RIGHT RESOURCE / TEMPLATE SHELF ===================== */
+      function renderShelf() {
+        var el = document.getElementById("col-shelf");
+        el.innerHTML = "";
+
+        if (state.mod === "writing") {
+          var w = state.writing;
+          var q = w.schoolQuery.trim();
+          var list = SCHOOLS.filter(function (s) {
+            var matchFilter = w.schoolFilter === "全部" || s.group === w.schoolFilter;
+            var matchQ = !q || s.name.indexOf(q) !== -1 || s.sub.indexOf(q) !== -1;
+            return matchFilter && matchQ;
+          });
+
+          el.innerHTML =
+            '<div class="search-box">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+              '<input id="sh-w-search" class="search-input" value="' + esc(w.schoolQuery) + '" placeholder="搜 219 所高校官方原版..." />' +
+            '</div>' +
+            '<div class="shelf-filter-row">' +
+              ["全部", "蓝系", "红紫系"].map(function (fl) {
+                return '<button type="button" class="shelf-filter-btn' + (w.schoolFilter === fl ? " active" : "") + '" data-sf="' + fl + '">' + fl + '</button>';
+              }).join("") +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:9px;">' +
+              list.map(function (s) {
+                var act = s.id === w.schoolId;
+                return (
+                  '<div class="school-card' + (act ? " active" : "") + '" data-sch-id="' + s.id + '">' +
+                    '<div class="mini-a4">' +
+                      '<div class="mini-a4-top" style="background:' + s.color + ';"></div>' +
+                      '<div class="mini-a4-crest" style="background:' + s.color + '18;color:' + s.color + ';"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg></div>' +
+                      '<div class="mini-a4-line" style="width:76%;"></div>' +
+                      '<div class="mini-a4-line" style="width:54%;"></div>' +
+                      '<div class="mini-a4-line" style="width:66%;"></div>' +
+                    '</div>' +
+                    '<div class="school-meta">' +
+                      '<div class="school-name-row"><span class="school-name">' + esc(s.name) + '</span>' + (act ? '<span class="selected-pill">已选</span>' : '') + '</div>' +
+                      '<span class="school-sub">' + esc(s.sub) + '</span>' +
+                      '<span class="school-desc">' + esc(s.desc) + '</span>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join("") +
+              (list.length === 0 ? '<div style="text-align:center;padding:24px 8px;color:#94A3B8;font-size:12px;">未找到匹配高校，清空关键词查看全部</div>' : '') +
+            '</div>';
+
+          el.querySelector("#sh-w-search").addEventListener("input", function (e) {
+            w.schoolQuery = e.target.value;
+            renderShelf();
+            var inp = document.getElementById("sh-w-search");
+            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+          });
+          el.querySelectorAll("[data-sf]").forEach(function (b) {
+            b.addEventListener("click", function () { w.schoolFilter = b.getAttribute("data-sf"); renderShelf(); });
+          });
+          el.querySelectorAll("[data-sch-id]").forEach(function (c) {
+            c.addEventListener("click", function () {
+              w.schoolId = c.getAttribute("data-sch-id");
+              var sch = getSchool();
+              showToast("已切换高校官方原版：" + sch.name + "（" + sch.sub + "）");
+              renderAll();
+            });
+          });
+        } else if (state.mod === "ppt") {
+          var p = state.ppt;
+          var qP = p.tplQuery.trim();
+          var tList = PPT_TEMPLATES.filter(function (t) {
+            var mf = p.tplFilter === "全部" || t.cat === p.tplFilter || t.tone === p.tplFilter;
+            var mq = !qP || t.name.indexOf(qP) !== -1;
+            return mf && mq;
+          });
+
+          el.innerHTML =
+            '<div class="search-box">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+              '<input id="sh-p-search" class="search-input" value="' + esc(p.tplQuery) + '" placeholder="搜 8 套 16:9 学术模板..." />' +
+            '</div>' +
+            '<div class="shelf-filter-row">' +
+              ["全部", "答辩", "汇报", "浅色", "深色"].map(function (fl) {
+                return '<button type="button" class="shelf-filter-btn' + (p.tplFilter === fl ? " active" : "") + '" data-pf="' + fl + '">' + fl + '</button>';
+              }).join("") +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:9px;">' +
+              tList.map(function (t) {
+                var act = t.id === p.templateId;
+                return (
+                  '<div class="tpl-card' + (act ? " active" : "") + '" data-ptpl="' + t.id + '">' +
+                    '<div class="tpl-thumb" style="background:' + t.bg + ';">' +
+                      '<div style="width:28%;background:' + t.main + ';padding:8px 6px;display:flex;flex-direction:column;justify-content:flex-end;"><span style="width:16px;height:2.5px;background:' + t.accent + ';border-radius:2px;"></span></div>' +
+                      '<div style="flex:1;padding:10px 10px;display:flex;flex-direction:column;justify-content:center;gap:5px;">' +
+                        '<div style="height:6px;width:78%;border-radius:3px;background:' + (t.dark ? "#E2E8F0" : "#1E293B") + ';opacity:0.85;"></div>' +
+                        '<div style="height:4px;width:54%;border-radius:3px;background:' + (t.dark ? "#94A3B8" : "#94A3B8") + ';opacity:0.7;"></div>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="school-name-row"><span style="font-size:12px;font-weight:700;color:#0F172A;">' + esc(t.name) + '</span>' + (act ? '<span class="selected-pill">已选</span>' : '<span style="font-size:10.5px;color:#94A3B8;">' + t.tone + '</span>') + '</div>' +
+                  '</div>'
+                );
+              }).join("") +
+            '</div>';
+
+          el.querySelector("#sh-p-search").addEventListener("input", function (e) {
+            p.tplQuery = e.target.value;
+            renderShelf();
+            var inp = document.getElementById("sh-p-search");
+            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+          });
+          el.querySelectorAll("[data-pf]").forEach(function (b) {
+            b.addEventListener("click", function () { p.tplFilter = b.getAttribute("data-pf"); renderShelf(); });
+          });
+          el.querySelectorAll("[data-ptpl]").forEach(function (c) {
+            c.addEventListener("click", function () {
+              p.templateId = c.getAttribute("data-ptpl");
+              showToast("已切换 16:9 模板：" + getPptTpl().name);
+              renderAll();
+            });
+          });
+        } else if (state.mod === "funding") {
+          var f = state.funding;
+          var met = computeFundingData();
+          var qF = f.hotQuery.trim();
+          var hList = HOT_DIRECTIONS.filter(function (h) {
+            return !qF || h.title.indexOf(qF) !== -1 || h.code.indexOf(qF) !== -1;
+          });
+
+          el.innerHTML =
+            '<div class="health-box">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:12.5px;">4 维申报体检</strong><span style="font-size:11px;font-weight:700;color:#0F7B55;">综合 ' + Math.round((met.health[0].score + met.health[1].score + met.health[2].score + met.health[3].score) / 4) + ' 分</span></div>' +
+              met.health.map(function (h) {
+                return (
+                  '<div class="health-bar-row">' +
+                    '<div class="health-bar-top"><span>' + h.name + '</span><span style="color:' + h.color + ';">' + h.score + '%</span></div>' +
+                    '<div class="health-track"><div class="health-fill" style="width:' + h.score + '%;background:' + h.color + ';"></div></div>' +
+                  '</div>'
+                );
+              }).join("") +
+            '</div>' +
+            '<div class="search-box">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+              '<input id="sh-f-search" class="search-input" value="' + esc(f.hotQuery) + '" placeholder="搜热门交叉选题方向..." />' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:8px;">' +
+              hList.map(function (h) {
+                var act = h.id === f.activeHotId;
+                return (
+                  '<div class="hot-card' + (act ? " active" : "") + '" data-hid="' + h.id + '">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong style="font-size:12px;color:#0F172A;">' + esc(h.title) + '</strong><span style="font-size:10.5px;font-weight:700;color:#0F7B55;background:#E8F7F0;padding:1px 6px;border-radius:99px;">' + h.growth + '</span></div>' +
+                    '<span style="font-size:10.5px;color:#64748B;">高频代码 ' + h.code + ' · 点击一键融入</span>' +
+                  '</div>'
+                );
+              }).join("") +
+            '</div>';
+
+          el.querySelector("#sh-f-search").addEventListener("input", function (e) {
+            f.hotQuery = e.target.value;
+            renderShelf();
+            var inp = document.getElementById("sh-f-search");
+            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+          });
+          el.querySelectorAll("[data-hid]").forEach(function (c) {
+            c.addEventListener("click", function () {
+              var id = c.getAttribute("data-hid");
+              f.activeHotId = id;
+              for (var i = 0; i < HOT_DIRECTIONS.length; i++) {
+                if (HOT_DIRECTIONS[i].id === id) {
+                  f.title = HOT_DIRECTIONS[i].kw;
+                  f.painPoint = HOT_DIRECTIONS[i].pain;
+                  showToast("已融入热门交叉方向：" + HOT_DIRECTIONS[i].title);
+                  break;
+                }
+              }
+              renderAll();
+            });
+          });
+        } else {
+          var d = state.drawing;
+          var qD = d.tplQuery.trim();
+          var dList = DRAW_TEMPLATES.filter(function (t) {
+            return !qD || t.name.indexOf(qD) !== -1 || t.tag.indexOf(qD) !== -1;
+          });
+
+          el.innerHTML =
+            '<div class="search-box">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+              '<input id="sh-d-search" class="search-input" value="' + esc(d.tplQuery) + '" placeholder="搜 6 大科研图快捷模板..." />' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:9px;">' +
+              dList.map(function (t) {
+                var act = t.id === d.templateId;
+                var pObj = DRAW_PALETTES[t.palette] || DRAW_PALETTES["经典学术蓝"];
+                var miniSvg = t.kind === "数据统计图"
+                  ? '<svg viewBox="0 0 120 44" width="100%"><rect x="14" y="24" width="16" height="16" rx="2" fill="' + pObj.muted + '"/><rect x="38" y="18" width="16" height="22" rx="2" fill="' + pObj.accent + '"/><rect x="62" y="12" width="16" height="28" rx="2" fill="' + pObj.main + '"/><rect x="86" y="7" width="16" height="33" rx="2" fill="' + pObj.stroke + '"/></svg>'
+                  : (t.kind === "结构原理图"
+                    ? '<svg viewBox="0 0 120 44" width="100%"><rect x="8" y="8" width="26" height="11" rx="3" fill="' + pObj.fill + '" stroke="' + pObj.main + '"/><rect x="8" y="25" width="26" height="11" rx="3" fill="' + pObj.fill + '" stroke="' + pObj.accent + '"/><rect x="48" y="11" width="30" height="22" rx="4" fill="' + pObj.main + '"/><rect x="90" y="14" width="22" height="16" rx="3" fill="' + pObj.fill + '" stroke="' + pObj.main + '"/></svg>'
+                    : '<svg viewBox="0 0 120 44" width="100%"><rect x="6" y="14" width="22" height="16" rx="3" fill="' + pObj.fill + '" stroke="' + pObj.main + '"/><rect x="35" y="14" width="22" height="16" rx="3" fill="' + pObj.fill + '" stroke="' + pObj.main + '"/><rect x="64" y="14" width="22" height="16" rx="3" fill="' + pObj.main + '"/><rect x="93" y="14" width="22" height="16" rx="3" fill="' + pObj.fill + '" stroke="' + pObj.main + '"/></svg>');
+                return (
+                  '<div class="tpl-card' + (act ? " active" : "") + '" data-dtpl="' + t.id + '">' +
+                    '<div style="background:#FAFBFD;border:1px solid #E8EDF5;border-radius:7px;padding:6px;">' + miniSvg + '</div>' +
+                    '<div class="school-name-row"><span style="font-size:12px;font-weight:700;color:#0F172A;">' + esc(t.name) + '</span>' + (act ? '<span class="selected-pill">已选</span>' : '') + '</div>' +
+                    '<span style="font-size:10.5px;color:#64748B;">' + esc(t.tag) + '</span>' +
+                  '</div>'
+                );
+              }).join("") +
+            '</div>';
+
+          el.querySelector("#sh-d-search").addEventListener("input", function (e) {
+            d.tplQuery = e.target.value;
+            renderShelf();
+            var inp = document.getElementById("sh-d-search");
+            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+          });
+          el.querySelectorAll("[data-dtpl]").forEach(function (c) {
+            c.addEventListener("click", function () {
+              var tid = c.getAttribute("data-dtpl");
+              for (var i = 0; i < DRAW_TEMPLATES.length; i++) {
+                if (DRAW_TEMPLATES[i].id === tid) {
+                  var tp = DRAW_TEMPLATES[i];
+                  d.templateId = tp.id;
+                  d.kind = tp.kind;
+                  d.layout = tp.layout;
+                  d.palette = tp.palette;
+                  d.title = tp.title;
+                  d.steps = tp.steps.slice();
+                  d.caption = tp.caption;
+                  showToast("已应用科研图模板：" + tp.name);
+                  break;
+                }
+              }
+              renderAll();
+            });
+          });
+        }
+      }
+
+      /* ===================== STEP 2 INTERACTIVE VIEW ===================== */
+      function renderStep2() {
+        var w3 = document.getElementById("workspace-3col");
+        var s2 = document.getElementById("step2-overlay");
+        if (state.step !== 2) {
+          w3.style.display = "flex";
+          s2.classList.remove("active");
+          s2.innerHTML = "";
+          return;
+        }
+        w3.style.display = "none";
+        s2.classList.add("active");
+
+        if (state.mod === "writing") {
+          var w = state.writing;
+          var sch = getSchool();
+          s2.innerHTML =
+            '<div class="step2-shell">' +
+              '<div class="step2-banner">' +
+                '<div style="display:flex;align-items:center;gap:12px;">' +
+                  '<button type="button" class="btn-outline" id="s2-back">← 返回三栏编辑</button>' +
+                  '<div><strong style="font-size:14.5px;">第 2 步 · 论文目录确认与高校原版样张</strong><div style="font-size:12px;color:#64748B;">' + esc(sch.name + " · " + w.docType + " · " + w.words.toLocaleString() + " 字") + '</div></div>' +
+                '</div>' +
+                '<button type="button" class="btn-primary" id="s2-go-write"><span>确认目录并开始逐章写作</span><span>→</span></button>' +
+              '</div>' +
+              '<div class="step2-cols">' +
+                '<div class="s2-card">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:13.5px;">可编辑章节目录（共 ' + w.chapters.length + ' 章）</strong><button type="button" class="soft-action-pill" id="s2-add">+ 新增章节</button></div>' +
+                  w.chapters.map(function (ch, idx) {
+                    var wc = Math.round((w.words * ch.ratio) / 100) * 100;
+                    return '<div class="skel-row"><span class="skel-bar" style="background:' + sch.color + ';"></span><input class="skel-input" data-s2-ch="' + idx + '" value="' + esc(ch.title) + '" /><span class="skel-wc">' + wc.toLocaleString() + ' 字</span></div>';
+                  }).join("") +
+                  '<div id="s2-prog" class="prog-box"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:650;color:#1D4ED8;"><span id="s2-pt">准备中...</span><span id="s2-pp">0%</span></div><div class="prog-track"><div id="s2-pf" class="prog-fill"></div></div></div>' +
+                '</div>' +
+                '<div class="s2-card">' +
+                  '<strong style="font-size:13.5px;">' + esc(sch.name) + ' A4 正文排版样张</strong>' +
+                  '<div style="border:1px solid #DCE5F2;border-radius:10px;padding:22px;background:#fff;font-family:var(--serif);line-height:1.85;">' +
+                    '<div style="border-top:4px solid ' + sch.color + ';padding-top:12px;text-align:center;font-size:16px;font-weight:700;margin-bottom:10px;">' + esc(w.title) + '</div>' +
+                    '<div style="font-size:12px;color:#475569;text-align:center;margin-bottom:12px;">' + esc(sch.name + " · " + w.major) + '</div>' +
+                    '<div style="font-size:12.5px;text-indent:2em;color:#1E293B;">本研究聚焦' + esc(w.ideaObj) + '，采用' + esc(w.ideaMethod) + '，预期' + esc(w.ideaResult) + '。</div>' +
+                    '<div style="margin-top:12px;padding:8px 10px;background:#F8FAFC;border-radius:7px;font-family:var(--sans);font-size:11.5px;color:#64748B;">宋体小四 / Times New Roman · 已启用：' + esc(w.extras.join("、") || "基础规范") + '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          s2.querySelector("#s2-back").addEventListener("click", function () { state.step = 1; renderAll(); });
+          s2.querySelectorAll("[data-s2-ch]").forEach(function (inp) {
+            inp.addEventListener("input", function (e) { w.chapters[parseInt(inp.getAttribute("data-s2-ch"), 10)].title = e.target.value; });
+          });
+          s2.querySelector("#s2-add").addEventListener("click", function () {
+            w.chapters.push({ title: "第" + (w.chapters.length + 1) + "章 扩展分析与建议", ratio: 0.1 });
+            renderStep2();
+          });
+          s2.querySelector("#s2-go-write").addEventListener("click", function () {
+            runProgress("s2-prog", "s2-pf", "s2-pp", "s2-pt", [
+              "正在载入 " + sch.name + " 官方原版样式...",
+              "正在检索近 5 年高相关文献并生成 GB/T 7714 引用...",
+              "正在生成各章正文、统计图与规范三线表...",
+              "全稿大纲与首章草稿已就绪！"
+            ]);
+          });
+        } else if (state.mod === "ppt") {
+          var p = state.ppt;
+          if (!p.slides.length || p.slides.length !== p.pages) buildPptSlides();
+          var cur = p.slides[p.activeSlideIdx] || p.slides[0];
+          var tpl = getPptTpl();
+
+          s2.innerHTML =
+            '<div class="step2-shell">' +
+              '<div class="step2-banner">' +
+                '<div style="display:flex;align-items:center;gap:12px;">' +
+                  '<button type="button" class="btn-outline" id="s2-back">← 返回三栏编辑</button>' +
+                  '<div><strong style="font-size:14.5px;">第 2 步 · 逐页大纲与演讲稿编辑器</strong><div style="font-size:12px;color:#64748B;">' + esc(p.scene + " · " + p.pages + " 页 · " + tpl.name) + '</div></div>' +
+                '</div>' +
+                '<button type="button" class="btn-primary" id="s2-go-ppt"><span>生成并导出 .pptx 演示文稿</span><span>→</span></button>' +
+              '</div>' +
+              '<div class="step2-cols">' +
+                '<div class="s2-card" style="max-height:520px;overflow-y:auto;">' +
+                  '<strong style="font-size:13.5px;">逐页列表（共 ' + p.slides.length + ' 页）</strong>' +
+                  p.slides.map(function (sl, i) {
+                    return '<div class="skel-row" data-sl="' + i + '" style="cursor:pointer;border-color:' + (i === p.activeSlideIdx ? "#2563EB" : "#EEF2F7") + ';background:' + (i === p.activeSlideIdx ? "#EEF4FF" : "#fff") + ';"><span style="font-size:11px;font-weight:700;color:' + tpl.main + ';width:34px;">P' + sl.idx + '</span><span style="flex:1;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(sl.title) + '</span><span style="font-size:11px;color:#64748B;">' + esc(sl.tag) + '</span></div>';
+                  }).join("") +
+                '</div>' +
+                '<div class="s2-card">' +
+                  '<strong style="font-size:13.5px;">编辑第 ' + cur.idx + ' 页（' + esc(cur.tag) + '）</strong>' +
+                  '<input id="s2-pt-in" class="drawer-input" style="height:40px;font-size:14px;font-weight:650;" value="' + esc(cur.title) + '" />' +
+                  '<div style="padding:12px;border-radius:10px;background:#F8FAFC;border:1px solid #E5EAF2;font-size:12.5px;line-height:1.7;">' + cur.bullets.map(function (b) { return '<div>• ' + esc(b) + '</div>'; }).join("") + '</div>' +
+                  '<label style="font-size:12px;font-weight:650;color:#475569;">逐页演讲稿</label>' +
+                  '<textarea id="s2-ps-in" style="width:100%;min-height:84px;padding:10px;border-radius:9px;border:1px solid #D5DCE8;font-family:inherit;font-size:12.5px;line-height:1.6;">' + esc(cur.script) + '</textarea>' +
+                  '<div id="s2-prog-p" class="prog-box"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:650;color:#1D4ED8;"><span id="s2-pt-p">准备中...</span><span id="s2-pp-p">0%</span></div><div class="prog-track"><div id="s2-pf-p" class="prog-fill"></div></div></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          s2.querySelector("#s2-back").addEventListener("click", function () { state.step = 1; renderAll(); });
+          s2.querySelectorAll("[data-sl]").forEach(function (r) {
+            r.addEventListener("click", function () { p.activeSlideIdx = parseInt(r.getAttribute("data-sl"), 10); renderStep2(); });
+          });
+          s2.querySelector("#s2-pt-in").addEventListener("input", function (e) { cur.title = e.target.value; });
+          s2.querySelector("#s2-ps-in").addEventListener("input", function (e) { cur.script = e.target.value; });
+          s2.querySelector("#s2-go-ppt").addEventListener("click", function () {
+            runProgress("s2-prog-p", "s2-pf-p", "s2-pp-p", "s2-pt-p", [
+              "正在应用 " + tpl.name + " 母版样式...",
+              "正在排版 " + p.pages + " 页内容与科研插图...",
+              "正在写入逐页讲稿与答辩预演问答...",
+              "16:9 演示文稿 (.pptx) 已生成完毕！"
+            ]);
+          });
+        } else if (state.mod === "funding") {
+          var f = state.funding;
+          buildFundingRecs();
+          var act = f.recTitles[f.selectedRecIdx] || f.recTitles[0];
+
+          s2.innerHTML =
+            '<div class="step2-shell">' +
+              '<div class="step2-banner">' +
+                '<div style="display:flex;align-items:center;gap:12px;">' +
+                  '<button type="button" class="btn-outline" id="s2-back">← 返回三栏编辑</button>' +
+                  '<div><strong style="font-size:14.5px;">第 2 步 · 定制推荐的 3 个申报选题</strong><div style="font-size:12px;color:#64748B;">' + esc(f.fundType + " · " + f.dept + " · " + f.mode) + '</div></div>' +
+                '</div>' +
+                '<button type="button" class="btn-primary" id="s2-to-write"><span>采纳选题并转入「论文写作」</span><span>→</span></button>' +
+              '</div>' +
+              '<div class="step2-cols">' +
+                '<div class="s2-card">' +
+                  '<strong style="font-size:13.5px;">3 套差异化推荐选题（标题可直接编辑）</strong>' +
+                  f.recTitles.map(function (r, idx) {
+                    return (
+                      '<div data-frec="' + idx + '" style="padding:14px;border-radius:12px;border:1.5px solid ' + (idx === f.selectedRecIdx ? "#2563EB" : "#E5EAF2") + ';background:' + (idx === f.selectedRecIdx ? "#F4F8FF" : "#FAFBFD") + ';cursor:pointer;display:flex;flex-direction:column;gap:7px;">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:11px;font-weight:700;color:#2563EB;background:#E0EBFF;padding:2px 8px;border-radius:99px;">推荐 ' + (idx + 1) + ' · ' + esc(r.badge) + '</span><span style="font-size:11.5px;font-weight:700;color:#0F7B55;">代码 ' + esc(r.code) + ' · ' + r.score + '分</span></div>' +
+                        '<input data-frec-in="' + idx + '" value="' + esc(r.title) + '" style="border:1px solid transparent;background:transparent;font-size:13.5px;font-weight:700;color:#0F172A;font-family:inherit;padding:3px 4px;border-radius:6px;outline:none;" />' +
+                        '<div style="font-size:12px;color:#475569;display:flex;flex-direction:column;gap:3px;">' + r.reasons.map(function (rs) { return '<div>✓ ' + esc(rs) + '</div>'; }).join("") + '</div>' +
+                      '</div>'
+                    );
+                  }).join("") +
+                '</div>' +
+                '<div class="s2-card">' +
+                  '<strong style="font-size:13.5px;">立项依据摘要骨架</strong>' +
+                  '<div style="padding:14px;border-radius:11px;background:#F8FAFC;border:1px solid #E5EAF2;line-height:1.7;font-size:12.5px;color:#334155;">' +
+                    '<div style="font-weight:700;color:#0F172A;margin-bottom:6px;">' + esc(act.title) + '</div>' +
+                    '<div><strong>核心科学痛点：</strong>' + esc(f.painPoint) + '</div>' +
+                    '<div style="margin-top:8px;"><strong>拟突破路径：</strong>构建多源感知特征对齐 → 物理先验融合建模 → 跨区域动态验证闭环。</div>' +
+                    '<div style="margin-top:6px;"><strong>研究基础支撑：</strong>' + esc(f.foundations.join("、") || "常规申报基础") + '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          s2.querySelector("#s2-back").addEventListener("click", function () { state.step = 1; renderAll(); });
+          s2.querySelectorAll("[data-frec]").forEach(function (card) {
+            card.addEventListener("click", function (e) {
+              if (e.target.tagName === "INPUT") return;
+              f.selectedRecIdx = parseInt(card.getAttribute("data-frec"), 10);
+              renderStep2();
+            });
+          });
+          s2.querySelectorAll("[data-frec-in]").forEach(function (inp) {
+            inp.addEventListener("input", function (e) { f.recTitles[parseInt(inp.getAttribute("data-frec-in"), 10)].title = e.target.value; });
+          });
+          s2.querySelector("#s2-to-write").addEventListener("click", function () {
+            var chosen = f.recTitles[f.selectedRecIdx] || f.recTitles[0];
+            state.writing.title = chosen.title;
+            state.writing.docType = "开题报告";
+            state.writing.ideaObj = f.title;
+            state.writing.ideaResult = f.painPoint;
+            state.mod = "writing";
+            state.step = 1;
+            showToast("已将选中基金选题导入「论文写作」三栏工作台");
+            renderAll();
+          });
+        } else {
+          var d = state.drawing;
+          s2.innerHTML =
+            '<div class="step2-shell">' +
+              '<div class="step2-banner">' +
+                '<div style="display:flex;align-items:center;gap:12px;">' +
+                  '<button type="button" class="btn-outline" id="s2-back">← 返回三栏编辑</button>' +
+                  '<div><strong style="font-size:14.5px;">第 2 步 · 300/600 DPI 科研矢量导出</strong><div style="font-size:12px;color:#64748B;">' + esc(d.kind + " · " + d.palette + " · " + d.ratio) + '</div></div>' +
+                '</div>' +
+                '<button type="button" class="btn-primary" id="s2-dl"><span>下载 ' + esc(d.exportFmt) + ' (' + esc(d.exportDpi) + ')</span><span>↓</span></button>' +
+              '</div>' +
+              '<div class="step2-cols">' +
+                '<div class="s2-card">' +
+                  '<strong style="font-size:13.5px;">出版级矢量图稿预览</strong>' +
+                  '<div class="vector-canvas-wrap" id="s2-svg-box">' + renderDrawingSvg(d, true) + '<div style="font-family:var(--serif);font-size:12.5px;color:#334155;">' + esc(d.caption) + '</div></div>' +
+                '</div>' +
+                '<div class="s2-card">' +
+                  '<strong style="font-size:13.5px;">期刊导出规格</strong>' +
+                  '<div class="param-group"><span class="param-label">分辨率 DPI</span><div class="grid-2x2">' +
+                    ["300 DPI", "600 DPI 印刷级"].map(function (v) { return '<button type="button" class="choice-btn' + (d.exportDpi === v ? " active" : "") + '" data-edpi="' + v + '">' + v + '</button>'; }).join("") +
+                  '</div></div>' +
+                  '<div class="param-group"><span class="param-label">导出格式</span><div class="grid-2x2">' +
+                    ["SVG 矢量", "PNG 高清", "TIFF 期刊", "PDF 矢量"].map(function (v) { return '<button type="button" class="choice-btn' + (d.exportFmt === v ? " active" : "") + '" data-efmt="' + v + '">' + v + '</button>'; }).join("") +
+                  '</div></div>' +
+                  '<div class="param-group"><span class="param-label">期刊版心宽度</span><div class="grid-2x2">' +
+                    ["单栏 (8.5cm)", "双栏通图 (17.5cm)"].map(function (v) { return '<button type="button" class="choice-btn' + (d.exportCol === v ? " active" : "") + '" data-ecol="' + v + '">' + v + '</button>'; }).join("") +
+                  '</div></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          s2.querySelector("#s2-back").addEventListener("click", function () { state.step = 1; renderAll(); });
+          s2.querySelectorAll("[data-edpi]").forEach(function (b) { b.addEventListener("click", function () { d.exportDpi = b.getAttribute("data-edpi"); renderStep2(); }); });
+          s2.querySelectorAll("[data-efmt]").forEach(function (b) { b.addEventListener("click", function () { d.exportFmt = b.getAttribute("data-efmt"); renderStep2(); }); });
+          s2.querySelectorAll("[data-ecol]").forEach(function (b) { b.addEventListener("click", function () { d.exportCol = b.getAttribute("data-ecol"); renderStep2(); }); });
+          s2.querySelector("#s2-dl").addEventListener("click", function () {
+            try {
+              var blob = new Blob([renderDrawingSvg(d, true)], { type: "image/svg+xml;charset=utf-8" });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement("a");
+              a.href = url;
+              a.download = "Respal_Figure_" + d.exportDpi.replace(/\s+/g, "") + ".svg";
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+              showToast("已导出 " + d.exportDpi + " " + d.exportFmt + " 科研矢量图！");
+            } catch (e) {
+              showToast("已完成 " + d.exportDpi + " 导出打包！");
+            }
+          });
+        }
+      }
+
+      function runProgress(boxId, fillId, pctId, txtId, msgs) {
+        var box = document.getElementById(boxId);
+        var fill = document.getElementById(fillId);
+        var pct = document.getElementById(pctId);
+        var txt = document.getElementById(txtId);
+        if (!box) return;
+        box.classList.add("show");
+        var vals = [25, 58, 86, 100];
+        var i = 0;
+        function step() {
+          fill.style.width = vals[i] + "%";
+          pct.textContent = vals[i] + "%";
+          txt.textContent = msgs[i];
+          i++;
+          if (i < msgs.length) setTimeout(step, 420);
+          else showToast(msgs[msgs.length - 1]);
+        }
+        step();
+      }
+
+      function renderAll() {
+        document.querySelectorAll(".rail-item[data-mod]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-mod") === state.mod);
+        });
+        renderTopBar();
+        if (state.step === 1) {
+          renderDrawer();
+          renderCanvas();
+          renderShelf();
+        }
+        renderStep2();
+      }
+
+      // Bind Left Rail
+      document.querySelectorAll(".rail-item[data-mod]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.mod = btn.getAttribute("data-mod");
+          state.step = 1;
+          renderAll();
+        });
+      });
+      document.getElementById("rail-home").addEventListener("click", function () {
+        showToast("本方案聚焦 写作 / PPT / 基金 / 绘图 四大核心创作工作台");
+      });
+      document.getElementById("rail-read").addEventListener("click", function () {
+        showToast("当前展示四大创作编辑部；可在写作中一键导入参考 PDF/Word");
+      });
+      document.getElementById("brand-mark").addEventListener("click", function () {
+        state.step = 1;
+        renderAll();
+      });
+      document.getElementById("rail-avatar").addEventListener("click", function () {
+        showToast("当前登录：林清远 · Respal 研伴（四板块草稿已自动保留）");
+      });
+
+      // Top Header Utility Buttons & Primary CTA
+      document.getElementById("top-util-1").addEventListener("click", function () {
+        if (state.mod === "writing" || state.mod === "ppt" || state.mod === "drawing") {
+          var inp = document.getElementById("hidden-file");
+          inp.value = "";
+          inp.click();
+        } else {
+          showToast("已载入近 5 年国家自然科学基金立项基准库（覆盖 8 大科学部）");
+        }
+      });
+      document.getElementById("hidden-file").addEventListener("change", function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (f) showToast("已成功导入本地文件：" + f.name);
+      });
+      document.getElementById("top-util-2").addEventListener("click", function () {
+        if (state.mod === "writing") showToast("审稿回复助手：已支持逐条拆解审稿意见并定位修改段落");
+        else if (state.mod === "ppt") showToast("答辩预演：已自动生成 3 道评委高频追问与应答要点");
+        else if (state.mod === "funding") {
+          state.funding.painPoint = "针对多源异构观测尺度失配与跨区泛化衰减瓶颈，构建机理先验引导的动态风险量化与不确定性评估新范式。";
+          showToast("已按国自然评审规范润色核心科学痛点");
+          renderCanvas();
+        } else {
+          showToast("期刊图规范：字体 8–10pt 无衬线，线宽 ≥ 0.75pt，输出 300 DPI 无损矢量");
+        }
+      });
+      document.getElementById("top-cta").addEventListener("click", function () {
+        state.step = state.step === 2 ? 1 : 2;
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
